@@ -1,0 +1,120 @@
+{
+  "voice_speed": 0.86,
+  "voices": {
+    "heart": "af_heart"
+  },
+  "lines": [
+    {
+      "id": "leisure-u4-w0",
+      "text": "art. I like art."
+    },
+    {
+      "id": "leisure-u4-w1",
+      "text": "running. I go running."
+    },
+    {
+      "id": "leisure-u4-w2",
+      "text": "music. I love music."
+    },
+    {
+      "id": "leisure-u4-w3",
+      "text": "soccer. We play soccer."
+    },
+    {
+      "id": "leisure-u4-w4",
+      "text": "dancing. I enjoy dancing."
+    },
+    {
+      "id": "leisure-u4-w5",
+      "text": "swimming. I go swimming."
+    },
+    {
+      "id": "leisure-u4-w6",
+      "text": "basketball. We play basketball."
+    },
+    {
+      "id": "leisure-u4-w7",
+      "text": "craft activities. I like craft activities."
+    },
+    {
+      "id": "leisure-u4-w8",
+      "text": "cycling. I go cycling."
+    },
+    {
+      "id": "leisure-u4-w9",
+      "text": "drama. I'm crazy about drama."
+    },
+    {
+      "id": "leisure-u4-w10",
+      "text": "collect. I collect pieces of paper."
+    },
+    {
+      "id": "leisure-u4-w11",
+      "text": "play. I want to be in the school play."
+    },
+    {
+      "id": "leisure-u4-w12",
+      "text": "imagination. Use your imagination."
+    },
+    {
+      "id": "leisure-u4-w13",
+      "text": "origami. I do origami."
+    },
+    {
+      "id": "leisure-u4-w14",
+      "text": "rehearsing. I spend time rehearsing."
+    },
+    {
+      "id": "leisure-u4-w15",
+      "text": "leisure. Reading is a leisure activity."
+    },
+    {
+      "id": "leisure-u4-w16",
+      "text": "craft. I like craft activities."
+    },
+    {
+      "id": "leisure-u4-s0",
+      "text": "Olly and Kimi both like creative activities."
+    },
+    {
+      "id": "leisure-u4-s1",
+      "text": "You have to use your imagination for these activities."
+    },
+    {
+      "id": "leisure-u4-s2",
+      "text": "I'm crazy about drama!"
+    },
+    {
+      "id": "leisure-u4-s3",
+      "text": "I always want to be in the school play."
+    },
+    {
+      "id": "leisure-u4-s4",
+      "text": "I spend a lot of my free time learning the words and rehearsing."
+    },
+    {
+      "id": "leisure-u4-s5",
+      "text": "I love making things with my hands."
+    },
+    {
+      "id": "leisure-u4-s6",
+      "text": "I really like craft activities."
+    },
+    {
+      "id": "leisure-u4-s7",
+      "text": "I collect nice pieces of paper."
+    },
+    {
+      "id": "leisure-u4-s8",
+      "text": "I do origami."
+    },
+    {
+      "id": "leisure-u4-s9",
+      "text": "One of my favorite leisure activities is making paper animals."
+    },
+    {
+      "id": "leisure-u4-speak",
+      "text": "In my free time, I like cycling. I'm crazy about art. My favorite leisure activity is origami. I like it because it is fun."
+    }
+  ]
+}
