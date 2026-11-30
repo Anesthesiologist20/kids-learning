@@ -1,0 +1,308 @@
+{
+  "voice_speed": 0.65,
+  "voices": {
+    "heart": "af_heart"
+  },
+  "lines": [
+    {
+      "id": "bushcraft-p0-s0",
+      "text": "Hi! I'm Charlie."
+    },
+    {
+      "id": "bushcraft-p0-s1",
+      "text": "My favorite activity is called bushcraft."
+    },
+    {
+      "id": "bushcraft-p0-s1-c0",
+      "text": "My favorite activity"
+    },
+    {
+      "id": "bushcraft-p0-s1-c1",
+      "text": "is called bushcraft."
+    },
+    {
+      "id": "bushcraft-p0-s2",
+      "text": "I have bushcraft classes every Saturday."
+    },
+    {
+      "id": "bushcraft-p0-s2-c0",
+      "text": "I have bushcraft classes"
+    },
+    {
+      "id": "bushcraft-p0-s2-c1",
+      "text": "every Saturday."
+    },
+    {
+      "id": "bushcraft-p0-s3",
+      "text": "But what is bushcraft?"
+    },
+    {
+      "id": "bushcraft-p0-s4",
+      "text": "How do you learn it?"
+    },
+    {
+      "id": "bushcraft-p1-s0",
+      "text": "It's learning to survive in nature without modern technology."
+    },
+    {
+      "id": "bushcraft-p1-s0-c0",
+      "text": "It's learning"
+    },
+    {
+      "id": "bushcraft-p1-s0-c1",
+      "text": "to survive in nature"
+    },
+    {
+      "id": "bushcraft-p1-s0-c2",
+      "text": "without modern technology."
+    },
+    {
+      "id": "bushcraft-p1-s1",
+      "text": "We do it in a forest near our town."
+    },
+    {
+      "id": "bushcraft-p1-s1-c0",
+      "text": "We do it"
+    },
+    {
+      "id": "bushcraft-p1-s1-c1",
+      "text": "in a forest"
+    },
+    {
+      "id": "bushcraft-p1-s1-c2",
+      "text": "near our town."
+    },
+    {
+      "id": "bushcraft-p1-s2",
+      "text": "We practice building shelters."
+    },
+    {
+      "id": "bushcraft-p1-s2-c0",
+      "text": "We practice"
+    },
+    {
+      "id": "bushcraft-p1-s2-c1",
+      "text": "building shelters."
+    },
+    {
+      "id": "bushcraft-p2-s0",
+      "text": "We learn to identify plants and trees, so we know which berries we can eat and which plants we can cook."
+    },
+    {
+      "id": "bushcraft-p2-s0-c0",
+      "text": "We learn to identify"
+    },
+    {
+      "id": "bushcraft-p2-s0-c1",
+      "text": "plants and trees,"
+    },
+    {
+      "id": "bushcraft-p2-s0-c2",
+      "text": "so we know"
+    },
+    {
+      "id": "bushcraft-p2-s0-c3",
+      "text": "which berries we can eat"
+    },
+    {
+      "id": "bushcraft-p2-s0-c4",
+      "text": "and which plants we can cook."
+    },
+    {
+      "id": "bushcraft-p2-s1",
+      "text": "One week we caught and cooked fish, too!"
+    },
+    {
+      "id": "bushcraft-p2-s1-c0",
+      "text": "One week"
+    },
+    {
+      "id": "bushcraft-p2-s1-c1",
+      "text": "we caught and cooked fish,"
+    },
+    {
+      "id": "bushcraft-p2-s1-c2",
+      "text": "too!"
+    },
+    {
+      "id": "bushcraft-p2-s2",
+      "text": "Our leaders also show us how to make campfires safely—that's my favorite part!"
+    },
+    {
+      "id": "bushcraft-p2-s2-c0",
+      "text": "Our leaders also show us"
+    },
+    {
+      "id": "bushcraft-p2-s2-c1",
+      "text": "how to make campfires safely—"
+    },
+    {
+      "id": "bushcraft-p2-s2-c2",
+      "text": "that's my favorite part!"
+    },
+    {
+      "id": "bushcraft-p3-s0",
+      "text": "I love bushcraft because it's great being outdoors and exploring nature with my friends."
+    },
+    {
+      "id": "bushcraft-p3-s0-c0",
+      "text": "I love bushcraft"
+    },
+    {
+      "id": "bushcraft-p3-s0-c1",
+      "text": "because it's great"
+    },
+    {
+      "id": "bushcraft-p3-s0-c2",
+      "text": "being outdoors"
+    },
+    {
+      "id": "bushcraft-p3-s0-c3",
+      "text": "and exploring nature"
+    },
+    {
+      "id": "bushcraft-p3-s0-c4",
+      "text": "with my friends."
+    },
+    {
+      "id": "bushcraft-p3-s1",
+      "text": "I've learned a lot about animals."
+    },
+    {
+      "id": "bushcraft-p3-s1-c0",
+      "text": "I've learned a lot"
+    },
+    {
+      "id": "bushcraft-p3-s1-c1",
+      "text": "about animals."
+    },
+    {
+      "id": "bushcraft-p3-s2",
+      "text": "We're camping out under the stars next month."
+    },
+    {
+      "id": "bushcraft-p3-s2-c0",
+      "text": "We're camping out"
+    },
+    {
+      "id": "bushcraft-p3-s2-c1",
+      "text": "under the stars"
+    },
+    {
+      "id": "bushcraft-p3-s2-c2",
+      "text": "next month."
+    },
+    {
+      "id": "bushcraft-p3-s3",
+      "text": "I'm really looking forward to that."
+    },
+    {
+      "id": "bushcraft-p3-s3-c0",
+      "text": "I'm really looking forward"
+    },
+    {
+      "id": "bushcraft-p3-s3-c1",
+      "text": "to that."
+    },
+    {
+      "id": "bushcraft-w0",
+      "text": "bushcraft"
+    },
+    {
+      "id": "bushcraft-w1",
+      "text": "activity"
+    },
+    {
+      "id": "bushcraft-w2",
+      "text": "survive"
+    },
+    {
+      "id": "bushcraft-w3",
+      "text": "nature"
+    },
+    {
+      "id": "bushcraft-w4",
+      "text": "technology"
+    },
+    {
+      "id": "bushcraft-w5",
+      "text": "forest"
+    },
+    {
+      "id": "bushcraft-w6",
+      "text": "shelters"
+    },
+    {
+      "id": "bushcraft-w7",
+      "text": "identify"
+    },
+    {
+      "id": "bushcraft-w8",
+      "text": "berries"
+    },
+    {
+      "id": "bushcraft-w9",
+      "text": "caught"
+    },
+    {
+      "id": "bushcraft-w10",
+      "text": "leaders"
+    },
+    {
+      "id": "bushcraft-w11",
+      "text": "campfires"
+    },
+    {
+      "id": "bushcraft-w12",
+      "text": "safely"
+    },
+    {
+      "id": "bushcraft-w13",
+      "text": "outdoors"
+    },
+    {
+      "id": "bushcraft-w14",
+      "text": "exploring"
+    },
+    {
+      "id": "bushcraft-w15",
+      "text": "camping out"
+    },
+    {
+      "id": "bushcraft-w16",
+      "text": "looking forward"
+    },
+    {
+      "id": "bushcraft-y0",
+      "text": "leisure"
+    },
+    {
+      "id": "bushcraft-y1",
+      "text": "imagination"
+    },
+    {
+      "id": "bushcraft-y2",
+      "text": "drama"
+    },
+    {
+      "id": "bushcraft-y3",
+      "text": "play"
+    },
+    {
+      "id": "bushcraft-y4",
+      "text": "rehearse"
+    },
+    {
+      "id": "bushcraft-y5",
+      "text": "craft"
+    },
+    {
+      "id": "bushcraft-y6",
+      "text": "collect"
+    },
+    {
+      "id": "bushcraft-y7",
+      "text": "origami"
+    }
+  ]
+}
