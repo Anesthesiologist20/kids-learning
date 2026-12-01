@@ -1,0 +1,496 @@
+{
+  "voice_speed": 0.65,
+  "voices": {
+    "heart": "af_heart"
+  },
+  "lines": [
+    {
+      "id": "blogging-p0-s0",
+      "text": "What do most children do in their free time?"
+    },
+    {
+      "id": "blogging-p0-s0-c0",
+      "text": "What do most children do"
+    },
+    {
+      "id": "blogging-p0-s0-c1",
+      "text": "in their free time?"
+    },
+    {
+      "id": "blogging-p0-s1",
+      "text": "They play sports, talk to their friends, practice music, play games, and watch videos …"
+    },
+    {
+      "id": "blogging-p0-s1-c0",
+      "text": "They play sports,"
+    },
+    {
+      "id": "blogging-p0-s1-c1",
+      "text": "talk to their friends,"
+    },
+    {
+      "id": "blogging-p0-s1-c2",
+      "text": "practice music,"
+    },
+    {
+      "id": "blogging-p0-s1-c3",
+      "text": "play games,"
+    },
+    {
+      "id": "blogging-p0-s1-c4",
+      "text": "and watch videos …"
+    },
+    {
+      "id": "blogging-p0-s2",
+      "text": "But these kids are different."
+    },
+    {
+      "id": "blogging-p0-s2-c0",
+      "text": "But these kids"
+    },
+    {
+      "id": "blogging-p0-s2-c1",
+      "text": "are different."
+    },
+    {
+      "id": "blogging-p0-s3",
+      "text": "They spend all their time doing something else: blogging!"
+    },
+    {
+      "id": "blogging-p0-s3-c0",
+      "text": "They spend all their time"
+    },
+    {
+      "id": "blogging-p0-s3-c1",
+      "text": "doing something else:"
+    },
+    {
+      "id": "blogging-p0-s3-c2",
+      "text": "blogging!"
+    },
+    {
+      "id": "blogging-p0-s4",
+      "text": "Blogging is writing online."
+    },
+    {
+      "id": "blogging-p0-s5",
+      "text": "Have you ever written something online?"
+    },
+    {
+      "id": "blogging-p0-s5-c0",
+      "text": "Have you ever written"
+    },
+    {
+      "id": "blogging-p0-s5-c1",
+      "text": "something online?"
+    },
+    {
+      "id": "blogging-p0-s6",
+      "text": "Many kids have never tried it, but blogging can be creative and a lot of fun!"
+    },
+    {
+      "id": "blogging-p0-s6-c0",
+      "text": "Many kids have never tried it,"
+    },
+    {
+      "id": "blogging-p0-s6-c1",
+      "text": "but blogging can be creative"
+    },
+    {
+      "id": "blogging-p0-s6-c2",
+      "text": "and a lot of fun!"
+    },
+    {
+      "id": "blogging-p0-s7",
+      "text": "Let's find out what these children write about."
+    },
+    {
+      "id": "blogging-p0-s7-c0",
+      "text": "Let's find out"
+    },
+    {
+      "id": "blogging-p0-s7-c1",
+      "text": "what these children"
+    },
+    {
+      "id": "blogging-p0-s7-c2",
+      "text": "write about."
+    },
+    {
+      "id": "blogging-p1-s0",
+      "text": "Aydin is 10 years old, and he writes blogs about the books he reads, the movies he watches, and video games he plays."
+    },
+    {
+      "id": "blogging-p1-s0-c0",
+      "text": "Aydin is 10 years old,"
+    },
+    {
+      "id": "blogging-p1-s0-c1",
+      "text": "and he writes blogs"
+    },
+    {
+      "id": "blogging-p1-s0-c2",
+      "text": "about the books he reads,"
+    },
+    {
+      "id": "blogging-p1-s0-c3",
+      "text": "the movies he watches,"
+    },
+    {
+      "id": "blogging-p1-s0-c4",
+      "text": "and video games he plays."
+    },
+    {
+      "id": "blogging-p1-s1",
+      "text": "He wants to share his ideas about the best books, movies, and games with friends online."
+    },
+    {
+      "id": "blogging-p1-s1-c0",
+      "text": "He wants to share his ideas"
+    },
+    {
+      "id": "blogging-p1-s1-c1",
+      "text": "about the best books,"
+    },
+    {
+      "id": "blogging-p1-s1-c2",
+      "text": "movies, and games"
+    },
+    {
+      "id": "blogging-p1-s1-c3",
+      "text": "with friends online."
+    },
+    {
+      "id": "blogging-p1-s2",
+      "text": "He makes lots of recommendations."
+    },
+    {
+      "id": "blogging-p1-s2-c0",
+      "text": "He makes lots"
+    },
+    {
+      "id": "blogging-p1-s2-c1",
+      "text": "of recommendations."
+    },
+    {
+      "id": "blogging-p1-s3",
+      "text": "Blogs like this are a great way to find out about books you might like to read, or just to find other kids who like reading the same kind of books as you."
+    },
+    {
+      "id": "blogging-p1-s3-c0",
+      "text": "Blogs like this"
+    },
+    {
+      "id": "blogging-p1-s3-c1",
+      "text": "are a great way"
+    },
+    {
+      "id": "blogging-p1-s3-c2",
+      "text": "to find out about books"
+    },
+    {
+      "id": "blogging-p1-s3-c3",
+      "text": "you might like to read,"
+    },
+    {
+      "id": "blogging-p1-s3-c4",
+      "text": "or just to find other kids"
+    },
+    {
+      "id": "blogging-p1-s3-c5",
+      "text": "who like reading"
+    },
+    {
+      "id": "blogging-p1-s3-c6",
+      "text": "the same kind of books"
+    },
+    {
+      "id": "blogging-p1-s3-c7",
+      "text": "as you."
+    },
+    {
+      "id": "blogging-p1-s4",
+      "text": "What kind of books would you write about?"
+    },
+    {
+      "id": "blogging-p1-s4-c0",
+      "text": "What kind of books"
+    },
+    {
+      "id": "blogging-p1-s4-c1",
+      "text": "would you write about?"
+    },
+    {
+      "id": "blogging-p2-s0",
+      "text": "Rocio is 9 years old."
+    },
+    {
+      "id": "blogging-p2-s1",
+      "text": "She is a fantastic photographer, and her blog is a kind of photo diary."
+    },
+    {
+      "id": "blogging-p2-s1-c0",
+      "text": "She is a fantastic"
+    },
+    {
+      "id": "blogging-p2-s1-c1",
+      "text": "photographer,"
+    },
+    {
+      "id": "blogging-p2-s1-c2",
+      "text": "and her blog"
+    },
+    {
+      "id": "blogging-p2-s1-c3",
+      "text": "is a kind of photo diary."
+    },
+    {
+      "id": "blogging-p2-s2",
+      "text": "She takes pictures of what she's doing and posts them online."
+    },
+    {
+      "id": "blogging-p2-s2-c0",
+      "text": "She takes pictures"
+    },
+    {
+      "id": "blogging-p2-s2-c1",
+      "text": "of what she's doing"
+    },
+    {
+      "id": "blogging-p2-s2-c2",
+      "text": "and posts them online."
+    },
+    {
+      "id": "blogging-p2-s3",
+      "text": "Her hobbies are swimming and beating her brothers at board games."
+    },
+    {
+      "id": "blogging-p2-s3-c0",
+      "text": "Her hobbies are swimming"
+    },
+    {
+      "id": "blogging-p2-s3-c1",
+      "text": "and beating her brothers"
+    },
+    {
+      "id": "blogging-p2-s3-c2",
+      "text": "at board games."
+    },
+    {
+      "id": "blogging-p2-s4",
+      "text": "She has two dogs."
+    },
+    {
+      "id": "blogging-p2-s5",
+      "text": "You will like this blog if you like animals—a lot of her photos include her dogs … her dogs taking a bath, her dogs sleeping, her dogs playing in the rain."
+    },
+    {
+      "id": "blogging-p2-s5-c0",
+      "text": "You will like this blog"
+    },
+    {
+      "id": "blogging-p2-s5-c1",
+      "text": "if you like animals—a lot"
+    },
+    {
+      "id": "blogging-p2-s5-c2",
+      "text": "of her photos"
+    },
+    {
+      "id": "blogging-p2-s5-c3",
+      "text": "include her dogs …"
+    },
+    {
+      "id": "blogging-p2-s5-c4",
+      "text": "her dogs taking a bath,"
+    },
+    {
+      "id": "blogging-p2-s5-c5",
+      "text": "her dogs sleeping,"
+    },
+    {
+      "id": "blogging-p2-s5-c6",
+      "text": "her dogs playing in the rain."
+    },
+    {
+      "id": "blogging-w0",
+      "text": "blog"
+    },
+    {
+      "id": "blogging-ex0",
+      "text": "I write a blog."
+    },
+    {
+      "id": "blogging-w1",
+      "text": "board game"
+    },
+    {
+      "id": "blogging-ex1",
+      "text": "We play a board game."
+    },
+    {
+      "id": "blogging-w2",
+      "text": "vlog"
+    },
+    {
+      "id": "blogging-ex2",
+      "text": "She makes a vlog."
+    },
+    {
+      "id": "blogging-w3",
+      "text": "post"
+    },
+    {
+      "id": "blogging-ex3",
+      "text": "I post a photo."
+    },
+    {
+      "id": "blogging-w4",
+      "text": "upload"
+    },
+    {
+      "id": "blogging-ex4",
+      "text": "We upload a video."
+    },
+    {
+      "id": "blogging-w5",
+      "text": "link"
+    },
+    {
+      "id": "blogging-ex5",
+      "text": "Click the link."
+    },
+    {
+      "id": "blogging-w6",
+      "text": "click"
+    },
+    {
+      "id": "blogging-ex6",
+      "text": "Click the button."
+    },
+    {
+      "id": "blogging-w7",
+      "text": "blogging"
+    },
+    {
+      "id": "blogging-ex7",
+      "text": "Blogging can be fun."
+    },
+    {
+      "id": "blogging-w8",
+      "text": "free time"
+    },
+    {
+      "id": "blogging-ex8",
+      "text": "I read in my free time."
+    },
+    {
+      "id": "blogging-w9",
+      "text": "different"
+    },
+    {
+      "id": "blogging-ex9",
+      "text": "These books are different."
+    },
+    {
+      "id": "blogging-w10",
+      "text": "creative"
+    },
+    {
+      "id": "blogging-ex10",
+      "text": "She is creative."
+    },
+    {
+      "id": "blogging-w11",
+      "text": "online"
+    },
+    {
+      "id": "blogging-ex11",
+      "text": "We read online."
+    },
+    {
+      "id": "blogging-w12",
+      "text": "share"
+    },
+    {
+      "id": "blogging-ex12",
+      "text": "I share my ideas."
+    },
+    {
+      "id": "blogging-w13",
+      "text": "ideas"
+    },
+    {
+      "id": "blogging-ex13",
+      "text": "I have new ideas."
+    },
+    {
+      "id": "blogging-w14",
+      "text": "recommendations"
+    },
+    {
+      "id": "blogging-ex14",
+      "text": "He makes book recommendations."
+    },
+    {
+      "id": "blogging-w15",
+      "text": "fantastic"
+    },
+    {
+      "id": "blogging-ex15",
+      "text": "The photo is fantastic."
+    },
+    {
+      "id": "blogging-w16",
+      "text": "photographer"
+    },
+    {
+      "id": "blogging-ex16",
+      "text": "Rocio is a photographer."
+    },
+    {
+      "id": "blogging-w17",
+      "text": "photo diary"
+    },
+    {
+      "id": "blogging-ex17",
+      "text": "She has a photo diary."
+    },
+    {
+      "id": "blogging-w18",
+      "text": "hobbies"
+    },
+    {
+      "id": "blogging-ex18",
+      "text": "My hobbies are reading and swimming."
+    },
+    {
+      "id": "blogging-w19",
+      "text": "beating"
+    },
+    {
+      "id": "blogging-ex19",
+      "text": "She enjoys beating her brothers at games."
+    },
+    {
+      "id": "blogging-w20",
+      "text": "include"
+    },
+    {
+      "id": "blogging-ex20",
+      "text": "The photos include her dogs."
+    },
+    {
+      "id": "blogging-w21",
+      "text": "back yard"
+    },
+    {
+      "id": "blogging-ex21",
+      "text": "Teddy plays in the back yard."
+    },
+    {
+      "id": "blogging-caption",
+      "text": "Teddy playing in the back yard"
+    }
+  ]
+}
