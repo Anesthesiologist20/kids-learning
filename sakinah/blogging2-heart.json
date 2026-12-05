@@ -1,0 +1,656 @@
+{
+  "voice_speed": 0.65,
+  "voices": {
+    "heart": "af_heart"
+  },
+  "lines": [
+    {
+      "id": "blogging2-p0-s0",
+      "text": "Dylan is 11 years old."
+    },
+    {
+      "id": "blogging2-p0-s1",
+      "text": "He is crazy about gardening and wildlife."
+    },
+    {
+      "id": "blogging2-p0-s1-c0",
+      "text": "He is crazy about"
+    },
+    {
+      "id": "blogging2-p0-s1-c1",
+      "text": "gardening and wildlife."
+    },
+    {
+      "id": "blogging2-p0-s2",
+      "text": "He helps his dad in the garden at home, and he has even planted a garden at his school."
+    },
+    {
+      "id": "blogging2-p0-s2-c0",
+      "text": "He helps his dad"
+    },
+    {
+      "id": "blogging2-p0-s2-c1",
+      "text": "in the garden at home,"
+    },
+    {
+      "id": "blogging2-p0-s2-c2",
+      "text": "and he has even planted"
+    },
+    {
+      "id": "blogging2-p0-s2-c3",
+      "text": "a garden at his school."
+    },
+    {
+      "id": "blogging2-p0-s3",
+      "text": "In this garden, there are flowers for the bees, a special place for pumpkins, corn plants, and even a bug hotel—a place to attract local insects!"
+    },
+    {
+      "id": "blogging2-p0-s3-c0",
+      "text": "In this garden,"
+    },
+    {
+      "id": "blogging2-p0-s3-c1",
+      "text": "there are flowers for the bees,"
+    },
+    {
+      "id": "blogging2-p0-s3-c2",
+      "text": "a special place for pumpkins,"
+    },
+    {
+      "id": "blogging2-p0-s3-c3",
+      "text": "corn plants,"
+    },
+    {
+      "id": "blogging2-p0-s3-c4",
+      "text": "and even a bug hotel—"
+    },
+    {
+      "id": "blogging2-p0-s3-c5",
+      "text": "a place to attract"
+    },
+    {
+      "id": "blogging2-p0-s3-c6",
+      "text": "local insects!"
+    },
+    {
+      "id": "blogging2-p0-s4",
+      "text": "The garden makes the school look more beautiful."
+    },
+    {
+      "id": "blogging2-p0-s4-c0",
+      "text": "The garden makes the school"
+    },
+    {
+      "id": "blogging2-p0-s4-c1",
+      "text": "look more beautiful."
+    },
+    {
+      "id": "blogging2-p0-s5",
+      "text": "When Dylan was 8 years old, he won a competition called the Young School Gardener of the Year!"
+    },
+    {
+      "id": "blogging2-p0-s5-c0",
+      "text": "When Dylan was 8 years old,"
+    },
+    {
+      "id": "blogging2-p0-s5-c1",
+      "text": "he won a competition"
+    },
+    {
+      "id": "blogging2-p0-s5-c2",
+      "text": "called the Young School Gardener"
+    },
+    {
+      "id": "blogging2-p0-s5-c3",
+      "text": "of the Year!"
+    },
+    {
+      "id": "blogging2-p0-s6",
+      "text": "He has a video blog—a vlog—where he talks about gardening."
+    },
+    {
+      "id": "blogging2-p0-s6-c0",
+      "text": "He has a video blog—a vlog—"
+    },
+    {
+      "id": "blogging2-p0-s6-c1",
+      "text": "where he talks about gardening."
+    },
+    {
+      "id": "blogging2-p0-s7",
+      "text": "He loves helping people with gardening problems and sharing good ideas about what to grow."
+    },
+    {
+      "id": "blogging2-p0-s7-c0",
+      "text": "He loves helping people"
+    },
+    {
+      "id": "blogging2-p0-s7-c1",
+      "text": "with gardening problems"
+    },
+    {
+      "id": "blogging2-p0-s7-c2",
+      "text": "and sharing good ideas"
+    },
+    {
+      "id": "blogging2-p0-s7-c3",
+      "text": "about what to grow."
+    },
+    {
+      "id": "blogging2-p1-s0",
+      "text": "First, choose a name for your blog."
+    },
+    {
+      "id": "blogging2-p1-s0-c0",
+      "text": "First,"
+    },
+    {
+      "id": "blogging2-p1-s0-c1",
+      "text": "choose a name"
+    },
+    {
+      "id": "blogging2-p1-s0-c2",
+      "text": "for your blog."
+    },
+    {
+      "id": "blogging2-p1-s1",
+      "text": "Then, set up your blog on a website."
+    },
+    {
+      "id": "blogging2-p1-s1-c0",
+      "text": "Then,"
+    },
+    {
+      "id": "blogging2-p1-s1-c1",
+      "text": "set up your blog"
+    },
+    {
+      "id": "blogging2-p1-s1-c2",
+      "text": "on a website."
+    },
+    {
+      "id": "blogging2-p1-s2",
+      "text": "You can choose how it looks with photos, text styles, and colors to match your personality!"
+    },
+    {
+      "id": "blogging2-p1-s2-c0",
+      "text": "You can choose how it looks"
+    },
+    {
+      "id": "blogging2-p1-s2-c1",
+      "text": "with photos,"
+    },
+    {
+      "id": "blogging2-p1-s2-c2",
+      "text": "text styles, and colors"
+    },
+    {
+      "id": "blogging2-p1-s2-c3",
+      "text": "to match your personality!"
+    },
+    {
+      "id": "blogging2-p1-s3",
+      "text": "Start writing your first post."
+    },
+    {
+      "id": "blogging2-p1-s3-c0",
+      "text": "Start writing"
+    },
+    {
+      "id": "blogging2-p1-s3-c1",
+      "text": "your first post."
+    },
+    {
+      "id": "blogging2-p1-s4",
+      "text": "Read and re-read what you’ve written."
+    },
+    {
+      "id": "blogging2-p1-s4-c0",
+      "text": "Read and re-read"
+    },
+    {
+      "id": "blogging2-p1-s4-c1",
+      "text": "what you’ve written."
+    },
+    {
+      "id": "blogging2-p1-s5",
+      "text": "Upload photos and links."
+    },
+    {
+      "id": "blogging2-p1-s5-c0",
+      "text": "Upload photos"
+    },
+    {
+      "id": "blogging2-p1-s5-c1",
+      "text": "and links."
+    },
+    {
+      "id": "blogging2-p1-s6",
+      "text": "When you are ready, click Publish!"
+    },
+    {
+      "id": "blogging2-p1-s6-c0",
+      "text": "When you are ready,"
+    },
+    {
+      "id": "blogging2-p1-s6-c1",
+      "text": "click Publish!"
+    },
+    {
+      "id": "blogging2-p2-s0",
+      "text": "Bloggers write about different things … photography, gardening, reading, and video games …"
+    },
+    {
+      "id": "blogging2-p2-s0-c0",
+      "text": "Bloggers write about"
+    },
+    {
+      "id": "blogging2-p2-s0-c1",
+      "text": "different things …"
+    },
+    {
+      "id": "blogging2-p2-s0-c2",
+      "text": "photography, gardening,"
+    },
+    {
+      "id": "blogging2-p2-s0-c3",
+      "text": "reading, and video games …"
+    },
+    {
+      "id": "blogging2-p2-s1",
+      "text": "Some write travel diaries, recipes, or movie reviews."
+    },
+    {
+      "id": "blogging2-p2-s1-c0",
+      "text": "Some write travel diaries,"
+    },
+    {
+      "id": "blogging2-p2-s1-c1",
+      "text": "recipes,"
+    },
+    {
+      "id": "blogging2-p2-s1-c2",
+      "text": "or movie reviews."
+    },
+    {
+      "id": "blogging2-p2-s2",
+      "text": "You can write about anything!"
+    },
+    {
+      "id": "blogging2-p2-s2-c0",
+      "text": "You can write"
+    },
+    {
+      "id": "blogging2-p2-s2-c1",
+      "text": "about anything!"
+    },
+    {
+      "id": "blogging2-p2-s3",
+      "text": "What would you like to write about?"
+    },
+    {
+      "id": "blogging2-p2-s3-c0",
+      "text": "What would you like"
+    },
+    {
+      "id": "blogging2-p2-s3-c1",
+      "text": "to write about?"
+    },
+    {
+      "id": "blogging2-p3-s0",
+      "text": "There are lots of reasons to blog."
+    },
+    {
+      "id": "blogging2-p3-s0-c0",
+      "text": "There are lots of reasons"
+    },
+    {
+      "id": "blogging2-p3-s0-c1",
+      "text": "to blog."
+    },
+    {
+      "id": "blogging2-p3-s1",
+      "text": "Here are some of the things children say:"
+    },
+    {
+      "id": "blogging2-p3-s1-c0",
+      "text": "Here are some of the things"
+    },
+    {
+      "id": "blogging2-p3-s1-c1",
+      "text": "children say:"
+    },
+    {
+      "id": "blogging2-p3-s2",
+      "text": "I can express myself online!"
+    },
+    {
+      "id": "blogging2-p3-s3",
+      "text": "Blogging helps me show my real personality."
+    },
+    {
+      "id": "blogging2-p3-s3-c0",
+      "text": "Blogging helps me show"
+    },
+    {
+      "id": "blogging2-p3-s3-c1",
+      "text": "my real personality."
+    },
+    {
+      "id": "blogging2-p3-s4",
+      "text": "Writing blogs and reading blogs go together."
+    },
+    {
+      "id": "blogging2-p3-s4-c0",
+      "text": "Writing blogs"
+    },
+    {
+      "id": "blogging2-p3-s4-c1",
+      "text": "and reading blogs"
+    },
+    {
+      "id": "blogging2-p3-s4-c2",
+      "text": "go together."
+    },
+    {
+      "id": "blogging2-p3-s5",
+      "text": "I love being part of a community of bloggers and reading other people’s posts!"
+    },
+    {
+      "id": "blogging2-p3-s5-c0",
+      "text": "I love being part"
+    },
+    {
+      "id": "blogging2-p3-s5-c1",
+      "text": "of a community of bloggers"
+    },
+    {
+      "id": "blogging2-p3-s5-c2",
+      "text": "and reading other people’s posts!"
+    },
+    {
+      "id": "blogging2-p3-s6",
+      "text": "I like getting comments."
+    },
+    {
+      "id": "blogging2-p3-s7",
+      "text": "It’s a great feeling when people are interested in what you write."
+    },
+    {
+      "id": "blogging2-p3-s7-c0",
+      "text": "It’s a great feeling"
+    },
+    {
+      "id": "blogging2-p3-s7-c1",
+      "text": "when people are interested"
+    },
+    {
+      "id": "blogging2-p3-s7-c2",
+      "text": "in what you write."
+    },
+    {
+      "id": "blogging2-p3-s8",
+      "text": "I didn’t use to think about design and photos."
+    },
+    {
+      "id": "blogging2-p3-s8-c0",
+      "text": "I didn’t use to think"
+    },
+    {
+      "id": "blogging2-p3-s8-c1",
+      "text": "about design and photos."
+    },
+    {
+      "id": "blogging2-p3-s9",
+      "text": "I love creating the design and choosing photos for my blog."
+    },
+    {
+      "id": "blogging2-p3-s9-c0",
+      "text": "I love creating the design"
+    },
+    {
+      "id": "blogging2-p3-s9-c1",
+      "text": "and choosing photos"
+    },
+    {
+      "id": "blogging2-p3-s9-c2",
+      "text": "for my blog."
+    },
+    {
+      "id": "blogging2-p3-s10",
+      "text": "It’s like a diary—I like having a record of everything interesting I’ve done."
+    },
+    {
+      "id": "blogging2-p3-s10-c0",
+      "text": "It’s like a diary—"
+    },
+    {
+      "id": "blogging2-p3-s10-c1",
+      "text": "I like having a record"
+    },
+    {
+      "id": "blogging2-p3-s10-c2",
+      "text": "of everything interesting"
+    },
+    {
+      "id": "blogging2-p3-s10-c3",
+      "text": "I’ve done."
+    },
+    {
+      "id": "blogging2-p3-s11",
+      "text": "So, bloggers, what’s stopping you?"
+    },
+    {
+      "id": "blogging2-p3-s11-c0",
+      "text": "So, bloggers,"
+    },
+    {
+      "id": "blogging2-p3-s11-c1",
+      "text": "what’s stopping you?"
+    },
+    {
+      "id": "blogging2-p3-s12",
+      "text": "Can blogs help people? How?"
+    },
+    {
+      "id": "blogging2-p3-s12-c0",
+      "text": "Can blogs help people?"
+    },
+    {
+      "id": "blogging2-p3-s12-c1",
+      "text": "How?"
+    },
+    {
+      "id": "blogging2-w0",
+      "text": "vlog"
+    },
+    {
+      "id": "blogging2-ex0",
+      "text": "Dylan has a vlog."
+    },
+    {
+      "id": "blogging2-w1",
+      "text": "post"
+    },
+    {
+      "id": "blogging2-ex1",
+      "text": "I write my first post."
+    },
+    {
+      "id": "blogging2-w2",
+      "text": "upload"
+    },
+    {
+      "id": "blogging2-ex2",
+      "text": "Upload photos."
+    },
+    {
+      "id": "blogging2-w3",
+      "text": "links"
+    },
+    {
+      "id": "blogging2-ex3",
+      "text": "Click the links."
+    },
+    {
+      "id": "blogging2-w4",
+      "text": "click"
+    },
+    {
+      "id": "blogging2-ex4",
+      "text": "Click Publish."
+    },
+    {
+      "id": "blogging2-w5",
+      "text": "gardening"
+    },
+    {
+      "id": "blogging2-ex5",
+      "text": "I love gardening."
+    },
+    {
+      "id": "blogging2-w6",
+      "text": "wildlife"
+    },
+    {
+      "id": "blogging2-ex6",
+      "text": "We protect wildlife."
+    },
+    {
+      "id": "blogging2-w7",
+      "text": "pumpkins"
+    },
+    {
+      "id": "blogging2-ex7",
+      "text": "We grow pumpkins."
+    },
+    {
+      "id": "blogging2-w8",
+      "text": "attract"
+    },
+    {
+      "id": "blogging2-ex8",
+      "text": "Flowers attract bees."
+    },
+    {
+      "id": "blogging2-w9",
+      "text": "insects"
+    },
+    {
+      "id": "blogging2-ex9",
+      "text": "Bees are insects."
+    },
+    {
+      "id": "blogging2-w10",
+      "text": "competition"
+    },
+    {
+      "id": "blogging2-ex10",
+      "text": "He won a competition."
+    },
+    {
+      "id": "blogging2-w11",
+      "text": "gardener"
+    },
+    {
+      "id": "blogging2-ex11",
+      "text": "Dylan is a gardener."
+    },
+    {
+      "id": "blogging2-w12",
+      "text": "website"
+    },
+    {
+      "id": "blogging2-ex12",
+      "text": "I visit a website."
+    },
+    {
+      "id": "blogging2-w13",
+      "text": "personality"
+    },
+    {
+      "id": "blogging2-ex13",
+      "text": "Show your personality."
+    },
+    {
+      "id": "blogging2-w14",
+      "text": "publish"
+    },
+    {
+      "id": "blogging2-ex14",
+      "text": "Publish your blog."
+    },
+    {
+      "id": "blogging2-w15",
+      "text": "photography"
+    },
+    {
+      "id": "blogging2-ex15",
+      "text": "I enjoy photography."
+    },
+    {
+      "id": "blogging2-w16",
+      "text": "recipes"
+    },
+    {
+      "id": "blogging2-ex16",
+      "text": "I read recipes."
+    },
+    {
+      "id": "blogging2-w17",
+      "text": "reviews"
+    },
+    {
+      "id": "blogging2-ex17",
+      "text": "She writes movie reviews."
+    },
+    {
+      "id": "blogging2-w18",
+      "text": "express"
+    },
+    {
+      "id": "blogging2-ex18",
+      "text": "I express myself."
+    },
+    {
+      "id": "blogging2-w19",
+      "text": "community"
+    },
+    {
+      "id": "blogging2-ex19",
+      "text": "We are a community."
+    },
+    {
+      "id": "blogging2-w20",
+      "text": "comments"
+    },
+    {
+      "id": "blogging2-ex20",
+      "text": "I like getting comments."
+    },
+    {
+      "id": "blogging2-w21",
+      "text": "design"
+    },
+    {
+      "id": "blogging2-ex21",
+      "text": "I like the design."
+    },
+    {
+      "id": "blogging2-w22",
+      "text": "diary"
+    },
+    {
+      "id": "blogging2-ex22",
+      "text": "I write in my diary."
+    },
+    {
+      "id": "blogging2-w23",
+      "text": "record"
+    },
+    {
+      "id": "blogging2-ex23",
+      "text": "I keep a record."
+    }
+  ]
+}
