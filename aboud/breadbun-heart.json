@@ -1,0 +1,428 @@
+{
+  "voice_speed": 0.65,
+  "voices": {
+    "heart": "af_heart"
+  },
+  "lines": [
+    {
+      "id": "breadbun-p0-s0",
+      "text": "In the forest, the little bread bun meets a rabbit."
+    },
+    {
+      "id": "breadbun-p0-s0-c0",
+      "text": "In the forest,"
+    },
+    {
+      "id": "breadbun-p0-s0-c1",
+      "text": "the little bread bun"
+    },
+    {
+      "id": "breadbun-p0-s0-c2",
+      "text": "meets a rabbit."
+    },
+    {
+      "id": "breadbun-p0-s1",
+      "text": "“Hello,” says the rabbit."
+    },
+    {
+      "id": "breadbun-p0-s2",
+      "text": "“Who are you?”"
+    },
+    {
+      "id": "breadbun-p0-s3",
+      "text": "The little bread bun sings:"
+    },
+    {
+      "id": "breadbun-p0-s4",
+      "text": "“I’m a little bread bun,"
+    },
+    {
+      "id": "breadbun-p0-s5",
+      "text": "And I’m made of wheat."
+    },
+    {
+      "id": "breadbun-p0-s6",
+      "text": "I’m nice and round,"
+    },
+    {
+      "id": "breadbun-p0-s7",
+      "text": "And I’m good to eat!”"
+    },
+    {
+      "id": "breadbun-p0-s8",
+      "text": "“You smell good,” says the rabbit."
+    },
+    {
+      "id": "breadbun-p0-s8-c0",
+      "text": "“You smell good,”"
+    },
+    {
+      "id": "breadbun-p0-s8-c1",
+      "text": "says the rabbit."
+    },
+    {
+      "id": "breadbun-p0-s9",
+      "text": "“I bet you taste good!”"
+    },
+    {
+      "id": "breadbun-p0-s10",
+      "text": "The rabbit tries to catch the little bread bun, but the little bread bun rolls away and escapes."
+    },
+    {
+      "id": "breadbun-p0-s10-c0",
+      "text": "The rabbit tries to catch"
+    },
+    {
+      "id": "breadbun-p0-s10-c1",
+      "text": "the little bread bun,"
+    },
+    {
+      "id": "breadbun-p0-s10-c2",
+      "text": "but the little bread bun"
+    },
+    {
+      "id": "breadbun-p0-s10-c3",
+      "text": "rolls away and escapes."
+    },
+    {
+      "id": "breadbun-p1-s0",
+      "text": "Next, the little bread bun meets a bear."
+    },
+    {
+      "id": "breadbun-p1-s0-c0",
+      "text": "Next,"
+    },
+    {
+      "id": "breadbun-p1-s0-c2",
+      "text": "meets a bear."
+    },
+    {
+      "id": "breadbun-p1-s1",
+      "text": "“Hello,” says the bear."
+    },
+    {
+      "id": "breadbun-p1-s8",
+      "text": "“You smell good,” says the bear."
+    },
+    {
+      "id": "breadbun-p1-s8-c1",
+      "text": "says the bear."
+    },
+    {
+      "id": "breadbun-p1-s10",
+      "text": "The bear tries to catch the little bread bun, but the little bread bun rolls away and escapes."
+    },
+    {
+      "id": "breadbun-p1-s10-c0",
+      "text": "The bear tries to catch"
+    },
+    {
+      "id": "breadbun-p2-s0",
+      "text": "The little bread bun starts to sing his song and meets a fox."
+    },
+    {
+      "id": "breadbun-p2-s0-c0",
+      "text": "The little bread bun"
+    },
+    {
+      "id": "breadbun-p2-s0-c1",
+      "text": "starts to sing his song"
+    },
+    {
+      "id": "breadbun-p2-s0-c2",
+      "text": "and meets a fox."
+    },
+    {
+      "id": "breadbun-p2-s1",
+      "text": "The fox stops him and says, “I can’t hear you well."
+    },
+    {
+      "id": "breadbun-p2-s1-c0",
+      "text": "The fox stops him"
+    },
+    {
+      "id": "breadbun-p2-s1-c1",
+      "text": "and says,"
+    },
+    {
+      "id": "breadbun-p2-s1-c2",
+      "text": "“I can’t hear you well."
+    },
+    {
+      "id": "breadbun-p2-s2",
+      "text": "Can you come a little closer?”"
+    },
+    {
+      "id": "breadbun-p2-s2-c0",
+      "text": "Can you come"
+    },
+    {
+      "id": "breadbun-p2-s2-c1",
+      "text": "a little closer?”"
+    },
+    {
+      "id": "breadbun-p2-s3",
+      "text": "The little bread bun moves closer to the fox and starts to sing again."
+    },
+    {
+      "id": "breadbun-p2-s3-c1",
+      "text": "moves closer to the fox"
+    },
+    {
+      "id": "breadbun-p2-s3-c2",
+      "text": "and starts to sing again."
+    },
+    {
+      "id": "breadbun-p2-s4",
+      "text": "The fox stops him again."
+    },
+    {
+      "id": "breadbun-p2-s5",
+      "text": "“I love your pretty song!"
+    },
+    {
+      "id": "breadbun-p2-s6",
+      "text": "But I still can’t hear you well."
+    },
+    {
+      "id": "breadbun-p2-s6-c0",
+      "text": "But I still can’t"
+    },
+    {
+      "id": "breadbun-p2-s6-c1",
+      "text": "hear you well."
+    },
+    {
+      "id": "breadbun-p2-s7",
+      "text": "Can you jump into my mouth so that I hear you?”"
+    },
+    {
+      "id": "breadbun-p2-s7-c0",
+      "text": "Can you jump"
+    },
+    {
+      "id": "breadbun-p2-s7-c1",
+      "text": "into my mouth"
+    },
+    {
+      "id": "breadbun-p2-s7-c2",
+      "text": "so that I hear you?”"
+    },
+    {
+      "id": "breadbun-p3-s0",
+      "text": "The fox opens his mouth wide, and the little bread bun hops into his mouth and starts to sing."
+    },
+    {
+      "id": "breadbun-p3-s0-c0",
+      "text": "The fox opens"
+    },
+    {
+      "id": "breadbun-p3-s0-c1",
+      "text": "his mouth wide,"
+    },
+    {
+      "id": "breadbun-p3-s0-c2",
+      "text": "and the little bread bun"
+    },
+    {
+      "id": "breadbun-p3-s0-c3",
+      "text": "hops into his mouth"
+    },
+    {
+      "id": "breadbun-p3-s0-c4",
+      "text": "and starts to sing."
+    },
+    {
+      "id": "breadbun-p3-s1",
+      "text": "Then, the fox gobbles him up!"
+    },
+    {
+      "id": "breadbun-p3-s1-c0",
+      "text": "Then, the fox"
+    },
+    {
+      "id": "breadbun-p3-s1-c1",
+      "text": "gobbles him up!"
+    },
+    {
+      "id": "breadbun-p3-s2",
+      "text": "“Mmm!” says the fox."
+    },
+    {
+      "id": "breadbun-p3-s3",
+      "text": "And he sings his song:"
+    },
+    {
+      "id": "breadbun-p3-s4",
+      "text": "“He was a little bread bun,"
+    },
+    {
+      "id": "breadbun-p3-s5",
+      "text": "And he was made of wheat."
+    },
+    {
+      "id": "breadbun-p3-s6",
+      "text": "He was nice and round,"
+    },
+    {
+      "id": "breadbun-p3-s7",
+      "text": "And he WAS good to eat!”"
+    },
+    {
+      "id": "breadbun-w0",
+      "text": "wheat"
+    },
+    {
+      "id": "breadbun-ex0",
+      "text": "Bread is made of wheat."
+    },
+    {
+      "id": "breadbun-w1",
+      "text": "forest"
+    },
+    {
+      "id": "breadbun-ex1",
+      "text": "I see trees in the forest."
+    },
+    {
+      "id": "breadbun-w2",
+      "text": "bread bun"
+    },
+    {
+      "id": "breadbun-ex2",
+      "text": "This is a bread bun."
+    },
+    {
+      "id": "breadbun-w3",
+      "text": "rabbit"
+    },
+    {
+      "id": "breadbun-ex3",
+      "text": "The rabbit hops."
+    },
+    {
+      "id": "breadbun-w4",
+      "text": "bear"
+    },
+    {
+      "id": "breadbun-ex4",
+      "text": "I see a bear."
+    },
+    {
+      "id": "breadbun-w5",
+      "text": "fox"
+    },
+    {
+      "id": "breadbun-ex5",
+      "text": "The fox is clever."
+    },
+    {
+      "id": "breadbun-w6",
+      "text": "meets"
+    },
+    {
+      "id": "breadbun-ex6",
+      "text": "He meets a rabbit."
+    },
+    {
+      "id": "breadbun-w7",
+      "text": "round"
+    },
+    {
+      "id": "breadbun-ex7",
+      "text": "The bun is round."
+    },
+    {
+      "id": "breadbun-w8",
+      "text": "smell"
+    },
+    {
+      "id": "breadbun-ex8",
+      "text": "You smell good."
+    },
+    {
+      "id": "breadbun-w9",
+      "text": "taste"
+    },
+    {
+      "id": "breadbun-ex9",
+      "text": "The bread tastes good."
+    },
+    {
+      "id": "breadbun-w10",
+      "text": "catch"
+    },
+    {
+      "id": "breadbun-ex10",
+      "text": "Try to catch the ball."
+    },
+    {
+      "id": "breadbun-w11",
+      "text": "rolls away"
+    },
+    {
+      "id": "breadbun-ex11",
+      "text": "The bun rolls away."
+    },
+    {
+      "id": "breadbun-w12",
+      "text": "escapes"
+    },
+    {
+      "id": "breadbun-ex12",
+      "text": "The bun escapes."
+    },
+    {
+      "id": "breadbun-w13",
+      "text": "closer"
+    },
+    {
+      "id": "breadbun-ex13",
+      "text": "Come a little closer."
+    },
+    {
+      "id": "breadbun-w14",
+      "text": "hear"
+    },
+    {
+      "id": "breadbun-ex14",
+      "text": "I can hear you."
+    },
+    {
+      "id": "breadbun-w15",
+      "text": "mouth"
+    },
+    {
+      "id": "breadbun-ex15",
+      "text": "Open your mouth."
+    },
+    {
+      "id": "breadbun-w16",
+      "text": "wide"
+    },
+    {
+      "id": "breadbun-ex16",
+      "text": "Open your mouth wide."
+    },
+    {
+      "id": "breadbun-w17",
+      "text": "hops"
+    },
+    {
+      "id": "breadbun-w18",
+      "text": "gobbles"
+    },
+    {
+      "id": "breadbun-ex18",
+      "text": "The fox gobbles up the bun."
+    },
+    {
+      "id": "breadbun-w19",
+      "text": "song"
+    },
+    {
+      "id": "breadbun-ex19",
+      "text": "I sing a song."
+    }
+  ]
+}
