@@ -101,6 +101,7 @@ footer{font-size:.76rem;text-align:center;color:#69738a;padding-top:20px}
 <button data-tab="home" aria-selected="true">🏠 Study plan</button>
 <button data-tab="words" aria-selected="false">🪐 Book words</button>
 <button data-tab="grammar" aria-selected="false">🧩 Grammar + spelling</button>
+<button data-tab="six-word-practice" aria-selected="false">🎧 Six Words · Spelling &amp; Matching</button>
 <button data-tab="reflexive-practice" aria-selected="false">🪞 Reflexive Pronouns</button>
 <button data-tab="spelling-test" aria-selected="false">✏️ ea / ee Test</button>
 <button data-tab="spelling-pictures" aria-selected="false">🖼️ ea / ee Pictures</button>
@@ -123,7 +124,7 @@ footer{font-size:.76rem;text-align:center;color:#69738a;padding-top:20px}
 <tr><td>Writing</td><td>8-sentence email about a useful technology tool</td></tr>
 </tbody></table></div></div>
 <div class="sheet"><h2>🎯 Your mission</h2><p>1. Learn the 18 book words.</p><p>2. Review the two grammar rules and ea / ee.</p><p>3. Read carefully and answer the questions.</p><p>4. Write and check your email.</p><p>5. Complete all three exams and review mistakes.</p>
-<p class="note">Book words and grammar are based on the specified pages. The reading passages and mock-exam questions are original practice material, not copied school exam questions.</p><div class="actions"><button class="btn" data-go="words">Start with vocabulary →</button><button class="btn green" data-go="exams">Open mock exams ⭐</button><button class="btn alt" data-go="spelling-test">ea / ee Spelling Test →</button><button class="btn alt" data-go="reflexive-practice">🪞 Reflexive Pronouns Practice →</button><button class="btn alt" data-go="spelling-pictures">🖼️ Picture Spelling Test →</button></div></div>
+<p class="note">Book words and grammar are based on the specified pages. The reading passages and mock-exam questions are original practice material, not copied school exam questions.</p><div class="actions"><button class="btn" data-go="words">Start with vocabulary →</button><button class="btn green" data-go="exams">Open mock exams ⭐</button><button class="btn alt" data-go="spelling-test">ea / ee Spelling Test →</button><button class="btn alt" data-go="six-word-practice">🎧 Six Special Exam Words →</button><button class="btn alt" data-go="reflexive-practice">🪞 Reflexive Pronouns Practice →</button><button class="btn alt" data-go="spelling-pictures">🖼️ Picture Spelling Test →</button></div></div>
 </div></section>
 
 <section id="words" class="panel">
@@ -157,6 +158,14 @@ footer{font-size:.76rem;text-align:center;color:#69738a;padding-top:20px}
 <div class="audiobar"><button class="btn alt" data-audio="beautiful">🔊 Heart: more beautiful</button><button class="btn alt" data-audio="less">🔊 Heart: less noisy</button><button class="btn alt" data-audio="compare">🔊 Heart: use than</button><button class="btn warn" id="stopVoice">⏹ Stop</button></div><p class="small">Pre-recorded Kokoro Heart samples at Extra Slow (0.70×). No browser text-to-speech or ElevenLabs. These samples teach the rule; they are not recordings of the whole book.</p><div id="audioStatus" class="status" role="status"></div></div>
 </section>
 
+<section id="six-word-practice" class="panel">
+<div class="sheet"><h2>⭐ Six Special Exam Words</h2><p>Grade 4 · Midterm · 10 December 2026</p><p class="note">Study the spelling and meaning of these six words. Remember to revise the meanings and pictures of all the other book words too.</p>
+<div class="actions"><button class="btn" type="button" id="sixDictTab" aria-pressed="true">🎧 Listen &amp; write</button><button class="btn alt" type="button" id="sixMatchTab" aria-pressed="false">🔗 Match the meanings</button></div></div>
+<div class="sheet" id="sixDictPanel"><h2>1. Listen and write</h2><p>Tap each speaker, listen to Heart, and type the word in the blank below. You can listen again and change your answers before finishing.</p><p dir="rtl" class="small">استمعي للكلمة واكتبيها في الفراغ تحت الصوت. يمكنك إعادة الاستماع وتعديل الإجابة قبل التسليم.</p>
+<div class="status" id="sixDictProgress" aria-live="polite"></div><div class="rlist" id="sixDictRows"></div><div class="actions"><button class="btn green" type="button" id="sixDictFinish">Finish spelling ✓</button><button class="btn alt" type="button" id="sixDictReset">New shuffled test ↻</button></div><div class="status" id="sixDictResult" role="status"></div></div>
+<div class="sheet" id="sixMatchPanel" hidden><h2>2. Match words to English meanings</h2><p>Read the definitions A–F, then select the correct letter next to each word. Use each letter once. You can change your choices before finishing.</p><p dir="rtl" class="small">اختاري حرف المعنى الإنجليزي الصحيح لكل كلمة من A إلى F.</p>
+<div id="sixDefinitions" class="rule"></div><div class="status" id="sixMatchProgress" aria-live="polite"></div><div class="rlist" id="sixMatchRows"></div><div class="actions"><button class="btn green" type="button" id="sixMatchFinish">Finish matching ✓</button><button class="btn alt" type="button" id="sixMatchReset">New shuffled test ↻</button></div><div class="status" id="sixMatchResult" role="status"></div></div>
+</section>
 <section id="reflexive-practice" class="panel">
 <div class="sheet"><h2>🪞 Reflexive Pronouns Practice</h2><p>Grade 4 · Student Book p. 34 · Midterm · 10 December 2026</p><p>Complete each sentence with the correct reflexive pronoun. Choose one answer. You can change any answer before you tap <b>Finish test</b>.</p>
 <details class="rule"><summary>Review the rule before you start</summary><p>I → myself · you (one person) → yourself · he → himself · she → herself · it → itself · we → ourselves · you (more than one) → yourselves · they → themselves.</p><p>Use a reflexive pronoun when the action refers back to the subject, or to emphasise that someone did something without help.</p></details>
@@ -635,4 +644,65 @@ function mount(id,qs,cut,practice){
 }
 mount("cwOriginal",original,4,false);mount("cwExtra",extra,6,true);
 })();
-</script></body></html>
+</script><script>
+(()=>{
+"use strict";
+const words=[
+["seatbelt","a safety belt worn in a car or spacecraft","midterm-vocab-38-6"],
+["galaxy","a huge group of stars, gas and dust held together by gravity","midterm-vocab-38-9"],
+["Milky Way","the galaxy that contains our solar system","midterm-vocab-29-7"],
+["ring","a round shape with a hole in the middle","midterm-vocab-38-3"],
+["GPS","a system that helps you find your location","midterm-vocab-29-4"],
+["space","the region beyond Earth's atmosphere","midterm-vocab-38-8"]
+];
+const $=id=>document.getElementById(id), letters="ABCDEF", N=words.length;
+function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
+function fresh(){return {order:shuffle(words.map((_,i)=>i)),defs:shuffle(words.map((_,i)=>i)),answers:{},done:false};}
+function perm(a){return Array.isArray(a)&&a.length===N&&new Set(a).size===N&&a.every(i=>Number.isInteger(i)&&i>=0&&i<N);}
+function read(key){try{const s=JSON.parse(localStorage.getItem(key));if(s&&perm(s.order)&&perm(s.defs)&&s.answers&&typeof s.answers==="object")return s;}catch{}return fresh();}
+function save(key,s){try{localStorage.setItem(key,JSON.stringify(s));}catch{}}
+function node(tag,cls,str){const e=document.createElement(tag);if(cls)e.className=cls;if(str!==undefined)e.textContent=str;return e;}
+function normal(s){return String(s||"").trim().replace(/\s+/g," ").toLowerCase();}
+function spellCorrect(i,s){return normal(s)===normal(words[i][0]);}
+let mode="dict",dKey="sakinah_six_words_dict_v1",mKey="sakinah_six_words_match_v1",d=read(dKey),m=read(mKey);
+function switchMode(next){mode=next;const dict=mode==="dict";$("sixDictPanel").hidden=!dict;$("sixMatchPanel").hidden=dict;$("sixDictTab").className=dict?"btn":"btn alt";$("sixMatchTab").className=dict?"btn alt":"btn";$("sixDictTab").setAttribute("aria-pressed",String(dict));$("sixMatchTab").setAttribute("aria-pressed",String(!dict));}
+$("sixDictTab").onclick=()=>switchMode("dict");$("sixMatchTab").onclick=()=>switchMode("match");
+function dCount(){return d.order.filter(i=>normal(d.answers[i])).length;}
+function dProgress(){$("sixDictProgress").textContent=dCount()+" / "+N+" written";$("sixDictFinish").disabled=d.done||dCount()!==N;}
+function renderDict(){
+const root=$("sixDictRows");root.replaceChildren();
+d.order.forEach((i,n)=>{
+const row=node("div","ritem"),h=node("h3","","Word "+(n+1)),b=node("button","btn alt","🔊 Hear word "+(n+1)+" · Heart Extra Slow");
+b.type="button";const status=node("p","small","");status.id="sixAudio"+i;status.setAttribute("role","status");b.onclick=()=>playHeartClip(words[i][2],status.id);
+const inp=node("input");inp.type="text";inp.placeholder="Write the word here";inp.setAttribute("aria-label","Spell word "+(n+1));inp.autocomplete="off";inp.autocapitalize="off";inp.spellcheck=false;inp.value=d.answers[i]||"";inp.disabled=d.done;inp.style.marginTop="12px";
+inp.oninput=()=>{if(d.done)return;d.answers[i]=inp.value;save(dKey,d);dProgress();};
+row.append(h,b,inp,status);
+if(d.done){const ok=spellCorrect(i,d.answers[i]);row.append(node("div","feedback "+(ok?"ok":"no"),(ok?"✓ Correct: ":"✗ Correct spelling: ")+words[i][0]));}
+root.append(row);
+});
+dProgress();const score=d.order.filter(i=>spellCorrect(i,d.answers[i])).length;$("sixDictResult").textContent=d.done?"Score: "+score+" / "+N+" · "+Math.round(score*100/N)+"% — Review the spelling above.":"";
+}
+$("sixDictFinish").onclick=()=>{if(d.done||dCount()!==N)return;d.done=true;save(dKey,d);renderDict();};
+$("sixDictReset").onclick=()=>{if(!d.done&&dCount()&&!confirm("Start a new spelling test?"))return;d=fresh();save(dKey,d);renderDict();$("sixDictProgress").scrollIntoView({block:"start"});};
+function matchCorrect(i){return letters.indexOf(m.answers[i])===m.defs.indexOf(i);}
+function mCount(){return m.order.filter(i=>typeof m.answers[i]==="string"&&m.answers[i].length===1&&letters.includes(m.answers[i])).length;}
+function renderMatch(){
+const def=$("sixDefinitions");def.replaceChildren(node("h3","","English meanings · A–F"));
+m.defs.forEach((i,k)=>{const p=node("p");p.append(node("strong","",letters[k]+". "),document.createTextNode(words[i][1]));def.append(p);});
+const root=$("sixMatchRows");root.replaceChildren();
+m.order.forEach((i,n)=>{
+const row=node("div","ritem"),chosen=m.answers[i],h=node("h3","",(n+1)+". "+words[i][0]+(chosen?" → "+chosen:" → ____"));row.append(h);
+const buttons=node("div","actions");buttons.style.gap="7px";
+for(const l of letters){const b=node("button","btn "+(chosen===l?"":"alt"),l);b.type="button";b.style.minWidth="44px";b.setAttribute("aria-label","Choose meaning "+l+" for "+words[i][0]);b.setAttribute("aria-pressed",String(chosen===l));b.disabled=m.done;b.onclick=()=>{if(m.done)return;for(const j of m.order)if(j!==i&&m.answers[j]===l)delete m.answers[j];m.answers[i]=l;save(mKey,m);renderMatch();};buttons.append(b);}
+row.append(buttons);
+if(m.done){const ok=matchCorrect(i);row.append(node("div","feedback "+(ok?"ok":"no"),(ok?"✓ ":"✗ Correct: ")+letters[m.defs.indexOf(i)]+". "+words[i][1]));}root.append(row);
+});
+$("sixMatchProgress").textContent=mCount()+" / "+N+" matched";$("sixMatchFinish").disabled=m.done||mCount()!==N;
+const score=m.order.filter(matchCorrect).length;$("sixMatchResult").textContent=m.done?"Score: "+score+" / "+N+" · "+Math.round(score*100/N)+"% — Review your matches above.":"";
+}
+$("sixMatchFinish").onclick=()=>{if(m.done||mCount()!==N)return;m.done=true;save(mKey,m);renderMatch();};
+$("sixMatchReset").onclick=()=>{if(!m.done&&mCount()&&!confirm("Start a new matching test?"))return;m=fresh();save(mKey,m);renderMatch();$("sixDefinitions").scrollIntoView({block:"start"});};
+save(dKey,d);save(mKey,m);renderDict();renderMatch();switchMode("dict");
+})();
+</script>
+</body></html>
