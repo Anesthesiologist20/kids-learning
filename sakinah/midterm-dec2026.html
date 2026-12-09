@@ -101,6 +101,7 @@ footer{font-size:.76rem;text-align:center;color:#69738a;padding-top:20px}
 <button data-tab="home" aria-selected="true">🏠 Study plan</button>
 <button data-tab="words" aria-selected="false">🪐 Book words</button>
 <button data-tab="grammar" aria-selected="false">🧩 Grammar + spelling</button>
+<button data-tab="reflexive-practice" aria-selected="false">🪞 Reflexive Pronouns</button>
 <button data-tab="spelling-test" aria-selected="false">✏️ ea / ee Test</button>
 <button data-tab="spelling-pictures" aria-selected="false">🖼️ ea / ee Pictures</button>
 <button data-tab="reading" aria-selected="false">📖 Reading</button>
@@ -121,7 +122,7 @@ footer{font-size:.76rem;text-align:center;color:#69738a;padding-top:20px}
 <tr><td>Writing</td><td>8-sentence email about a useful technology tool</td></tr>
 </tbody></table></div></div>
 <div class="sheet"><h2>🎯 Your mission</h2><p>1. Learn the 18 book words.</p><p>2. Review the two grammar rules and ea / ee.</p><p>3. Read carefully and answer the questions.</p><p>4. Write and check your email.</p><p>5. Complete all three exams and review mistakes.</p>
-<p class="note">Book words and grammar are based on the specified pages. The reading passages and mock-exam questions are original practice material, not copied school exam questions.</p><div class="actions"><button class="btn" data-go="words">Start with vocabulary →</button><button class="btn green" data-go="exams">Open mock exams ⭐</button><button class="btn alt" data-go="spelling-test">ea / ee Spelling Test →</button><button class="btn alt" data-go="spelling-pictures">🖼️ Picture Spelling Test →</button></div></div>
+<p class="note">Book words and grammar are based on the specified pages. The reading passages and mock-exam questions are original practice material, not copied school exam questions.</p><div class="actions"><button class="btn" data-go="words">Start with vocabulary →</button><button class="btn green" data-go="exams">Open mock exams ⭐</button><button class="btn alt" data-go="spelling-test">ea / ee Spelling Test →</button><button class="btn alt" data-go="reflexive-practice">🪞 Reflexive Pronouns Practice →</button><button class="btn alt" data-go="spelling-pictures">🖼️ Picture Spelling Test →</button></div></div>
 </div></section>
 
 <section id="words" class="panel">
@@ -155,6 +156,11 @@ footer{font-size:.76rem;text-align:center;color:#69738a;padding-top:20px}
 <div class="audiobar"><button class="btn alt" data-audio="beautiful">🔊 Heart: more beautiful</button><button class="btn alt" data-audio="less">🔊 Heart: less noisy</button><button class="btn alt" data-audio="compare">🔊 Heart: use than</button><button class="btn warn" id="stopVoice">⏹ Stop</button></div><p class="small">Pre-recorded Kokoro Heart samples at Extra Slow (0.70×). No browser text-to-speech or ElevenLabs. These samples teach the rule; they are not recordings of the whole book.</p><div id="audioStatus" class="status" role="status"></div></div>
 </section>
 
+<section id="reflexive-practice" class="panel">
+<div class="sheet"><h2>🪞 Reflexive Pronouns Practice</h2><p>Grade 4 · Student Book p. 34 · Midterm · 10 December 2026</p><p>Complete each sentence with the correct reflexive pronoun. Choose one answer. You can change any answer before you tap <b>Finish test</b>.</p>
+<details class="rule"><summary>Review the rule before you start</summary><p>I → myself · you (one person) → yourself · he → himself · she → herself · it → itself · we → ourselves · you (more than one) → yourselves · they → themselves.</p><p>Use a reflexive pronoun when the action refers back to the subject, or to emphasise that someone did something without help.</p></details>
+<div id="rpProgress" class="status" aria-live="polite"></div><div id="rpRows" class="rlist"></div>
+<div class="actions"><button type="button" class="btn green" id="rpSubmit">Finish test ✓</button><button type="button" class="btn alt" id="rpRestart">New shuffled test ↻</button></div><div id="rpResult" class="status" role="status" aria-live="polite"></div></div></section>
 <section id="spelling-test" class="panel">
 <div class="sheet"><h2>✏️ Spelling Test · ea or ee</h2><p>Grade 4 · Midterm · 10 December 2026</p><p>Complete each word with <b>ea</b> or <b>ee</b>. Use the sentence as a clue. The questions are shuffled each time you start a new test. You can change any answer until you tap <b>Finish test</b>.</p><p class="small">16 review words from this page + 3 extra revision words: ice cream, beans and jeans.</p>
 <div id="eaeeProgress" class="status" aria-live="polite"></div><div id="eaeeRows"></div>
@@ -531,5 +537,33 @@ byId("eaeeRestart").onclick=()=>{if(!state.done&&Object.keys(state.answers).leng
 save();render();
 }
 mountPictureSpelling(false);mountPictureSpelling(true);
+})();
+</script><script>
+(()=>{
+const questions=[["I baked the cake by ___.","myself",["herself","himself","ourselves"]],["She brushed her hair by ___.","herself",["myself","himself","themselves"]],["The boys built the tower by ___.","themselves",["ourselves","himself","yourselves"]],["The robot can charge ___.","itself",["himself","herself","myself"]],["My sister and I introduced ___.","ourselves",["themselves","myself","yourselves"]],["He cut the paper by ___.","himself",["herself","itself","myself"]],["Ali, you can tie your shoes by ___.","yourself",["himself","yourselves","myself"]],["Children, please help ___ to some fruit.","yourselves",["yourself","ourselves","themselves"]],["I looked at ___ in the mirror.","myself",["yourself","herself","himself"]],["The dog hurt ___ while jumping.","itself",["ourselves","myself","themselves"]],["Mona decorated the room by ___.","herself",["himself","yourself","themselves"]],["We made lunch by ___.","ourselves",["themselves","yourselves","myself"]],["Omar taught ___ to ride a bike.","himself",["herself","itself","yourself"]],["They enjoyed ___ at the party.","themselves",["ourselves","yourselves","himself"]],["Sara, did you draw the picture by ___?","yourself",["herself","myself","yourselves"]],["You and your classmates should be proud of ___.","yourselves",["yourself","themselves","ourselves"]],["I taught ___ how to play the piano.","myself",["himself","herself","yourself"]],["She made the sandwich by ___.","herself",["myself","himself","itself"]],["He saw ___ in the photograph.","himself",["herself","yourself","themselves"]],["The machine switches ___ off at night.","itself",["myself","ourselves","themselves"]],["My friends and I prepared ___ for the trip.","ourselves",["themselves","yourselves","herself"]],["The girls dressed ___ for school.","themselves",["herself","ourselves","yourselves"]],["Ahmed, you must take care of ___.","yourself",["himself","yourselves","myself"]],["Boys, did you wash the car by ___?","yourselves",["yourself","themselves","ourselves"]]];
+const $=id=>document.getElementById(id),key="sakinah_midterm_reflexive_practice_v1";
+function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){let j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
+function fresh(){return {order:shuffle(questions.map((_,i)=>i)),options:questions.map(q=>shuffle([q[1],...q[2]])),answers:{},done:false};}
+let state;try{state=JSON.parse(localStorage.getItem(key));}catch{}
+if(!state||!Array.isArray(state.order)||state.order.length!==questions.length||new Set(state.order).size!==questions.length||!state.order.every(i=>Number.isInteger(i)&&i>=0&&i<questions.length)||!Array.isArray(state.options)||state.options.length!==questions.length||!state.options.every((a,i)=>Array.isArray(a)&&a.length===4&&new Set(a).size===4&&a.every(v=>[questions[i][1],...questions[i][2]].includes(v)))||!state.answers)state=fresh();
+function save(){try{localStorage.setItem(key,JSON.stringify(state));}catch{}}
+function render(){
+const count=state.order.filter(i=>state.options[i].includes(state.answers[i])).length;
+$("rpProgress").textContent=count+" / "+questions.length+" answered";
+const rows=$("rpRows");rows.replaceChildren();
+state.order.forEach((i,n)=>{
+const [prompt,answer]=questions[i],chosen=state.answers[i],row=document.createElement("div");row.className="ritem";
+const sentence=document.createElement("h3");sentence.textContent=(n+1)+". "+prompt.replace("___",chosen||"________");sentence.style.margin="4px 0 10px";row.append(sentence);
+const buttons=document.createElement("div");buttons.className="actions";
+state.options[i].forEach(value=>{const b=document.createElement("button");b.type="button";b.className="btn "+(chosen===value?"":"alt");b.textContent=value;b.setAttribute("aria-pressed",String(chosen===value));b.disabled=state.done;b.onclick=()=>{if(state.done||state.answers[i]===value)return;const first=!state.answers[i];state.answers[i]=value;save();render();if(first)$("rpRows").children[n+1]?.scrollIntoView({block:"nearest"});};buttons.append(b);});row.append(buttons);
+if(state.done){const p=document.createElement("p");p.style.color=chosen===answer?"#21714a":"#a04d32";p.textContent=(chosen===answer?"✓ ":"✗ Correct: ")+prompt.replace("___",answer);row.append(p);}rows.append(row);
+});
+$("rpSubmit").disabled=state.done||count!==questions.length;
+const score=state.order.filter(i=>state.answers[i]===questions[i][1]).length;
+$("rpResult").textContent=state.done?"Score: "+score+" / "+questions.length+" · "+Math.round(score/questions.length*100)+"% — Review your answers above.":"";
+}
+$("rpSubmit").onclick=()=>{if(state.done||state.order.some(i=>!state.options[i].includes(state.answers[i])))return;state.done=true;save();render();$("rpResult").scrollIntoView({block:"nearest"});};
+$("rpRestart").onclick=()=>{if(!state.done&&Object.keys(state.answers).length&&!confirm("Start a new test? Your current answers will be cleared."))return;state=fresh();save();render();$("rpProgress").scrollIntoView({block:"nearest"});};
+save();render();
 })();
 </script></body></html>
