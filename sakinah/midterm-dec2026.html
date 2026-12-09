@@ -95,6 +95,7 @@ footer{font-size:.76rem;text-align:center;color:#69738a;padding-top:20px}
 <button data-tab="home" aria-selected="true">🏠 Study plan</button>
 <button data-tab="words" aria-selected="false">🪐 Book words</button>
 <button data-tab="grammar" aria-selected="false">🧩 Grammar + spelling</button>
+<button data-tab="spelling-test" aria-selected="false">✏️ ea / ee Test</button>
 <button data-tab="reading" aria-selected="false">📖 Reading</button>
 <button data-tab="writing" aria-selected="false">💌 Writing studio</button>
 <button data-tab="exams" aria-selected="false">🏆 Mock exams</button>
@@ -113,7 +114,7 @@ footer{font-size:.76rem;text-align:center;color:#69738a;padding-top:20px}
 <tr><td>Writing</td><td>8-sentence email about a useful technology tool</td></tr>
 </tbody></table></div></div>
 <div class="sheet"><h2>🎯 Your mission</h2><p>1. Learn the 18 book words.</p><p>2. Review the two grammar rules and ea / ee.</p><p>3. Read carefully and answer the questions.</p><p>4. Write and check your email.</p><p>5. Complete all three exams and review mistakes.</p>
-<p class="note">Book words and grammar are based on the specified pages. The reading passages and mock-exam questions are original practice material, not copied school exam questions.</p><div class="actions"><button class="btn" data-go="words">Start with vocabulary →</button><button class="btn green" data-go="exams">Open mock exams ⭐</button></div></div>
+<p class="note">Book words and grammar are based on the specified pages. The reading passages and mock-exam questions are original practice material, not copied school exam questions.</p><div class="actions"><button class="btn" data-go="words">Start with vocabulary →</button><button class="btn green" data-go="exams">Open mock exams ⭐</button><button class="btn alt" data-go="spelling-test">ea / ee Spelling Test →</button></div></div>
 </div></section>
 
 <section id="words" class="panel">
@@ -146,6 +147,11 @@ footer{font-size:.76rem;text-align:center;color:#69738a;padding-top:20px}
 <div class="rule"><b>less + adjective + than</b> = a smaller degree.<p>The Moon is <b>less crowded than</b> Earth.</p></div>
 <div class="audiobar"><button class="btn alt" data-audio="beautiful">🔊 Heart: more beautiful</button><button class="btn alt" data-audio="less">🔊 Heart: less noisy</button><button class="btn alt" data-audio="compare">🔊 Heart: use than</button><button class="btn warn" id="stopVoice">⏹ Stop</button></div><p class="small">Pre-recorded Kokoro Heart samples at Extra Slow (0.70×). No browser text-to-speech or ElevenLabs. These samples teach the rule; they are not recordings of the whole book.</p><div id="audioStatus" class="status" role="status"></div></div>
 </section>
+
+<section id="spelling-test" class="panel">
+<div class="sheet"><h2>✏️ Spelling Test · ea or ee</h2><p>Grade 4 · Midterm · 10 December 2026</p><p>Complete each word with <b>ea</b> or <b>ee</b>. Use the sentence as a clue. The questions are shuffled each time you start a new test.</p><p class="small">16 review words from this page + 3 extra revision words: ice cream, beans and jeans.</p>
+<div id="eaeeProgress" class="status" aria-live="polite"></div><div id="eaeeRows"></div>
+<div class="actions"><button type="button" class="btn green" id="eaeeSubmit">Finish test ✓</button><button type="button" class="btn alt" id="eaeeRestart">New shuffled test ↻</button></div><div id="eaeeResult" class="status" role="status" aria-live="polite"></div></div></section>
 
 <section id="reading" class="panel">
 <div id="readingLibrary">
@@ -475,4 +481,39 @@ $("checkWriting").onclick=()=>{saveEmail();let body=$("emailBody").value.trim(),
 ["Question at the end",/\?\s*(?:Best wishes|Kind regards|Sincerely|[\w]+,?)?\s*$/i.test(body)||/\?\s*(?:\n\s*\n?Best wishes,?\s*\n[^\n]+)?\s*$/i.test(body)]
 ];$("writingFeedback").innerHTML=checks.map(a=>'<p style="margin:6px 0;color:'+(a[1]?"#257752":"#a04d32")+'">'+(a[1]?"✅":"⬜")+' '+a[0]+'</p>').join("");};
 lobby();
+</script>
+<script>
+(()=>{
+const questions=[
+["t__","ea","I drink a cup of this."],["p__","ea","A small round green vegetable."],
+["b__ch","ea","We play on the sand by the sea."],["pl__se","ea","A polite word when asking for something."],
+["__sy","ea","Not difficult."],["cl__n","ea","Not dirty."],["p__nut","ea","A small nut used in a popular butter."],
+["r__son","ea","Why something happened."],["b__","ee","An insect that makes honey."],
+["gr__n","ee","The colour of grass."],["str__t","ee","A road in a town."],["betw__n","ee","In the middle of two things."],
+["f__t","ee","You have two of these at the ends of your legs."],["asl__p","ee","Sleeping, not awake."],
+["coff__","ee","A hot drink that many adults enjoy."],["ch__se","ee","A food made from milk."],
+["ice cr__m","ea","A cold sweet dessert."],["b__ns","ea","Small seeds that we cook and eat."],["j__ns","ea","Trousers made of denim."]];
+const byId=id=>document.getElementById(id),key="sakinah_midterm_eaee_v1";
+function fresh(){const order=questions.map((_,i)=>i);for(let i=order.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[order[i],order[j]]=[order[j],order[i]];}return {order,answers:{},done:false};}
+let state;try{state=JSON.parse(localStorage.getItem(key));}catch{}if(!state||!Array.isArray(state.order)||state.order.length!==questions.length||new Set(state.order).size!==questions.length||!state.order.every(i=>Number.isInteger(i)&&i>=0&&i<questions.length)||!state.answers)state=fresh();
+function save(){try{localStorage.setItem(key,JSON.stringify(state));}catch{}}
+function render(){
+const count=state.order.filter(i=>["ea","ee"].includes(state.answers[i])).length;
+byId("eaeeProgress").textContent=count+" / "+questions.length+" answered";
+const rows=byId("eaeeRows");rows.replaceChildren();
+state.order.forEach((i,n)=>{
+const [mask,answer,clue]=questions[i],chosen=state.answers[i],row=document.createElement("div");row.className="ritem";
+const word=document.createElement("h3");word.textContent=(n+1)+". "+mask.replace("__",chosen||"____");row.append(word);
+const detail=document.createElement("p");detail.className="small";detail.textContent=clue;row.append(detail);
+const buttons=document.createElement("div");buttons.className="actions";
+["ea","ee"].forEach(value=>{const b=document.createElement("button");b.type="button";b.className="btn "+(chosen===value?"":"alt");b.textContent=value;b.setAttribute("aria-pressed",String(chosen===value));b.disabled=state.done||!!chosen;b.onclick=()=>{if(state.done||state.answers[i])return;state.answers[i]=value;save();render();byId("eaeeRows").children[n+1]?.scrollIntoView({block:"nearest"});};buttons.append(b);});row.append(buttons);
+if(state.done){const feedback=document.createElement("p");feedback.style.color=chosen===answer?"#21714a":"#a04d32";feedback.textContent=chosen===answer?"✓ "+mask.replace("__",answer):"✗ Correct: "+mask.replace("__",answer);row.append(feedback);}rows.append(row);
+});
+byId("eaeeSubmit").disabled=state.done||count!==questions.length;
+const score=state.order.filter(i=>state.answers[i]===questions[i][1]).length;byId("eaeeResult").textContent=state.done?"Score: "+score+" / "+questions.length+" · "+Math.round(score/questions.length*100)+"% — Review your answers above.":"";
+}
+byId("eaeeSubmit").onclick=()=>{if(state.done||state.order.some(i=>!state.answers[i]))return;state.done=true;save();render();};
+byId("eaeeRestart").onclick=()=>{if(!state.done&&Object.keys(state.answers).length&&!confirm("Start a new test? Your current answers will be cleared."))return;state=fresh();save();render();};
+save();render();
+})();
 </script></body></html>
