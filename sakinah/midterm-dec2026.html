@@ -108,6 +108,7 @@ footer{font-size:.76rem;text-align:center;color:#69738a;padding-top:20px}
 <button data-tab="comparative-worksheet" aria-selected="false">🦒 Comparatives Worksheet</button>
 <button data-tab="reading" aria-selected="false">📖 Reading</button>
 <button data-tab="writing" aria-selected="false">💌 Writing studio</button>
+<button data-tab="email-listen-write" aria-selected="false">🎧✍️ Email · Listen &amp; Write</button>
 <button data-tab="exams" aria-selected="false">🏆 Mock exams</button>
 </div>
 
@@ -201,16 +202,16 @@ footer{font-size:.76rem;text-align:center;color:#69738a;padding-top:20px}
 <section id="writing" class="panel">
 <div class="sheet"><h2>💌 An Email to a Friend About a Useful Technology Tool</h2><p><b>Teacher's checklist:</b> date · To · From · 8 sentences · a useful technology tool · a question at the end.</p>
 <div class="grid2"><div><h3>🌟 Example (8 sentences)</h3><div class="email-sample" id="modelEmail">Date: 8 December 2026
-To: Sara
+To: Lamar
 From: Sakinah
 
-Hi Sara,
+Hi Lamar,
 
 I want to tell you about my tablet.
-It is a very useful technology tool.
+It is a useful technology tool.
 I use it at home.
 I read stories on it.
-I watch lessons on it.
+I play games on it.
 It helps me learn English.
 I love my tablet because it is helpful.
 What technology tool do you use?
@@ -219,6 +220,13 @@ Best wishes,
 Sakinah</div><button class="btn alt" id="copyEmail">📋 Copy sample</button></div>
 <div><h3>✍️ Write your own email</h3><div class="formgrid"><label>Date<input id="emailDate" placeholder="10 December 2026"></label><label>To<input id="emailTo" placeholder="Sara"></label><label>From<input id="emailFrom" value="Sakinah"></label></div><label style="display:block;margin:12px 0 5px;font-weight:800">Email body (write 8 full sentences)</label><textarea id="emailBody" spellcheck="true" placeholder="Hi Sara,&#10;&#10;I want to tell you about ...&#10;...&#10;What technology tool do you use?&#10;&#10;Best wishes,&#10;Sakinah"></textarea><div class="actions"><button class="btn" id="checkWriting">✅ Check my email</button><button class="btn alt" id="saveWriting">💾 Save draft</button></div><p class="small">The draft saves on this device as you type. The checker helps with structure; a parent or teacher should still review spelling and meaning.</p><div id="writingFeedback" class="status" role="status"></div></div></div></div>
 </section>
+
+<section id="email-listen-write" class="panel">
+<div class="sheet" dir="ltr"><h2>🎧✍️ Listen &amp; Write · Technology Email</h2><p>Grade 4 · Midterm · 10 December 2026 · 8 sentences</p><p dir="rtl" class="note">استمعي لكل جملة بصوت Heart البطيء جداً ثم اكتبيها في السطر. أخفي النص للتدريب من الذاكرة، ثم صححي إجاباتك.</p>
+<div class="actions"><button type="button" class="btn" id="ewTablet" aria-pressed="true">📱 My Tablet</button><button type="button" class="btn alt" id="ewSmartwatch" aria-pressed="false">⌚ My Smartwatch</button><button type="button" class="btn alt" id="ewToggle" aria-pressed="false">🙈 Hide sentences</button><button type="button" class="btn warn" id="ewStop">⏹ Stop audio</button></div>
+<div class="rule"><b>Date:</b> 8 December 2026<br><b>To:</b> Lamar<br><b>From:</b> Sakinah<br><br>Hi Lamar,</div>
+<div id="ewRows" class="rlist"></div><div class="rule">Best wishes,<br>Sakinah</div>
+<div class="actions"><button type="button" class="btn green" id="ewCheck">✅ Check my writing</button><button type="button" class="btn alt" id="ewReset">↻ Clear this practice</button></div><p id="ewProgress" class="status" role="status" aria-live="polite"></p><p id="ewResult" class="status" role="status" aria-live="polite"></p><p class="small">Your answers are saved on this device. The two email practices are independent from the mock exams.</p></div></section>
 
 <section id="exams" class="panel">
 <div id="examLobby"><div class="sheet"><h2>🏆 Three Midterm Missions</h2><p>Each model has 26 original multiple-choice questions: 8 vocabulary · 5 reflexive pronouns · 4 spelling · 5 comparatives · 4 reading. One answer per question; after choosing, your answer is locked. Your progress is saved on this device.</p><div class="grid3" id="modelCards"></div></div></div>
@@ -703,6 +711,25 @@ const score=m.order.filter(matchCorrect).length;$("sixMatchResult").textContent=
 $("sixMatchFinish").onclick=()=>{if(m.done||mCount()!==N)return;m.done=true;save(mKey,m);renderMatch();};
 $("sixMatchReset").onclick=()=>{if(!m.done&&mCount()&&!confirm("Start a new matching test?"))return;m=fresh();save(mKey,m);renderMatch();$("sixDefinitions").scrollIntoView({block:"start"});};
 save(dKey,d);save(mKey,m);renderDict();renderMatch();switchMode("dict");
+})();
+</script>
+<script>
+(()=>{
+const texts={"tablet":["I want to tell you about my tablet.","It is a useful technology tool.","I use it at home.","I read stories on it.","I play games on it.","It helps me learn English.","I love my tablet because it is helpful.","What technology tool do you use?"],"smartwatch":["I want to tell you about my smartwatch.","It is a useful technology tool.","I wear it every day.","I use it to tell the time.","It counts my steps.","It helps me stay active.","I love my smartwatch because it is helpful.","What technology tool do you use?"]},key='sakinah_midterm_email_listen_write_v1', $=id=>document.getElementById(id);
+let mode='tablet',hidden=false,answers={tablet:Array(8).fill(''),smartwatch:Array(8).fill('')},audio=null;
+try{const saved=JSON.parse(localStorage.getItem(key)||'null');if(saved)for(const k of Object.keys(texts)){if(Array.isArray(saved[k])&&saved[k].length===8)answers[k]=saved[k].map(v=>typeof v==='string'?v:'');}}catch{}
+function save(){try{localStorage.setItem(key,JSON.stringify(answers));}catch{}}
+function progress(){$('ewProgress').textContent=answers[mode].filter(v=>v.trim()).length+' / 8 sentences written';}
+function stop(){if(audio){audio.pause();audio=null;}}
+function play(i,status){stop();const a=new Audio('audio/kokoro/heart/midterm-email-'+mode+'-'+i+'.mp3');audio=a;a.playbackRate=.70;status.textContent='🔊 Heart · Extra Slow';a.onended=()=>{if(audio===a)status.textContent='Now write the sentence.';};a.onerror=()=>{if(audio===a)status.textContent='Heart recording is not published yet.';};a.play().catch(()=>{if(audio===a)status.textContent='Heart recording unavailable. Tap again once published.';});}
+function el(tag,cls,txt){const e=document.createElement(tag);if(cls)e.className=cls;if(txt)e.textContent=txt;return e;}
+function render(){stop();$('ewRows').replaceChildren();$('ewResult').textContent='';$('ewTablet').setAttribute('aria-pressed',String(mode==='tablet'));$('ewSmartwatch').setAttribute('aria-pressed',String(mode==='smartwatch'));$('ewToggle').setAttribute('aria-pressed',String(hidden));$('ewToggle').textContent=hidden?'👀 Show sentences':'🙈 Hide sentences';texts[mode].forEach((s,i)=>{const row=el('div','ritem');const heading=el('h3','','Sentence '+(i+1));const model=el('p','',s);model.hidden=hidden;const listen=el('button','btn alt','🔊 Listen · Heart Extra Slow');listen.type='button';const status=el('p','small');status.setAttribute('aria-live','polite');listen.onclick=()=>play(i,status);const label=el('label','','Write sentence '+(i+1));label.htmlFor='ewAnswer'+i;const field=el('textarea','');field.id=label.htmlFor;field.rows=2;field.style.minHeight='65px';field.style.width='100%';field.spellcheck=false;field.autocapitalize='off';field.value=answers[mode][i];field.placeholder='Write here…';const feedback=el('p','small');feedback.id='ewFeedback'+i;field.oninput=()=>{answers[mode][i]=field.value;save();progress();feedback.textContent='';$('ewResult').textContent='';};row.append(heading,model,listen,status,label,field,feedback);$('ewRows').append(row);});progress();}
+function normalize(s){return s.trim().replace(/\s+/g,' ');}
+$('ewTablet').onclick=()=>{mode='tablet';render();};$('ewSmartwatch').onclick=()=>{mode='smartwatch';render();};$('ewToggle').onclick=()=>{hidden=!hidden;render();};$('ewStop').onclick=stop;
+$('ewCheck').onclick=()=>{let score=0;texts[mode].forEach((s,i)=>{const correct=normalize(answers[mode][i])===s;if(correct)score++;$('ewFeedback'+i).textContent=correct?'✅ Correct!':'❌ Correct sentence: '+s;});$('ewResult').textContent='Score: '+score+' / 8 · Check capital letters, spelling and punctuation.';};
+$('ewReset').onclick=()=>{if(answers[mode].some(x=>x.trim())&&!confirm('Clear this email practice?'))return;answers[mode]=Array(8).fill('');save();render();};
+document.querySelectorAll('[data-tab]').forEach(b=>b.addEventListener('click',()=>{if(b.dataset.tab!=='email-listen-write')stop();}));
+render();
 })();
 </script>
 </body></html>
