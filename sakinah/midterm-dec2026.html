@@ -104,6 +104,7 @@ footer{font-size:.76rem;text-align:center;color:#69738a;padding-top:20px}
 <button data-tab="reflexive-practice" aria-selected="false">🪞 Reflexive Pronouns</button>
 <button data-tab="spelling-test" aria-selected="false">✏️ ea / ee Test</button>
 <button data-tab="spelling-pictures" aria-selected="false">🖼️ ea / ee Pictures</button>
+<button data-tab="comparative-worksheet" aria-selected="false">🦒 Comparatives Worksheet</button>
 <button data-tab="reading" aria-selected="false">📖 Reading</button>
 <button data-tab="writing" aria-selected="false">💌 Writing studio</button>
 <button data-tab="exams" aria-selected="false">🏆 Mock exams</button>
@@ -170,6 +171,9 @@ footer{font-size:.76rem;text-align:center;color:#69738a;padding-top:20px}
 <div id="eaeePicProgress" class="status" aria-live="polite"></div><div id="eaeePicRows"></div>
 <div class="actions"><button type="button" class="btn green" id="eaeePicSubmit">Finish test ✓</button><button type="button" class="btn alt" id="eaeePicRestart">New shuffled test ↻</button></div><div id="eaeePicResult" class="status" role="status" aria-live="polite"></div></div></section>
 
+<section id="comparative-worksheet" class="panel">
+<div class="sheet"><h2>🦒 Comparative Adjectives · Worksheet</h2><p>Grade 4 · Midterm · 10 December 2026</p><p>Practise the exact nine worksheet questions, then try 12 extra questions. Change any answer before finishing each test.</p>
+<div id="cwOriginal"></div><div id="cwExtra"></div></div></section>
 <section id="reading" class="panel">
 <div id="readingLibrary">
 <div class="sheet"><h2>📖 Reading Practice</h2><p>Practice reading here before the mock exams. Choose a passage, read the full story above each question, and answer four comprehension questions. Your practice answers are saved separately from the mock exams.</p><div class="grid3" id="readingCards"></div></div>
@@ -565,5 +569,70 @@ $("rpResult").textContent=state.done?"Score: "+score+" / "+questions.length+" ·
 $("rpSubmit").onclick=()=>{if(state.done||state.order.some(i=>!state.options[i].includes(state.answers[i])))return;state.done=true;save();render();$("rpResult").scrollIntoView({block:"nearest"});};
 $("rpRestart").onclick=()=>{if(!state.done&&Object.keys(state.answers).length&&!confirm("Start a new test? Your current answers will be cleared."))return;state=fresh();save();render();$("rpProgress").scrollIntoView({block:"nearest"});};
 save();render();
+})();
+</script><style>
+.cw-row{display:grid;grid-template-columns:minmax(0,1fr) 150px;gap:12px;align-items:center}.cw-art{width:150px;height:63px;border-radius:8px;background-image:url(data:image/webp;base64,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);background-size:150px 567px;background-repeat:no-repeat}.cw-emoji{font-size:32px;text-align:center}.cw-input{width:min(100%,250px);padding:11px;border:2px solid #b9a9de;border-radius:9px;font-size:18px}.cw-part{margin-top:20px}.cw-row.cw-noart{grid-template-columns:1fr}@media(max-width:480px){.cw-row{grid-template-columns:minmax(0,1fr) 100px;gap:7px}.cw-art{width:100px;height:42px;background-size:100px 378px}.cw-emoji{font-size:23px}}
+</style><script>
+(()=>{
+const original=[
+["An elephant is ___ than a cat.","bigger",["bigger","more big"],0,"Elephant and cat"],
+["This book is ___ than that one.","more interesting",["more interesting","most interesting"],1,"Two books"],
+["Mount Everest is ___ than Mount Kilimanjaro.","higher",["higher","more high"],2,"Two mountains"],
+["She is ___ than her brother.","taller",["taller","more tall"],3,"Girl and boy"],
+["A lion is ___ than a cat.","stronger","strong",4,"Lion and cat"],
+["This car is ___ than that one.","faster","fast",5,"Two cars"],
+["A giraffe is ___ than a horse.","taller","tall",6,"Giraffe and horse"],
+["Winter is ___ than summer.","colder","cold",7,"Snow and sun"],
+["This test is ___ than the last one.","easier","easy",8,"Test paper"]
+];
+const extra=[
+["A mouse is ___ than an elephant.","smaller",["more small","smaller"],null,"🐁 🐘"],
+["This flower is ___ than that one.","more beautiful",["more beautiful","most beautiful"],null,"🌷 🌼"],
+["A cheetah is ___ than a turtle.","faster",["more fast","faster"],null,"🐆 🐢"],
+["This bag is ___ than that one.","heavier",["heavier","more heavy"],null,"🎒 👜"],
+["A rabbit is ___ than a snail.","quicker",["more quick","quicker"],null,"🐇 🐌"],
+["The library is ___ than the playground.","less noisy",["least noisy","less noisy"],null,"📚 🛝"],
+["An airplane is ___ than a bicycle.","faster","fast",null,"✈️ 🚲"],
+["A mountain is ___ than a hill.","higher","high",null,"🏔️ ⛰️"],
+["My brother is ___ than me.","younger","young",null,""],
+["A whale is ___ than a fish.","bigger","big",null,"🐋 🐟"],
+["This puzzle is ___ than that one.","easier","easy",null,"🧩"],
+["Summer is ___ than winter.","hotter","hot",null,"☀️ ❄️"]
+];
+const make=(tag,cls,txt)=>{let el=document.createElement(tag);if(cls)el.className=cls;if(txt!==undefined)el.textContent=txt;return el;};
+const norm=v=>String(v??"").trim().toLowerCase().replace(/\s+/g," ");
+function mount(id,qs,cut,practice){
+ const root=document.getElementById(id),key="sakinah_midterm_comparative_"+id+"_v1";
+ let state;try{state=JSON.parse(localStorage.getItem(key));}catch{}
+ const fresh=()=>({answers:{},done:false});
+ if(!state||!state.answers||typeof state.answers!=="object")state=fresh();
+ const save=()=>{try{localStorage.setItem(key,JSON.stringify(state));}catch{}};
+ const progress=make("p","badge"),finish=make("button","btn green","Finish test ✓"),restart=make("button","btn alt","New test ↻"),result=make("div","status");
+ finish.type=restart.type="button";result.setAttribute("role","status");result.setAttribute("aria-live","polite");
+ function refresh(){const n=qs.filter((q,i)=>norm(state.answers[i])).length;progress.textContent=n+" / "+qs.length+" answered";finish.disabled=state.done||n!==qs.length;}
+ function render(){
+ root.replaceChildren();root.append(make("h2","cw-part",practice?"⭐ Extra practice · 12 new questions":"📄 Original worksheet · 9 questions"),progress);
+ qs.forEach((q,i)=>{
+ if(i===0||i===cut)root.append(make("h3","cw-part",i===0?(practice?"A. Choose the correct answer":"Part 4. Circle the correct answer"):(practice?"B. Fill in the blanks":"Part 5. Fill in the blanks")));
+ const [sentence,answer,options,art,caption]=q,row=make("div","ritem cw-row"+(art===null&&!caption?" cw-noart":"")),body=make("div"),heading=make("h3",null,String.fromCharCode(97+(i<cut?i:i-cut))+") "+sentence.replace("___","________")+(typeof options==="string"?" ("+options+")":""));body.append(heading);
+ if(Array.isArray(options)){
+ const actions=make("div","actions"),buttons=[];
+ options.forEach(value=>{const b=make("button","btn "+(state.answers[i]===value?"":"alt"),value);b.type="button";b.disabled=state.done;b.setAttribute("aria-pressed",String(state.answers[i]===value));b.onclick=()=>{if(state.done)return;state.answers[i]=value;buttons.forEach(x=>{const selected=x.textContent===value;x.className="btn "+(selected?"":"alt");x.setAttribute("aria-pressed",String(selected));});save();refresh();};buttons.push(b);actions.append(b);});body.append(actions);
+ }else{
+ const input=make("input","cw-input");input.type="text";input.placeholder="Type your answer";input.value=state.answers[i]||"";input.disabled=state.done;input.autocomplete="off";input.autocapitalize="none";input.spellcheck=false;input.setAttribute("aria-label","Answer "+(i+1));input.addEventListener("input",()=>{state.answers[i]=input.value;save();refresh();});body.append(input);
+ }
+ if(state.done){const ok=norm(state.answers[i])===answer,feedback=make("p",null,(ok?"✓ ":"✗ Correct: ")+sentence.replace("___",answer));feedback.style.color=ok?"#21714a":"#a04d32";body.append(feedback);}
+ row.append(body);
+ if(art!==null){const visual=make("div","cw-art");visual.setAttribute("role","img");visual.setAttribute("aria-label",caption);visual.style.backgroundPosition="0 "+(-art*12.5)+"%"; // positions are set by absolute responsive row height below
+ visual.style.backgroundPosition="0 "+(art*12.5)+"%";row.append(visual);}
+ else if(caption)row.append(make("div","cw-emoji",caption));root.append(row);
+ });
+ const actions=make("div","actions");actions.append(finish,restart);root.append(actions,result);const score=qs.filter((q,i)=>norm(state.answers[i])===q[1]).length;result.textContent=state.done?"⭐ Score: "+score+" / "+qs.length+" · "+Math.round(score/qs.length*100)+"% — Review the answers above.":"";refresh();
+ }
+ finish.onclick=()=>{if(state.done||qs.some((q,i)=>!norm(state.answers[i])))return;state.done=true;save();render();result.scrollIntoView({block:"nearest"});};
+ restart.onclick=()=>{if(!state.done&&Object.values(state.answers).some(norm)&&!confirm("Clear your current answers?"))return;state=fresh();save();render();progress.scrollIntoView({block:"nearest"});};
+ render();
+}
+mount("cwOriginal",original,4,false);mount("cwExtra",extra,6,true);
 })();
 </script></body></html>
