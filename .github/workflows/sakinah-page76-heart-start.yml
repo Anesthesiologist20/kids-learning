@@ -1,0 +1,87 @@
+name: Sakinah Page 76 Heart Clear Start
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/sakinah-page76-heart-start.yml'
+  workflow_dispatch:
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+concurrency:
+  group: sakinah-page76-heart
+  cancel-in-progress: false
+jobs:
+  synthesize:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install FFmpeg
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq ffmpeg
+      - name: Add clean leading silence to every Heart recording
+        run: |
+          python3 - <<'PY'
+          import json, re, subprocess
+          from pathlib import Path
+          page = Path('sakinah/reading-page76-paragraph1.html')
+          source = page.read_text(encoding='utf-8')
+          match = re.search(r'const HEART_FILES = (.*?);', source)
+          assert match, 'Audio mapping missing'
+          current = json.loads(match.group(1))
+          assert len(current) == 32
+          folder = Path('sakinah/audio/kokoro/heart')
+          new = {}
+          for i, (text, old) in enumerate(current.items(), 1):
+              assert re.fullmatch(r'[a-zA-Z0-9-]+', old)
+              target = f'page76-clearstart-{i:02d}'
+              if old == target:
+                  assert (folder / (target + '.mp3')).stat().st_size > 1000
+              else:
+                  src = folder / (old + '.mp3')
+                  dst = folder / (target + '.mp3')
+                  assert src.stat().st_size > 1000, src
+                  subprocess.run(['ffmpeg','-hide_banner','-loglevel','error','-y','-i',str(src),'-af','adelay=450:all=1,apad=pad_dur=0.2','-ac','1','-b:a','96k',str(dst)], check=True)
+                  assert dst.stat().st_size > 1000
+                  subprocess.run(['ffmpeg','-v','error','-i',str(dst),'-f','null','-'],check=True)
+              new[text] = target
+          updated = source[:match.start(1)] + json.dumps(new,ensure_ascii=False,separators=(',',':')) + source[match.end(1):]
+          page.write_text(updated,encoding='utf-8')
+          print('Verified all 32 padded Heart recordings.')
+          PY
+      - name: Publish only page 76 clear-start recordings and lesson
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add sakinah/audio/kokoro/heart/page76-clearstart-*.mp3 sakinah/reading-page76-paragraph1.html
+          if git diff --cached --quiet; then exit 0; fi
+          git commit -m 'audio(sakinah): add clean start to all 32 page 76 Heart recordings'
+          for attempt in 1 2 3 4 5; do
+            git fetch origin main
+            git rebase origin/main || { git rebase --abort; exit 1; }
+            if git push origin HEAD:main; then exit 0; fi
+            sleep 5
+          done
+          exit 1
+  deploy:
+    needs: synthesize
+    runs-on: ubuntu-latest
+    concurrency:
+      group: pages
+      cancel-in-progress: false
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: .
+      - uses: actions/deploy-pages@v4
+        id: deployment
