@@ -1,0 +1,228 @@
+{
+  "voices": {
+    "heart": "af_heart"
+  },
+  "voice_speed": 0.72,
+  "lines": [
+    {
+      "id": "healthy-lunch-easy-v3-1-1-1",
+      "text": "Good morning! My name is Abdullah."
+    },
+    {
+      "id": "healthy-lunch-easy-v3-1-1-2",
+      "text": "Today I want to show you my healthy lunchbox."
+    },
+    {
+      "id": "healthy-lunch-easy-v3-1-2-1",
+      "text": "For lunch, I have rice, chicken, carrots, and cucumber."
+    },
+    {
+      "id": "healthy-lunch-easy-v3-1-2-2",
+      "text": "I also have an apple and water."
+    },
+    {
+      "id": "healthy-lunch-easy-v3-1-3-1",
+      "text": "I like rice because it is soft and warm."
+    },
+    {
+      "id": "healthy-lunch-easy-v3-1-3-2",
+      "text": "Rice gives me energy to play."
+    },
+    {
+      "id": "healthy-lunch-easy-v3-1-4-1",
+      "text": "My chicken is tasty and soft."
+    },
+    {
+      "id": "healthy-lunch-easy-v3-1-4-2",
+      "text": "It helps me grow and get strong."
+    },
+    {
+      "id": "healthy-lunch-easy-v3-1-5-1",
+      "text": "My carrots are orange, and my cucumber is green."
+    },
+    {
+      "id": "healthy-lunch-easy-v3-1-5-2",
+      "text": "They are fresh, crunchy, and good for me."
+    },
+    {
+      "id": "healthy-lunch-easy-v3-1-6-1",
+      "text": "I like apples because they are sweet, juicy, and crunchy."
+    },
+    {
+      "id": "healthy-lunch-easy-v3-1-6-2",
+      "text": "Apples are good for my tummy."
+    },
+    {
+      "id": "healthy-lunch-easy-v3-1-7-1",
+      "text": "I drink cool water when I am thirsty."
+    },
+    {
+      "id": "healthy-lunch-easy-v3-1-7-2",
+      "text": "Water helps me stay healthy."
+    },
+    {
+      "id": "healthy-lunch-easy-v3-1-8-1",
+      "text": "I like to show my lunchbox to my friends."
+    },
+    {
+      "id": "healthy-lunch-easy-v3-1-8-2",
+      "text": "What do you like to eat for lunch?"
+    },
+    {
+      "id": "healthy-lunch-easy-v3-1-9-1",
+      "text": "Healthy food helps me grow, learn, and play."
+    },
+    {
+      "id": "healthy-lunch-easy-v3-1-9-2",
+      "text": "Thank you for listening!"
+    },
+    {
+      "id": "healthy-lunch-easy-v3-2-1-1",
+      "text": "Good morning! My name is Abdullah."
+    },
+    {
+      "id": "healthy-lunch-easy-v3-2-1-2",
+      "text": "Today I want to show you my rainbow lunch."
+    },
+    {
+      "id": "healthy-lunch-easy-v3-2-2-1",
+      "text": "I have a cheese sandwich, tomatoes, carrots, and cucumber."
+    },
+    {
+      "id": "healthy-lunch-easy-v3-2-2-2",
+      "text": "I also have a banana and milk."
+    },
+    {
+      "id": "healthy-lunch-easy-v3-2-3-1",
+      "text": "I like my cheese sandwich because it is soft and yummy."
+    },
+    {
+      "id": "healthy-lunch-easy-v3-2-3-2",
+      "text": "It gives me energy to play."
+    },
+    {
+      "id": "healthy-lunch-easy-v3-2-4-1",
+      "text": "My tomatoes are red and juicy, and my carrots are orange and crunchy."
+    },
+    {
+      "id": "healthy-lunch-easy-v3-2-4-2",
+      "text": "Carrots are good for my eyes."
+    },
+    {
+      "id": "healthy-lunch-easy-v3-2-5-1",
+      "text": "I like cucumber because it is green, fresh, and crunchy."
+    },
+    {
+      "id": "healthy-lunch-easy-v3-2-5-2",
+      "text": "It is good for my body."
+    },
+    {
+      "id": "healthy-lunch-easy-v3-2-6-1",
+      "text": "My banana is yellow, soft, and sweet."
+    },
+    {
+      "id": "healthy-lunch-easy-v3-2-6-2",
+      "text": "It gives me energy."
+    },
+    {
+      "id": "healthy-lunch-easy-v3-2-7-1",
+      "text": "I like cold milk with my lunch."
+    },
+    {
+      "id": "healthy-lunch-easy-v3-2-7-2",
+      "text": "Milk helps my bones and teeth stay strong."
+    },
+    {
+      "id": "healthy-lunch-easy-v3-2-8-1",
+      "text": "I show my friends the colors in my lunch."
+    },
+    {
+      "id": "healthy-lunch-easy-v3-2-8-2",
+      "text": "What is your favorite healthy food?"
+    },
+    {
+      "id": "healthy-lunch-easy-v3-2-9-1",
+      "text": "I love eating food with many colors."
+    },
+    {
+      "id": "healthy-lunch-easy-v3-2-9-2",
+      "text": "Healthy food helps me grow."
+    },
+    {
+      "id": "healthy-lunch-easy-v3-2-9-3",
+      "text": "Thank you for listening!"
+    },
+    {
+      "id": "healthy-lunch-easy-v3-3-1-1",
+      "text": "Good morning! My name is Abdullah."
+    },
+    {
+      "id": "healthy-lunch-easy-v3-3-1-2",
+      "text": "I love football, so I want to show you my superhero lunch."
+    },
+    {
+      "id": "healthy-lunch-easy-v3-3-2-1",
+      "text": "For lunch, I have a chicken wrap, vegetables, and an orange."
+    },
+    {
+      "id": "healthy-lunch-easy-v3-3-2-2",
+      "text": "I also have yogurt and water."
+    },
+    {
+      "id": "healthy-lunch-easy-v3-3-3-1",
+      "text": "I like my wrap because the bread is soft and yummy."
+    },
+    {
+      "id": "healthy-lunch-easy-v3-3-3-2",
+      "text": "It gives me energy to run."
+    },
+    {
+      "id": "healthy-lunch-easy-v3-3-4-1",
+      "text": "My chicken is tasty and soft."
+    },
+    {
+      "id": "healthy-lunch-easy-v3-3-4-2",
+      "text": "It helps me grow strong muscles."
+    },
+    {
+      "id": "healthy-lunch-easy-v3-3-5-1",
+      "text": "My lettuce is green, and my tomatoes are red and juicy."
+    },
+    {
+      "id": "healthy-lunch-easy-v3-3-5-2",
+      "text": "I like vegetables because they keep me healthy."
+    },
+    {
+      "id": "healthy-lunch-easy-v3-3-6-1",
+      "text": "I like oranges because they are sweet and juicy."
+    },
+    {
+      "id": "healthy-lunch-easy-v3-3-6-2",
+      "text": "Oranges help my body stay healthy."
+    },
+    {
+      "id": "healthy-lunch-easy-v3-3-7-1",
+      "text": "My yogurt is cool and creamy, and it helps my bones stay strong."
+    },
+    {
+      "id": "healthy-lunch-easy-v3-3-7-2",
+      "text": "I drink water when I play football."
+    },
+    {
+      "id": "healthy-lunch-easy-v3-3-8-1",
+      "text": "I tell my friends about my healthy lunch."
+    },
+    {
+      "id": "healthy-lunch-easy-v3-3-8-2",
+      "text": "What food do you like to eat before you play?"
+    },
+    {
+      "id": "healthy-lunch-easy-v3-3-9-1",
+      "text": "Healthy food helps me run, play, and grow."
+    },
+    {
+      "id": "healthy-lunch-easy-v3-3-9-2",
+      "text": "Thank you for listening!"
+    }
+  ]
+}
