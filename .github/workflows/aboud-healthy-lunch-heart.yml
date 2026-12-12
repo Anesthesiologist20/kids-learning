@@ -1,0 +1,78 @@
+name: Aboud Healthy Lunch Heart Extra Slow
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'aboud/healthy-lunch-heart.json'
+      - '.github/workflows/aboud-healthy-lunch-heart.yml'
+  workflow_dispatch:
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+concurrency:
+  group: aboud-healthy-lunch-heart
+  cancel-in-progress: false
+jobs:
+  synthesize:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Install Kokoro
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq ffmpeg espeak-ng
+          python -m pip install 'kokoro>=0.9.4,<1.0' numpy soundfile
+      - name: Generate and verify all Heart clips
+        env:
+          HF_HUB_DISABLE_TELEMETRY: '1'
+        run: |
+          python scripts/generate_aboud_breadbun_heart.py aboud/healthy-lunch-heart.json
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          data=json.loads(Path('aboud/healthy-lunch-heart.json').read_text())
+          assert data['voices']=={'heart':'af_heart'}
+          assert data['voice_speed']==0.72
+          assert len(data['lines'])==151
+          for line in data['lines']:
+              p=Path('aboud/audio/kokoro/heart')/(line['id']+'.mp3')
+              assert p.stat().st_size>1000, p
+          PY
+      - name: Commit only healthy lunch recordings
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add aboud/audio/kokoro/heart/healthy-lunch-*.mp3
+          if git diff --cached --quiet; then exit 0; fi
+          git commit -m 'audio(aboud): publish 151 healthy lunch Heart Extra Slow recordings'
+          for attempt in 1 2 3 4 5; do
+            git fetch origin main
+            git rebase origin/main || { git rebase --abort; exit 1; }
+            if git push origin HEAD:main; then exit 0; fi
+            sleep 5
+          done
+          exit 1
+  deploy:
+    needs: synthesize
+    runs-on: ubuntu-latest
+    concurrency:
+      group: pages
+      cancel-in-progress: false
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: .
+      - uses: actions/deploy-pages@v4
+        id: deployment
