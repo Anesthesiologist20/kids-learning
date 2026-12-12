@@ -38,7 +38,7 @@ jobs:
           data=json.loads(Path('aboud/healthy-lunch-heart.json').read_text())
           assert data['voices']=={'heart':'af_heart'}
           assert data['voice_speed']==0.72
-          assert len(data['lines'])==151
+          assert len(data['lines'])==183
           for line in data['lines']:
               p=Path('aboud/audio/kokoro/heart')/(line['id']+'.mp3')
               assert p.stat().st_size>1000, p
@@ -47,9 +47,9 @@ jobs:
         run: |
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          git add aboud/audio/kokoro/heart/healthy-lunch-*.mp3
+          git add aboud/audio/kokoro/heart/healthy-lunch-v2-*.mp3
           if git diff --cached --quiet; then exit 0; fi
-          git commit -m 'audio(aboud): publish 151 healthy lunch Heart Extra Slow recordings'
+          git commit -m 'audio(aboud): publish 183 simplified healthy lunch Heart Extra Slow recordings'
           for attempt in 1 2 3 4 5; do
             git fetch origin main
             git rebase origin/main || { git rebase --abort; exit 1; }
