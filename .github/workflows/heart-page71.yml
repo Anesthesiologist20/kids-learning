@@ -1,0 +1,95 @@
+name: Generate Heart MP3 for page 71
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/heart-page71.yml'
+permissions:
+  contents: write
+concurrency:
+  group: heart-page71
+  cancel-in-progress: false
+jobs:
+  generate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Install Kokoro and MP3 encoder
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y espeak-ng ffmpeg
+          python -m pip install torch --index-url https://download.pytorch.org/whl/cpu
+          python -m pip install 'kokoro==0.9.4' soundfile numpy
+      - name: Generate and validate Heart Extra Slow MP3s
+        shell: bash
+        run: |
+          python - <<'PY'
+          from kokoro import KPipeline
+          import numpy as np
+          import soundfile as sf
+          import subprocess, pathlib, tempfile, json
+          base = pathlib.Path("sakinah/audio/kokoro/heart/page71")
+          base.mkdir(parents=True, exist_ok=True)
+          words = ["lonely","distracted","behavior","whisper","surroundings","move","pay attention","comforting"]
+          qs = [
+            ("Shhh! If you need to talk in the library, please ",".","whisper"),
+            ("Did you feel "," on your first day at your new school?","lonely"),
+            ("I love the smell of toast—I find it really ",".","comforting"),
+            ("The teacher asked the class to "," and listen carefully.","pay attention"),
+            ("I couldn't focus on my work last night—I was "," by the soccer game on TV.","distracted"),
+            ("Paula’s family will "," if her mom gets a new job.","move"),
+            ("It can take time to feel comfortable in new ",".","surroundings"),
+            ("Sometimes, our teacher gives us extra play time for good ",".","behavior")
+          ]
+          clips = {f"word-{i+1}":w for i,w in enumerate(words)}
+          for i,(before,after,answer) in enumerate(qs,1):
+              clips[f"question-{i}"]=before+"blank"+after
+              clips[f"answer-{i}"]=before+answer+after
+          pipeline = KPipeline(lang_code='a')
+          with tempfile.TemporaryDirectory() as temp:
+              wav = pathlib.Path(temp)/"clip.wav"
+              for name, sentence in clips.items():
+                  parts=[]
+                  for _,_,audio in pipeline(sentence,voice='af_heart',speed=0.72):
+                      if hasattr(audio,'detach'): audio=audio.detach().cpu().numpy()
+                      parts.append(np.asarray(audio,dtype=np.float32).reshape(-1))
+                  assert parts, name
+                  sf.write(wav,np.concatenate(parts),24000)
+                  dst=base/(name+".mp3")
+                  subprocess.run(["ffmpeg","-nostdin","-v","error","-y","-i",str(wav),"-codec:a","libmp3lame","-b:a","64k",str(dst)],check=True)
+                  duration=float(subprocess.check_output(["ffprobe","-v","error","-show_entries","format=duration","-of","default=noprint_wrappers=1:nokey=1",str(dst)]))
+                  assert duration>0.15 and dst.stat().st_size>500,name
+                  print(name,round(duration,2))
+          assert len(list(base.glob("*.mp3")))==24
+          page=pathlib.Path("sakinah/unit4b-keywords4-page71.html")
+          html=page.read_text()
+          start=html.index("const voiceCache=new Map();")
+          end=html.index('$("stopVoice").onclick=stopVoice;',start)
+          mapping={sentence:name for name,sentence in clips.items()}
+          player_js='const voiceFiles='+json.dumps(mapping,ensure_ascii=False)+';\n'
+          player_js+='''
+          let player=null,run=0;
+          function voiceStatus(s,busy=false){$("voiceStatus").textContent=s;$("voiceStatus").setAttribute("aria-busy",String(busy))}
+          function stopVoice(){run++;if(player){player.pause();player=null}voiceStatus("💜 Heart · Extra Slow")}
+          function voiceButton(sentence,label){const b=document.createElement("button");b.type="button";b.className="speak";b.textContent="🔊";b.setAttribute("aria-label",label+" — Heart Extra Slow");b.onclick=()=>speak(sentence);return b}
+          async function speak(sentence){stopVoice();const token=run;const name=voiceFiles[sentence];if(!name){voiceStatus("Audio clip unavailable.");return}const a=new Audio("audio/kokoro/heart/page71/"+name+".mp3");player=a;a.preload="auto";a.onplaying=()=>{if(token===run)voiceStatus("🔊 Heart · Extra Slow")};a.onended=()=>{if(token===run)voiceStatus("💜 Heart · Extra Slow — your turn!")};try{await a.play()}catch(e){if(token===run)voiceStatus("تعذّر تشغيل الملف الصوتي. حاولي مرة أخرى.")}}
+          '''
+          html=html[:start]+player_js+html[end:]
+          html=html.replace("اضغطي على 🔊 لسماع صوت Heart. أول استخدام يحتاج تحميل نموذج الصوت عبر الإنترنت.","اضغطي على 🔊 لسماع تسجيل Heart Extra Slow الجاهز بصيغة MP3.")
+          page.write_text(html)
+          PY
+      - name: Commit generated audio and player
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add sakinah/audio/kokoro/heart/page71 sakinah/unit4b-keywords4-page71.html
+          if ! git diff --cached --quiet; then
+            git commit -m "Add 24 pre-recorded Heart Extra Slow MP3 clips for page 71"
+            git pull --rebase origin main
+            git push origin HEAD:main
+          fi
