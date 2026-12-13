@@ -1,0 +1,62 @@
+name: Speaking Star Heart recordings
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/speaking-star-heart.yml'
+      - 'sakinah/speaking-star.html'
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: speaking-star-heart
+  cancel-in-progress: true
+jobs:
+  generate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: sudo apt-get update -qq && sudo apt-get install -y espeak-ng ffmpeg
+      - run: pip install 'kokoro==0.9.4' soundfile
+      - name: Generate and validate 24 Heart clips
+        run: |
+          python - <<'PY'
+          import json, re, pathlib, subprocess, tempfile
+          import numpy as np
+          import soundfile as sf
+          from kokoro import KPipeline
+          page=pathlib.Path('sakinah/speaking-star.html').read_text()
+          data=json.loads(re.search(r'<script id="lesson-data" type="application/json">(.*?)</script>',page,re.S).group(1))
+          assert len(data)==3 and all(len(x['lines'])==8 for x in data)
+          pipeline=KPipeline(lang_code='a',repo_id='hexgrad/Kokoro-82M')
+          out=pathlib.Path('sakinah/speaking-star-audio')
+          out.mkdir(exist_ok=True)
+          for i,group in enumerate(data,1):
+              for j,(sentence,_) in enumerate(group['lines'],1):
+                  sentence=re.sub(r'\{\d\}','your own words here',sentence)
+                  chunks=[np.asarray(audio) for _,_,audio in pipeline(sentence,voice='af_heart',speed=0.7) if audio is not None]
+                  assert chunks, sentence
+                  samples=np.concatenate(chunks)
+                  assert len(samples)>12000 and np.max(np.abs(samples))>0.001
+                  target=out/f'p{i}-{j}.mp3'
+                  with tempfile.NamedTemporaryFile(suffix='.wav') as wav:
+                      sf.write(wav.name,samples,24000)
+                      subprocess.run(['ffmpeg','-y','-loglevel','error','-i',wav.name,'-codec:a','libmp3lame','-q:a','4',str(target)],check=True)
+                  subprocess.run(['ffmpeg','-v','error','-i',str(target),'-f','null','-'],check=True)
+                  assert target.stat().st_size>1000
+          assert len(list(out.glob('p*-*.mp3')))==24
+          PY
+      - name: Commit validated recordings
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add sakinah/speaking-star-audio
+          if ! git diff --cached --quiet; then
+            git commit -m "Add 24 validated Heart Extra Slow recordings"
+            git pull --rebase origin main
+            git push origin main
+          fi
