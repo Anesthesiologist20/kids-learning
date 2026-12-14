@@ -1,18 +1,522 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#5b3987"><title>Somia's Adventure | Speaking Star</title><style>
-*{box-sizing:border-box}body{margin:0;background:#f7f1ff;color:#302344;font:17px system-ui,sans-serif}main{max-width:940px;margin:auto;padding:14px}header{background:linear-gradient(120deg,#56378c,#9364c2);color:white;padding:21px;border-radius:24px;margin:12px 0}h1{margin:5px 0;font-size:clamp(28px,5vw,48px)}a{color:#6845a1}header p{margin:8px 0}.panel{background:#fff;border:1px solid #e3d8f3;border-radius:24px;padding:16px;margin:12px 0}.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap;justify-content:center}button{font:inherit;font-weight:700;color:#513580;background:#f3ebff;border:1px solid #d8c8ed;border-radius:13px;padding:11px 13px;min-height:46px;cursor:pointer}button:disabled{opacity:.45}button:focus-visible{outline:3px solid #c2973e}button.primary{background:#6640a4;color:white}.art{position:relative;border-radius:20px;background:#fffaf1;overflow:hidden;touch-action:pan-y}.art svg{width:100%;display:block;max-height:55vh;transition:transform .2s}.art.zoom svg{transform:scale(1.35)}.tap{position:absolute;top:0;bottom:0;width:28%;opacity:0}.left{left:0}.right{right:0}.middle{left:28%;width:44%}.sentence{font-size:clamp(25px,5vw,42px);font-weight:800;text-align:center;line-height:1.25;margin:16px 0;color:#3c2269}.meaning{text-align:center;direction:rtl;color:#624d78;font-size:20px}.small{font-size:14px;color:#67597a;text-align:center}.map button{min-width:40px;padding:9px}.map .done{background:#e1f7dd;color:#23682c}.map .flag{background:#ffe7e5;color:#9b3035}.map .current{outline:3px solid #9467cb}.meter{height:8px;background:#eee7f7;border-radius:9px;overflow:hidden}.meter div{background:#74b77a;height:100%}audio{width:100%;margin-top:9px}#full li{padding:7px}#full[hidden], [hidden]{display:none!important}.nav{justify-content:space-between}.stage:fullscreen{overflow:auto;background:#fff;padding:12px}.stage:fullscreen .art svg{max-height:55vh}@media(max-width:480px){main{padding:9px}.panel{padding:11px}button{font-size:14px;padding:9px}.map button{min-width:34px}.art svg{max-height:45vh}}</style></head><body><main><nav class="row nav"><a href="../../sakinah/">← Sakinah</a><a href="../">Experimental 🧪</a></nav><header><small>ENGLISH FINAL SPEAKING · DECEMBER 16</small><h1>🌿 Somia’s Adventure</h1><p dir="rtl">ثمانية مشاهد قصيرة · تدريب على العرض الشفهي</p></header><section class="panel"><div class="row nav"><b id="progress"></b><button id="mode">🎤 Test mode</button></div><div class="meter"><div id="bar"></div></div><div class="row map" id="map" style="margin-top:12px"></div></section><section class="panel stage" id="stage"><div class="row nav"><b id="label"></b><button id="zoom">🔍 Zoom</button><button id="screen">⛶ Fullscreen</button></div><div class="art" id="art"><div id="picture"></div><button class="tap left" aria-label="Previous scene" id="tapPrev"></button><button class="tap middle" aria-label="Read sentence" id="tapRead"></button><button class="tap right" aria-label="Next scene" id="tapNext"></button></div><p class="small" dir="rtl">اليسار السابق · الوسط استماع · اليمين التالي</p><div id="sentence" class="sentence"></div><p id="translation" class="meaning" hidden></p><div class="row"><button id="heart" class="primary">💜 Heart · Extra Slow</button><button id="meaning">Meaning · المعنى</button><button id="show" hidden>Show sentence</button><button id="star">⭐ Perfect</button><button id="flag">🚩 Review</button></div><p class="small" id="status" role="status"></p><audio id="audio" controls hidden></audio><div class="row"><button id="record">🎙 Record my voice</button></div><audio id="recording" controls hidden></audio><div class="row nav" style="margin-top:14px"><button id="prev">← Previous</button><button id="next" class="primary">Next →</button></div></section><section class="panel"><div class="row"><button id="fullBtn">📖 Full presentation</button><button id="reviewBtn">🚩 Review marked</button><button id="reset">↺ Start again</button></div><div id="full" hidden><h2>Full presentation</h2><ol id="all"></ol><p dir="rtl">تدرّبي على الإلقاء ثم ارسمي شخصيتك بنفسك وأضيفي أفكارك الخاصة كما طلبت المعلمة.</p></div></section><p class="small" dir="rtl">هذا نموذج تدريب، وليس رسمة للتسليم. النجوم تقييم ذاتي. يحفظ التقدم على الجهاز.</p></main><script>
-const lines=[["Introduction","Hello, everyone!","مرحبًا بالجميع!"],["Name","My character is Somia.","اسم شخصيتي سوميا."],["Appearance","She has long hair and big eyes.","لديها شعر طويل وعينان كبيرتان."],["Clothes","She wears a purple dress.","ترتدي فستانًا بنفسجيًا."],["Home","She lives in a magical forest.","تعيش في غابة سحرية."],["Activities","She loves adventures.","تحب المغامرات."],["Special features","She can talk to animals.","تستطيع التحدث مع الحيوانات."],["Ending","Thank you!","شكرًا لكم!"]],$=id=>document.getElementById(id),key='somia-speaking-v1';let p=0,marks=Array(8).fill(0),test=false,rev=false,model=null,serial=0,rec=null,stream=null,recordURL=null;const cache=new Map();try{const s=JSON.parse(localStorage.getItem(key));if(s&&s.marks?.length===8){marks=s.marks;p=Math.max(0,Math.min(7,s.p||0))}}catch{}function save(){try{localStorage.setItem(key,JSON.stringify({p,marks}))}catch{}}
-const tree=(x,y,z=1)=>'<g transform="translate('+x+' '+y+') scale('+z+')" stroke="#754b34" stroke-width="5" stroke-linejoin="round"><path d="M-12 90L-8 5 12 5 19 90Z" fill="#a46d48"/><path d="M0 24Q-65 35 -52 -14Q-75 -55 -21 -65Q0 -100 32 -68Q76 -67 66 -23Q90 18 32 29Z" fill="#87b75c" stroke="#5d934e"/><path d="M-30 -40l12 -12m35 -3l13 10m-65 22l10 4" stroke="#a7d26e" stroke-width="9"/></g>';
-const girl=(x,y,z=1)=>'<g transform="translate('+x+' '+y+') scale('+z+')" stroke="#634033" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><path d="M-45 -37Q-68 -108 0 -110Q66 -111 54 -35L61 44Q40 59 20 38L-52 46Z" fill="#936443"/><path d="M-18 66L-20 100M20 66L20 100" stroke="#efbe91" stroke-width="14"/><path d="M-27 101q-18 11 7 12h12v-12M13 101v12h20q10 -9 -10 -12" fill="#c767a0"/><path d="M-26 10L-49 39M29 10L60 -13" stroke="#efbe91" stroke-width="14"/><path d="M-23 -4Q0 4 23 -4L37 31 52 74Q0 91 -52 74L-34 28Z" fill="#a26bd1" stroke="#7950a3"/><path d="M-19 38L-12 47 0 48 -9 55 -5 66 -17 60 -26 67 -24 54 -33 47 -21 47Z" fill="#f6d46a" stroke="none"/><circle cy="-58" r="45" fill="#f6d1a9"/><path d="M-43 -74Q-20 -112 21 -96Q-3 -66 -41 -65M22 -97Q53 -86 42 -65" fill="#936443"/><ellipse cx="-16" cy="-55" rx="6" ry="10" fill="#342c31"/><ellipse cx="17" cy="-55" rx="6" ry="10" fill="#342c31"/><circle cx="-29" cy="-41" r="7" fill="#ee9a9c" stroke="none"/><circle cx="29" cy="-41" r="7" fill="#ee9a9c" stroke="none"/><path d="M-10 -36Q0 -22 11 -36" fill="none"/><g fill="#75b660" stroke="#55864b"><path d="M-42 -91q-28 -12 -23 -29q26 1 28 26M-28 -101q-16 -23 -2 -32q20 10 16 30M-3 -102q0 -29 15 -29q14 19 -4 30M25 -99q18 -25 31 -15q-1 21 -24 24"/></g><circle cx="-8" cy="-100" r="9" fill="#c979c0"/><circle cx="-8" cy="-100" r="3" fill="#f4d75f" stroke="none"/></g>';
-const rabbit=(x,y,z=1)=>'<g transform="translate('+x+' '+y+') scale('+z+')" stroke="#79717b" stroke-width="3"><ellipse cx="-15" cy="-35" rx="10" ry="26" transform="rotate(-15 -15 -35)" fill="#fff"/><ellipse cx="8" cy="-35" rx="10" ry="25" transform="rotate(10 8 -35)" fill="#fff"/><path d="M-17 -48l5 22M8 -48l-1 22" stroke="#efa5bd" stroke-width="6"/><ellipse cy="26" rx="28" ry="33" fill="#fff"/><circle cx="-26" cy="32" r="11" fill="#fff"/><ellipse cy="-8" rx="29" ry="25" fill="#fff"/><circle cx="-10" cy="-12" r="3" fill="#3b3642"/><circle cx="10" cy="-12" r="3" fill="#3b3642"/><path d="M-4 -3L4 -3 0 2Z" fill="#e995af"/><path d="M0 2q-7 9 -12 3M0 2q7 9 12 3" fill="none"/></g>';
-const bird=(x,y,z=1)=>'<g transform="translate('+x+' '+y+') scale('+z+')" stroke="#4f83a8" stroke-width="3"><path d="M19 8L45 -7 36 21 18 25" fill="#80b8e2"/><ellipse cy="9" rx="25" ry="20" fill="#8ac9e8"/><circle cx="-14" cy="-10" r="16" fill="#90cde9"/><path d="M-29 -11l-13 6 15 4Z" fill="#edb75d" stroke="#d19545"/><circle cx="-18" cy="-12" r="3" fill="#31374a"/><path d="M0 3q20 -8 20 9q-15 17 -27 1Z" fill="#579acb"/><path d="M-8 27v9m12 -9v9" stroke="#d99c53"/></g>';
-const butterfly=(x,y,z=1)=>'<g transform="translate('+x+' '+y+') scale('+z+')" stroke="#9658a9" stroke-width="3"><path d="M0 0Q-40 -42 -42 -12Q-52 13 -5 13Q-37 42 -12 41Q2 32 0 0M0 0Q40 -42 42 -12Q52 13 5 13Q37 42 12 41Q-2 32 0 0" fill="#f2a1cc"/><path d="M0 -7V30M0 -7q-11 -17 -17 -13M0 -7q11 -17 17 -13" fill="none"/></g>';
-function picture(i){let x=[305,300,300,300,300,350,300,300][i],y=[235,230,244,230,240,240,230,230][i],z=[1,1.1,1.35,1.1,.85,.87,1,1][i];return '<svg viewBox="0 0 600 390" role="img" aria-label="Simple illustrated forest scene" xmlns="http://www.w3.org/2000/svg"><rect width="600" height="390" fill="#fff7e8"/><circle cx="520" cy="65" r="32" fill="#f5d66a"/><path d="M0 285Q150 225 300 282T600 262V390H0Z" fill="#cce6a6"/><path d="M0 330Q160 280 320 326T600 300V390H0Z" fill="#b6d58e"/>'+tree(78,122,1.25)+tree(520,172,.9)+(i===4?tree(165,117,1.15)+tree(420,105,1.2):'')+'<path d="M470 390Q380 350 470 320Q540 290 600 320V390Z" fill="#9ed6e6"/><g stroke="#7aa960" stroke-width="3" fill="none"><path d="M33 355l-6 -12m6 12l9 -15M160 350l-6 -12m6 12l9 -15M410 360l-7 -13m7 13l10 -15"/></g>'+girl(x,y,z)+rabbit(i===6?390:160,320,.8)+bird(x+75, y-45,.68)+butterfly(455,100,.75)+(i===0||i===7?'<g fill="#f5ce6d"><path d="M160 60l7 14 15 2 -11 11 3 15 -14 -7 -14 7 3 -15 -11 -11 15 -2Z"/><path d="M425 45l5 10 12 2 -9 8 2 12 -10 -6 -10 6 2 -12 -9 -8 12 -2Z"/></g>':'')+'</svg>'}
-function stop(){serial++;$('audio').pause();$('audio').hidden=true;$('heart').disabled=false;$('status').textContent=''}
-function render(){save();$('picture').innerHTML=picture(p);$('label').textContent=(p+1)+' / 8 · '+lines[p][0];$('sentence').textContent=lines[p][1];$('sentence').hidden=test;$('translation').textContent=lines[p][2];$('translation').hidden=true;$('heart').hidden=test;$('meaning').hidden=test;$('show').hidden=!test;$('prev').disabled=p===0;$('next').textContent=p===7?'Finish ✓':'Next →';$('star').textContent=marks[p]===1?'⭐ Perfect ✓':'⭐ Perfect';$('flag').textContent=marks[p]===2?'🚩 Marked':'🚩 Review';$('mode').textContent=test?'📖 Study mode':'🎤 Test mode';const n=marks.filter(v=>v===1).length;$('progress').textContent='⭐ '+n+' / 8 stars';$('bar').style.width=n/8*100+'%';$('map').replaceChildren();marks.forEach((m,i)=>{const b=document.createElement('button');b.textContent=(i+1)+(m===1?'★':m===2?'!':'');b.className=(m===1?'done ':m===2?'flag ':'')+(i===p?'current':'');b.onclick=()=>go(i);$('map').append(b)})}
-function go(i){if(i<0||i>7)return;stop();p=i;render()}
-function next(){if(p<7)go(p+1);else{$('full').hidden=false;$('full').scrollIntoView({behavior:'smooth'})}}
-$('prev').onclick=$('tapPrev').onclick=()=>go(p-1);$('next').onclick=$('tapNext').onclick=next;$('meaning').onclick=()=>$('translation').hidden=!$('translation').hidden;$('star').onclick=()=>{marks[p]=marks[p]===1?0:1;render()};$('flag').onclick=()=>{marks[p]=marks[p]===2?0:2;render()};$('mode').onclick=()=>{stop();test=!test;render()};$('show').onclick=()=>$('sentence').hidden=false;$('zoom').onclick=()=>$('art').classList.toggle('zoom');$('screen').onclick=async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else await $('stage').requestFullscreen()}catch{$('status').textContent='Fullscreen not available in this browser.'}};$('fullBtn').onclick=()=>$('full').hidden=!$('full').hidden;$('reviewBtn').onclick=()=>{const i=marks.findIndex((m,i)=>m===2&&i>p),j=marks.indexOf(2);if(i>=0||j>=0)go(i>=0?i:j);else $('status').textContent='No scenes marked for review.'};$('reset').onclick=()=>{if(confirm('Reset all stars?')){marks.fill(0);go(0)}};lines.forEach(l=>{const li=document.createElement('li');li.textContent=l[1];$('all').append(li)});
-async function read(){if(test||$('heart').disabled)return;const i=p,id=++serial,btn=$('heart'),a=$('audio');btn.disabled=true;a.pause();$('status').textContent='Loading Heart…';try{let url=cache.get(i);if(!url){try{const r=await fetch('audio/part-'+(i+1)+'.mp3');if(r.ok){const b=await r.blob();if(b.size>1000&&b.type.includes('audio'))url=URL.createObjectURL(b)}}catch{}if(!url){if(!model){model=import('https://cdn.jsdelivr.net/npm/kokoro-js@1.2.1/dist/kokoro.web.js').then(m=>m.KokoroTTS.from_pretrained('onnx-community/Kokoro-82M-v1.0-ONNX',{dtype:'q8',device:'wasm'}));model.catch(()=>model=null)}$('status').textContent='First use downloads Heart voice model. Internet required.';const m=await model;if(id!==serial)return;$('status').textContent='Preparing Heart audio…';const wav=await m.generate(lines[i][1],{voice:'af_heart',speed:0.7});url=URL.createObjectURL(wav.toBlob())}cache.set(i,url)}if(id!==serial)return;a.src=url;a.hidden=false;try{await a.play();$('status').textContent='💜 Heart · Extra Slow · 0.7×'}catch{$('status').textContent='Tap ▶ to play Heart.'}}catch(e){if(id===serial)$('status').textContent='Heart could not load. Check internet and retry. No device voice is used.'}finally{if(id===serial)btn.disabled=false}}
-$('heart').onclick=$('tapRead').onclick=read;
-$('record').onclick=async()=>{if(rec?.state==='recording'){rec.stop();return}try{stream=await navigator.mediaDevices.getUserMedia({audio:true});rec=new MediaRecorder(stream);const chunks=[];rec.ondataavailable=e=>{if(e.data.size)chunks.push(e.data)};rec.onstop=()=>{stream.getTracks().forEach(t=>t.stop());if(recordURL)URL.revokeObjectURL(recordURL);recordURL=URL.createObjectURL(new Blob(chunks,{type:rec.mimeType}));$('recording').src=recordURL;$('recording').hidden=false;$('record').textContent='🎙 Record my voice'};rec.start();$('record').textContent='⏹ Stop recording'}catch{$('status').textContent='Please allow microphone access.'}};document.addEventListener('keydown',e=>{if(e.key==='ArrowRight')next();if(e.key==='ArrowLeft')go(p-1)});render();
-</script></body></html>
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#f8f3ff">
+<title>Somia’s Adventure · A Song for Home</title>
+<link rel="preload" href="type/nunito.woff2" as="font" type="font/woff2" crossorigin>
+<style>@font-face{font-family:Nunito;src:url("type/nunito.woff2") format("woff2");font-weight:200 1000;font-display:swap}
+*{box-sizing:border-box}
+:root{--ink:#37254f;--plum:#733bc3;--lilac:#f2ebff;--rim:#e8ddf3;--green:#226d5a;--gold:#ffc73d;--sheet:#fffefa}
+body{color:var(--ink);margin:0;background-color:#f7f2ff;background-image:radial-gradient(#ddc9ee8a .9px,transparent 1.1px),linear-gradient(137deg,#fff9e9 0%,#f8f2ff 34%,#f5efff 72%,#e8f6eb);background-size:21px 21px,cover;font:750 17px/1.45 Nunito,system-ui,sans-serif;min-height:100svh;display:flex;align-items:center;flex-direction:column}
+.decor{position:fixed;top:0;left:0;width:min(19vw,260px);opacity:.68;pointer-events:none;z-index:-1}.other{top:auto;left:auto;bottom:0;right:0;transform:rotate(180deg)}
+button,a{font:inherit;cursor:pointer;color:inherit;text-decoration:none;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+button{border:0;background:none;display:inline-flex;justify-content:center;align-items:center;gap:7px;min-height:44px;line-height:1.15;border-radius:15px;padding:9px 13px;font-weight:900;transition:background .14s,box-shadow .15s,transform .15s}
+button:focus-visible,a:focus-visible{outline:3px solid #288f88;outline-offset:2px}
+button:active:not(:disabled){transform:translateY(2px)}
+button:disabled{opacity:.4;cursor:default}
+@media(hover:hover){button:hover:not(:disabled){filter:brightness(.966)}.line:hover{color:var(--plum)}#trail button:hover{transform:translateY(-2px)}}
+svg.ico{width:22px;height:22px;flex-shrink:0}svg.star{fill:var(--gold);stroke:#c47c16}
+[hidden],:empty#msg{display:none!important}
+main{width:min(1200px,94%);margin:auto;padding:clamp(14px,3vh,50px) 0}
+header,.brand,nav,.tools,.meta,.under,.actions,.primaryActions,footer,#trail,#extras,#recordArea,.chips,.controls{display:flex;align-items:center}
+header{gap:16px;margin:0 0 22px;justify-content:space-between}
+.brand{gap:6px;white-space:nowrap}.brand>svg{width:clamp(54px,5.9vw,78px);height:auto;transform:rotate(-6deg)}
+h1,h2,h3,p{margin:0}h1{font-size:clamp(26px,3.15vw,43px);line-height:1.02;letter-spacing:-.055em;font-weight:1000}h1 span{color:var(--plum)}
+nav{background:#ffffffbd;border-radius:22px;padding:5px;border:1px solid #e8dcf2;box-shadow:0 2px 0 #cfbdd85e}
+nav button{border-radius:18px;padding:10px 20px;color:#77648d}nav .active{color:white;background:var(--plum);box-shadow:0 2px 0 #54289b}
+.tools{gap:10px}#more,#score,.under button{background:#fff;border:1px solid var(--rim);box-shadow:0 2px 0 #e8def2}#score{border-color:#efd989;background:#fff9dd;color:#71460d;box-shadow:0 2px 0 #f0dd9d}#score .ico{width:25px;height:25px}
+section.book{position:relative;border:2px solid #e0d4ef;border-radius:34px;background:var(--sheet);box-shadow:0 5px 0 -1px #f9f4ff,0 7px 0 -1px #d6c7e6,0 11px 0 -1px #fefcfc,0 13px 0 -1px #d7c8e5,0 24px 48px -17px #5f358635}
+.spread{display:grid;grid-template-columns:1.13fr 1fr;gap:clamp(36px,5vw,72px);padding:clamp(27px,3.1vw,46px) clamp(24px,3.4vw,46px) 23px;align-items:center;position:relative}
+.spread:before{content:"";width:32px;position:absolute;inset:2px auto 0 calc(53% - 16px);background:linear-gradient(90deg,transparent,#51247507 40%,#51247513 49%,#51247507 55%,transparent);pointer-events:none}
+.left,article{min-width:0}
+.frame{position:relative;aspect-ratio:762/506;isolation:isolate;touch-action:pan-y}
+.frame:before{content:"";position:absolute;inset:-7px;border:1px solid #e4dfda;box-shadow:0 4px 12px #4b3c5320;background:white;border-radius:21px;transform:rotate(-1.4deg);z-index:-1}
+.frame:after{content:"";width:23%;height:7.5%;position:absolute;top:-4.8%;left:38%;background:repeating-linear-gradient(-45deg,#ffe398e0 0 6px,#ffeebde0 6px 10px);transform:rotate(-5deg);pointer-events:none}
+#art{width:100%;height:100%;display:block;border-radius:16px;object-fit:contain;background:#fbf6ef}
+.frame button:not(#zoom){position:absolute;inset:0 auto 0 0;width:25%;height:100%}
+.frame #speakPic{width:50%!important;left:25%!important}.frame #afterPic{left:auto!important;right:0!important}
+#zoom{position:absolute;right:9px;bottom:9px;min-height:39px;padding:8px;background:#fffffff2;box-shadow:0 1px 6px #36204424;border-radius:13px}
+.under{justify-content:center;gap:12px;margin:24px auto 0;color:#69577d}.under button{font-size:16px;min-height:41px}.under #wide{padding:7px 10px}
+.meta{justify-content:space-between;gap:6px;color:#7952ab;font-size:14px;font-weight:950}
+#page{letter-spacing:.12em;text-transform:uppercase}#hide{color:#7b648b;min-height:40px;font-size:15px;padding:6px 8px}#hide svg{width:18px}
+h2{font-size:clamp(30px,3.35vw,46px);letter-spacing:-.045em;line-height:1.12;font-weight:1000;margin:4px 0 18px;text-wrap:balance}
+#copy{font-size:clamp(22px,2.02vw,30px);font-weight:800;line-height:1.42;min-height:4.26em}
+.line{display:block;text-wrap:pretty;cursor:pointer;border-radius:8px;margin-bottom:.37em;transition:color .15s}.line:last-child{margin-bottom:0}
+.line.on,.scriptLine.on{color:var(--plum);background:var(--lilac);box-shadow:0 0 0 3px var(--lilac)}
+.vocab{display:inline;padding:0;min-height:0;border-bottom:2px dashed #c38b16;background:linear-gradient(transparent 60%,#ffeeb0 60%);border-radius:3px;font:inherit}
+#translation,.arabic{color:#60427c;font:600 19px/1.75 Tahoma,Arial,sans-serif;white-space:pre-line}
+#translation{border-right:3px solid #b894e5;padding-right:13px;margin:10px 0}
+.actions,.primaryActions{gap:10px;margin-top:18px}.actions button,.primaryActions button{min-height:55px}
+.violet{color:white;background:var(--plum);box-shadow:0 4px 0 #52258e}
+#listen{flex:1;gap:10px;padding:9px 8px}#listen span{text-align:left;font-size:19px}#listen small{display:block;font-size:12px;font-weight:800;color:#f3dcff;margin-top:3px;white-space:nowrap}
+#meaning,#record,#flag,.soft,.controls button:not(.violet){background:var(--lilac);color:#633b94;box-shadow:0 3px 0 #dfd0f4}
+#meaning{font:700 17px Arial,sans-serif;flex:.58}#record,#flag{flex:0 0 56px}
+button.chosen,#record.active{background:#ffe6eb;color:#b13253;box-shadow:0 3px 0 #ffb9c7}
+#earn{background:#fff2be;color:#79440d;box-shadow:0 3px 0 #f3d579;flex:1;font-size:18px}
+#earn .ico:last-child{margin-left:auto}#earn.won,.win{color:#165d47;background:#dff6e7;box-shadow:0 3px 0 #bbe5ca}
+#msg{font-size:14px;margin-top:12px;color:#7d386a}#recordArea{margin-top:14px}#myAudio{width:100%;height:42px}
+footer{justify-content:space-between;border-top:2px dashed #eadff2;padding:18px clamp(20px,3vw,42px) 22px;gap:7px}
+#prev,#next{min-width:114px;min-height:48px}#prev{border:1px solid var(--rim);color:#63448d}
+#trail{gap:clamp(6px,1.5vw,23px);position:relative;isolation:isolate}#trail:after{content:"";position:absolute;top:49%;width:100%;border-top:3px dotted #d4bfeb;z-index:-1}
+#trail button{background:#faf6ff;color:#705887;min-height:38px;width:38px;padding:0;border-radius:50%;border:2px solid var(--rim);font-weight:900;font-size:16px;position:relative}
+#trail .done{background:#ffefbe;border-color:#f3d378}#trail .marked:after{content:'';position:absolute;border:2px solid white;right:-3px;top:-3px;width:10px;height:10px;border-radius:50%;background:#db4d6c}
+#trail .here{background:var(--plum);border-color:var(--plum);color:white;outline:2px solid #a27acf;outline-offset:2px}
+#extras{margin-top:28px;justify-content:center;gap:18px;color:#624c7f;font-size:16px}#extras button{background:#ffffff88}
+dialog{width:min(500px,94vw);background:var(--sheet);color:var(--ink);border:none;border-radius:28px;padding:28px;max-height:90dvh;box-shadow:0 18px 65px #32244a42}
+dialog::backdrop{background:#28194188;backdrop-filter:blur(4px)}#close{position:absolute;right:13px;top:13px;z-index:1;background:var(--lilac);padding:10px}
+#heading{font-size:30px;margin:0 35px 16px 0}dialog p{margin:8px 0}.controls{gap:10px;flex-wrap:wrap;justify-content:center;margin-top:20px}
+.choice,.menuItem,.scriptLine{border:2px solid var(--rim);width:100%;padding:13px;margin:6px 0;text-align:left;justify-content:flex-start;background:white;gap:12px;line-height:1.4}
+.menuItem,.scriptLine{display:flex;align-items:center;border:none;background:var(--lilac);color:#613b92;border-radius:15px;min-height:50px}
+.scriptLine{background:white;border:1px solid var(--rim);color:var(--ink)}.scriptLine small{color:#743cbd}
+.choice.bad{background:#fff0f2;border-color:#f298a5}.choice.good{background:#e1f7e4;border-color:#7fca96}
+#feedback{min-height:32px;text-align:center;font-weight:900}#feedback.ok{color:#1d7457}
+#notes{display:flex;gap:15px;justify-content:center;margin:22px 0}
+#notes button{width:25%;height:84px;border-radius:22px;font-size:23px;background:#ffe2ed;color:#a42455;box-shadow:0 5px 0 #ed9fc1}
+#notes button+button{background:#eddaff;color:#7432b7;box-shadow:0 5px 0 #c8a1ec}
+#notes button:last-child{background:#ffefb0;color:#8a5106;box-shadow:0 5px 0 #f1cb62}
+#notes button.lit{transform:translateY(-7px) scale(1.07);outline:4px solid currentColor}
+#box.large{width:min(94vw,130vh);padding:6px}#big{width:100%;max-height:83dvh;display:block;object-fit:contain;border-radius:23px}
+.medal{display:block;margin:0 auto 10px;width:100%;border-radius:18px;max-height:30vh;object-fit:cover}
+.center{text-align:center}.muted{font-size:15px;color:#75618d}
+@keyframes pop{from{opacity:.2;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
+@media(prefers-reduced-motion:no-preference){.flip{animation:pop .32s ease-out}dialog[open]{animation:pop .25s ease-out}}
+@media(max-width:975px){
+ main{width:96%}header{gap:7px}nav button{padding:10px 13px}.actions,.primaryActions{gap:8px}.spread{grid-template-columns:1fr 1fr;gap:36px;padding:24px}
+ .spread:before{left:calc(50% - 16px)}.brand>svg{width:47px}#listen span{font-size:17px}#listen small{font-size:11px}#meaning{padding:6px}#record,#flag{flex-basis:47px}#trail{gap:8px}#extras{gap:7px}
+}
+@media(max-width:790px){
+ main{max-width:595px;padding:10px 0 18px;width:94%}header{flex-wrap:wrap;margin-bottom:13px;row-gap:11px}h1{font-size:clamp(21px,5.9vw,30px)}
+ .brand>svg{width:39px}#score,#more{padding:6px 9px;min-height:39px;gap:4px;font-size:15px;border-radius:13px}#score svg.ico{width:20px}.tools{gap:5px}
+ nav{order:3;flex:0 0 100%;padding:3px}nav button{flex:1;min-height:37px;padding:6px 10px;font-size:16px}
+ .spread{display:block;padding:20px 17px 14px}.spread:before{display:none}section.book{border-radius:24px}
+ .frame{margin:3px auto 14px;max-width:min(100%,52svh)}.frame:before{inset:-4px}
+ .under{margin:0;position:absolute;left:18px;top:22px;z-index:1;gap:4px}
+ .under #wide{display:none}.under #auto{min-height:36px;padding:7px 11px;box-shadow:0 2px 5px #22103d18;font-size:13px;gap:4px;background:#ffffffed}.under #auto .ico{width:17px;height:17px}
+ h2{font-size:clamp(26px,6.6vw,36px);margin:0 0 10px}#copy{font-size:clamp(19px,4.7vw,25px);min-height:0;line-height:1.35}
+ .line{margin-bottom:.24em}.meta{font-size:12px}#hide{font-size:13px;min-height:34px}
+ .actions,.primaryActions{margin-top:12px}.actions button,.primaryActions button{min-height:46px}
+ #earn{font-size:16px}#listen{gap:6px;padding:6px}#listen span{font-size:16px}#listen small{font-size:11px;margin-top:1px}#meaning{font-size:16px}#translation{font-size:17px}
+ footer{padding:13px 10px 15px;gap:7px}#prev,#next{min-width:39px;padding:7px;min-height:40px}footer span{display:none}
+ #trail{flex:1;justify-content:space-evenly;gap:2px}#trail button{width:clamp(23px,6.6vw,36px);min-height:0;aspect-ratio:1;font-size:14px}#trail .here{outline-offset:1px}#trail .ico{width:17px}#trail .marked:after{width:8px;height:8px}
+ #extras{font-size:14px;flex-wrap:wrap;margin-top:25px}#extras button{gap:4px;padding:8px}#extras svg{width:18px}
+ dialog{padding:22px}#heading{font-size:26px}.decor{width:32vw}
+}
+@media(max-width:379px){.brand>svg{display:none}#score,#more{padding:6px}.spread{padding:19px 12px 13px}.actions,.primaryActions{gap:6px}#meaning svg{display:none}#listen small{font-size:10px}#record,#flag{flex-basis:42px;padding:6px}#trail button{width:6.4vw}#prev,#next{min-width:31px;padding:5px}footer{padding-inline:6px}}
+@media(max-height:560px) and (min-width:680px){main{width:97%;max-width:1100px;padding-top:6px}header{flex-wrap:nowrap;margin-bottom:8px}.brand>svg{width:36px}h1{font-size:21px}nav{flex:0 0 auto;order:0}nav button{padding:5px 11px;min-height:33px}.spread{display:grid;grid-template-columns:1fr 1.1fr;padding:12px 22px;gap:30px}.frame{max-width:54vh;margin:auto}.under{margin:11px auto 0;position:static}.under button{min-height:32px;padding:5px 9px}h2{font-size:23px;margin:0 0 7px}#copy{font-size:18px;line-height:1.27;min-height:0}#hide{min-height:26px}.actions,.primaryActions{margin-top:9px}.actions button,.primaryActions button{min-height:38px;padding:5px 9px}footer{padding:9px 19px}#prev,#next{min-height:35px}#trail button{min-height:30px;width:30px}}
+</style></head>
+<body>
+<svg class="decor" viewBox="0 0 280 350" aria-hidden="true"><g id="vine" fill="none" stroke-linecap="round">
+<path d="M0 0Q30 121 235 146M98 100Q93 145 135 225M23 46Q10 181 77 265" stroke="#9cb99e" stroke-width="4"/>
+<g fill="#bcdcc0"><path d="M44 70Q33 31 58 0Q86 49 44 70M78 97Q61 56 91 38Q109 78 78 97M131 118Q131 78 171 68Q166 106 131 118M166 129Q159 165 217 172Q202 134 166 129M107 170Q78 166 71 129Q110 140 107 170M125 207Q110 166 151 151Q158 183 125 207M33 164Q32 131 66 120Q60 153 33 164M52 216Q10 190 5 227Q26 234 52 216M72 251Q52 211 91 193Q104 229 72 251"/></g>
+<g fill="#e5aed7"><circle cx="135" cy="220" r="9"/><circle cx="123" cy="228" r="9"/><circle cx="147" cy="228" r="9"/><circle cx="128" cy="241" r="9"/><circle cx="142" cy="241" r="9"/></g><circle cx="135" cy="231" r="7" fill="#ffc547"/>
+</g></svg>
+<svg class="decor other" viewBox="0 0 280 350" aria-hidden="true"><use href="#vine"/></svg>
+<main>
+<header>
+ <div class="brand">
+ <svg viewBox="0 0 88 80" aria-hidden="true"><g stroke-linecap="round" stroke-linejoin="round" stroke-width="3.2">
+ <path d="M39 63L34 71H28M53 61L51 70H46" stroke="#df8530" fill="none"/>
+ <path d="M22 43Q8 45 4 33Q2 57 25 58M21 49Q14 68 45 66Q76 65 73 33Q72 9 49 11L38 6Q37 11 41 15Q26 15 21 49" stroke="#254d77" fill="#6acafa"/>
+ <path d="M37 62Q36 50 53 36Q61 31 71 35Q76 61 45 64Z" fill="#ffe078"/>
+ <path d="M72 28L85 35L72 39Z" stroke="#995627" fill="#ffbc43"/><circle cx="58" cy="25" r="4" fill="#31244e"/><circle cx="59" cy="24" r="1.5" fill="white"/>
+ <ellipse cx="54" cy="34" rx="5" ry="3" fill="#fa9fae"/>
+ <path d="M42 39Q34 25 11 42Q16 47 21 47L18 52Q35 60 42 39Z" fill="#338dd9" stroke="#254d77"/>
+ </g></svg>
+ <h1>Somia’s <span>Adventure</span></h1></div>
+ <nav aria-label="Choose activity"><button id="story" data-icon="book">Story</button><button id="speech" data-icon="mic">Speaking</button></nav>
+ <div class="tools"><button id="score" aria-label="View progress"></button><button id="more" data-icon="menu" aria-label="Menu"></button></div>
+</header>
+<section class="book" aria-label="Storybook">
+ <div class="spread">
+ <div class="left">
+ <div class="frame">
+ <img id="art" alt="" draggable="false" fetchpriority="high">
+ <button id="beforePic" aria-label="Previous picture"></button><button id="speakPic" aria-label="Listen to this page"></button><button id="afterPic" aria-label="Next picture"></button>
+ <button id="zoom" data-icon="expand" aria-label="Enlarge picture"></button>
+ </div>
+ <div class="under"><button id="auto" data-icon="play">Read all</button><button id="wide" data-icon="screen" aria-label="Full screen"></button></div>
+ </div>
+ <article>
+ <div class="meta"><span id="page"></span><button id="hide" data-icon="hide">Hide text</button></div>
+ <h2 id="chapter"></h2>
+ <div id="copy"></div>
+ <div id="translation" lang="ar" dir="rtl" hidden></div>
+ <div class="actions">
+ <button class="violet" id="listen"></button>
+ <button id="meaning" data-icon="globe">المعنى</button>
+ <button id="record" data-icon="mic" aria-label="Record my voice"></button>
+ </div>
+ <div id="recordArea" hidden><audio id="myAudio" controls playsinline></audio><button id="erase" data-icon="trash" aria-label="Delete recording"></button></div>
+ <div id="msg" role="status"></div>
+ <div class="primaryActions">
+ <button id="earn"></button>
+ <button id="flag" aria-label="Mark for review"></button>
+ </div>
+ </article>
+ </div>
+ <footer><button id="prev" aria-label="Previous page"></button><div id="trail" aria-label="Pages"></div><button id="next" class="violet" aria-label="Next page"></button></footer>
+</section>
+<div id="extras"><button id="words"></button><button id="revisit"></button><button id="all"></button></div>
+</main>
+<audio id="voice" preload="none" playsinline></audio>
+<dialog id="box" aria-labelledby="heading"><form method="dialog"><button id="close" data-icon="x" aria-label="Close"></button></form><div id="inside"></div></dialog>
+<script>'use strict';
+const story=[
+{"title":"The forest path","lines":["Somia loves to explore the magical forest.","She can talk to animals!"],"ar":["تحبّ سوميا استكشاف الغابة السحرية.","وهي تستطيع التحدّث مع الحيوانات!"],"word":["explore","يستكشف"],"q":"What is Somia’s special gift?","a":["She can fly.","She can talk to animals.","She can turn into a tree."],"ok":1,"hint":"تذكّري ماذا تستطيع سوميا أن تفعل مع الحيوانات.","alt":"Somia waves on a sunny forest path. She wears a purple dress and a crown of leaves."},
+{"title":"A tiny voice","lines":["A little blue bird is crying in the flowers.","“I’m lost,” he says."],"ar":["عصفور أزرق صغير يبكي بين الأزهار.","يقول «لقد ضللتُ الطريق»."],"word":["lost","تائه"],"q":"Why is the little bird crying?","a":["He is cold.","He is hungry.","He is lost."],"ok":2,"hint":"استمعي إلى ما قاله العصفور عن نفسه.","alt":"Somia kneels beside a little blue bird with a tear on his cheek. A rabbit watches."},
+{"title":"The first clue","lines":["“What can you hear from your nest?” asks Somia.","“I can hear a waterfall!”"],"ar":["تسأل سوميا «ما الصوت الذي تسمعه وأنت في عشّك؟»","«أسمع صوت شلّال!»"],"word":["waterfall","شلّال"],"q":"What does the bird hear from his nest?","a":["A waterfall","A train","A bell"],"ok":0,"hint":"انظري إلى ما يتخيّله العصفور فوق رأسه.","alt":"The bird sits on Somia’s hand and thinks about a waterfall."},
+{"title":"A friendly guide","lines":["“Follow the river!” says Rabbit.","They hurry along the riverbank."],"ar":["يقول الأرنب «اتبعوا النهر!»","يسرعون على طول ضفّة النهر."],"word":["riverbank","ضفّة النهر"],"q":"Who shows them the way?","a":["A butterfly","Rabbit","A fish"],"ok":1,"hint":"مَن يشير إلى النهر بيده؟","alt":"A white rabbit points along a blue river. Somia follows with the bird on her shoulder."},
+{"title":"Too loud!","lines":["The waterfall is so loud!","“I can’t hear my mother,” says the bird."],"ar":["صوت الشلّال عالٍ جدًّا!","يقول العصفور «لا أستطيع سماع أمّي»."],"word":["loud","عالٍ، مرتفع الصوت"],"q":"Where should they go to listen?","a":["Under the waterfall","Closer to the noise","To a quiet place"],"ok":2,"hint":"أين يستطيع العصفور سماع صوت أمّه بوضوح؟","alt":"Beside the roaring waterfall, Somia and the blue bird cover their ears."},
+{"title":"Three little notes","lines":["They find a quiet spot under a tree.","Together, they sing his mother’s song."],"ar":["يجدان مكانًا هادئًا تحت شجرة.","ويغنّيان معًا أغنية أمّ العصفور."],"word":["together","معًا"],"q":"Can you play the bird’s song?","hint":"استمعي إلى النغمات، ثم اضغطي الألوان بالترتيب نفسه.","alt":"Somia and the bird sing together. Three colorful musical notes float above them."},
+{"title":"An answer!","lines":["Three little notes float down from a tall tree.","“That’s my mother!” cries the bird."],"ar":["تنساب ثلاث نغمات من أعلى شجرة طويلة.","يصِيح العصفور «إنّها أمّي!»"],"word":["notes","نغمات موسيقية"],"q":"Where does the answer come from?","a":["A tall tree","The river","A flower"],"ok":0,"hint":"إلى أين تشير سوميا؟","alt":"Somia points to a mother bird singing in a nest high in a tree."},
+{"title":"Home at last","lines":["The little bird flies into his mother’s wings.","“Come back and sing with us, Somia!”"],"ar":["يطير العصفور الصغير إلى حضن أمّه.","«عودي وغنّي معنا يا سوميا!»"],"word":["wings","جناحان"],"q":"How did they find the bird’s mother?","a":["They built a nest.","They sang her song.","They asked a fish."],"ok":1,"hint":"ما الذي فعلته سوميا والعصفور معًا في المكان الهادئ؟","alt":"Two blue birds cuddle in their nest at sunset while Somia and Rabbit wave goodbye."}
+]
+;
+const speech=[["Introduction","Hello, everyone!","مرحبًا بالجميع!"],["Name","My character is Somia.","اسم شخصيتي سوميا."],["Appearance","She has long hair and big eyes.","لديها شعر طويل وعينان كبيرتان."],["Clothes","She wears a purple dress.","ترتدي فستانًا بنفسجيًا."],["Home","She lives in a magical forest.","تعيش في غابة سحرية."],["Activities","She loves adventures.","تحب المغامرات."],["Special features","She can talk to animals.","تستطيع التحدث مع الحيوانات."],["Ending","Thank you!","شكرًا لكم!"]]
+;
+const $=id=>document.getElementById(id);
+const paths={
+ book:'M12 6Q8 3 2 5V19Q7 17 12 20Q17 17 22 19V5Q16 3 12 6V20',
+ mic:'M9 5A3 3 0 0 1 15 5V12A3 3 0 0 1 9 12Z M5 10V12A7 7 0 0 0 19 12V10M12 19V22M9 22H15',
+ star:'M12 2L15.3 8.4 22 9.4 17.1 14.2 18.2 21 12 17.8 5.8 21 6.9 14.2 2 9.4 8.7 8.4Z',
+ menu:'M4 6H20M4 12H20M4 18H20',x:'M6 6L18 18M18 6L6 18',
+ expand:'M18 10A8 8 0 1 1 2 10A8 8 0 1 1 18 10M16 16L22 22M6 10H14M10 6V14',
+ screen:'M8 4H4V8M16 4H20V8M4 16V20H8M16 20H20V16',
+ play:'M6 4L20 12L6 20Z',stop:'M5 5H19V19H5Z',
+ hide:'M3 3L21 21M8 5Q16 2 22 12L19 16M5 7L2 12Q8 22 17 18M10 10A3 3 0 0 0 14 14',
+ show:'M2 12Q12 -3 22 12Q12 27 2 12M15 12A3 3 0 1 1 9 12A3 3 0 1 1 15 12',
+ globe:'M22 12A10 10 0 1 1 2 12A10 10 0 1 1 22 12M2 12H22M12 2Q3 12 12 22Q21 12 12 2',
+ sound:'M3 9H7L12 5V19L7 15H3ZM16 8Q20 12 16 16M19 5Q26 12 19 19',
+ trash:'M4 6H20M6 6L7 21H17L18 6M10 6V3H14V6M10 10V17M14 10V17',
+ flag:'M5 22V4Q9 1 13 4T21 4V15Q17 18 13 15T5 15',
+ right:'M4 12H20M13 5L20 12L13 19',left:'M20 12H4M11 5L4 12L11 19',
+ home:'M3 11L12 3L21 11V21H15V14H9V21H3Z',
+ note:'M8 17V6L20 3V14M8 17A3 3 0 1 1 2 17A3 3 0 1 1 8 17M20 14A3 3 0 1 1 14 14A3 3 0 1 1 20 14',
+ list:'M4 5H5M4 12H5M4 19H5M10 5H20M10 12H20M10 19H20',
+ check:'M4 12L10 18L20 6',heart:'M12 21L4 13C-3 5 7 0 12 7C17 0 27 5 20 13Z'
+};
+const icon=n=>'<svg class="ico '+n+'" aria-hidden="true" viewBox="0 0 24 24" fill="'+(['play','stop','heart'].includes(n)?'currentColor':'none')+'" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="'+paths[n]+'"/></svg>';
+document.querySelectorAll('[data-icon]').forEach(b=>b.insertAdjacentHTML('afterbegin',icon(b.dataset.icon)));
+const keys=['somia-song-v1','somia-speaking-v1'];
+function recover(k){
+ let old;
+ try{old=JSON.parse(localStorage.getItem(k))}catch{}
+ return {p:Number.isInteger(old?.p)&&old.p>=0&&old.p<8?old.p:0,marks:Array.from({length:8},(_,j)=>[1,2].includes(old?.marks?.[j])?old.marks[j]:0),flags:Array.from({length:8},(_,j)=>!!old?.flags?.[j])};
+}
+const saved=keys.map(recover);
+let mode=location.hash==='#speaking'?1:0, p=saved[mode].p,hidden=false, peek=false, translated=false;
+const state=()=>saved[mode], won=i=>state().marks[i]===1, flagged=i=>mode?state().marks[i]===2:state().flags[i];
+const count=()=>state().marks.filter(x=>x===1).length;
+const clip=(j,n=0)=> mode?'part-'+(j+1):String(j+1)+(n?'b':'a');
+const cover=[0,2,5,0,3,6,1,7];
+const pic=i=>'pictures/page-'+((mode?cover[i]:i)+1)+'.webp';
+const audio=$('voice'),box=$('box'),statusEl=$('msg');
+let running='',ticket=0,rest=null,wait=null;
+const message=s=>statusEl.textContent=s;
+function save(){
+ state().p=p;
+ try{localStorage.setItem(keys[mode],JSON.stringify(state()))}catch{message('التقدّم محفوظ في هذه الجلسة فقط.')}
+}
+function playButtons(){
+ $('listen').innerHTML=icon(running==='page'?'stop':'sound')+'<span>'+(running==='page'?'Stop':'Listen')+'<small>Heart · Extra Slow</small></span>';
+ $('auto').innerHTML=icon(running==='auto'?'stop':'play')+(running==='auto'?'Stop':'Read all');
+ $('auto').setAttribute('aria-pressed',running==='auto');
+}
+function clearGlow(){document.querySelectorAll('.on').forEach(el=>el.classList.remove('on'))}
+function stop(){
+ ticket++;running='';audio.onended=audio.onerror=null;audio.pause();clearTimeout(wait);wait=null;clearGlow();playButtons();
+ if(rest){rest(false);rest=null}
+}
+function soundError(){
+ const err='تعذّر تشغيل المقطع. تحققي من الاتصال وأعيدي الضغط للاستماع.';
+ if(box.open){
+   let el=$('audioError');
+   if(!el){el=document.createElement('p');el.id='audioError';$('inside').append(el)}
+   el.textContent=err;
+ }else message(err);
+}
+function one(id,file,el){
+ return new Promise(resolve=>{
+   rest=resolve;let done=false;
+   function finish(ok){if(done||id!==ticket)return;done=true;rest=null;clearTimeout(wait);clearGlow();if(!ok){audio.pause();soundError()}resolve(ok)}
+   clearGlow();el?.classList.add('on');audio.onended=()=>finish(true);audio.onerror=()=>finish(false);
+   audio.src='audio/'+file+'.mp3';wait=setTimeout(()=>finish(false),20000);
+   try{audio.play().catch(()=>finish(false))}catch{finish(false)}
+ });
+}
+async function play(how='page',single,el){
+ if(busy()){message('أوقفي التسجيل أولًا.');return}
+ const again=running===how&&['auto','page'].includes(how);stop();$('myAudio').pause();message('');if(again)return;
+ running=how;const id=ticket;playButtons();
+ if(how==='auto'&&p!==0){p=0;peek=false;translated=false;render()}
+ if(single){await one(id,single,el)}
+ else {
+   const end=how==='auto'?7:p;
+   loop:for(let i=p;i<=end;i++){
+     if(id!==ticket)break;
+     if(p!==i){p=i;peek=false;render()}
+     for(let a=0;a<(mode?1:2);a++){
+       if(id!==ticket||!(await one(id,clip(i,a),$('line'+a))))break loop;
+     }
+     if(i<end)await new Promise(r=>setTimeout(r,550));
+   }
+ }
+ if(id===ticket)stop();
+}
+function marks(){
+ const n=count(),total=Array.from({length:8},(_,i)=>flagged(i)).filter(Boolean).length;
+ $('score').innerHTML=icon('star')+n+'/8';
+ $('trail').innerHTML='';
+ for(let i=0;i<8;i++){
+  const b=document.createElement('button');b.innerHTML=won(i)?icon('star'):i+1;
+  b.className=[won(i)?'done':'',flagged(i)?'marked':'',i===p?'here':''].join(' ');
+  b.setAttribute('aria-label','Page '+(i+1)+(won(i)?', star':'')+(flagged(i)?', review':''));
+  if(i===p)b.setAttribute('aria-current','page');b.onclick=()=>go(i);$('trail').append(b)
+ }
+ $('earn').classList.toggle('won',won(p));
+ $('earn').innerHTML=icon('star')+(mode?(won(p)?'Perfect!':'Mark perfect'):won(p)?'Star earned':p===5?'Play the song':'Earn a star')+icon(mode?'check':'right');
+ $('flag').classList.toggle('chosen',flagged(p));$('flag').setAttribute('aria-pressed',flagged(p));$('flag').innerHTML=icon('flag');
+ $('revisit').innerHTML=icon('flag')+'Review'+(total?' · '+total:'');
+ save();
+}
+function lines(){
+ const show=!hidden||peek;
+ $('hide').innerHTML=icon(hidden?'show':'hide')+(hidden?'Show text':'Hide text');
+ $('hide').setAttribute('aria-pressed',hidden);
+ $('copy').replaceChildren();
+ if(!show){
+   const cue=document.createElement('button');cue.className='soft';cue.innerHTML=icon('show')+'تلميح لهذه الصفحة';
+   cue.onclick=()=>{peek=true;lines()};$('copy').append(cue);
+ }else{
+  (mode?[speech[p][1]]:story[p].lines).forEach((s,n)=>{
+    const line=document.createElement('div');line.className='line';line.id='line'+n;
+    line.tabIndex=0;line.setAttribute('role','button');line.setAttribute('aria-label','Listen to '+s);
+    line.textContent=s;
+    if(!mode){
+      const w=story[p].word[0],at=s.toLowerCase().indexOf(w);
+      if(at!==-1){
+        const b=document.createElement('button');b.className='vocab';b.textContent=s.slice(at,at+w.length);b.onclick=e=>{e.stopPropagation();word(p)};
+        line.replaceChildren(s.slice(0,at),b,s.slice(at+w.length));
+      }
+    }
+    line.onclick=()=>play('line',clip(p,n),line);
+    line.onkeydown=e=>{if(e.target===line&&['Enter',' '].includes(e.key)){e.preventDefault();line.click()}};
+    $('copy').append(line);
+  });
+ }
+ $('translation').hidden=!show||!translated;
+ $('translation').textContent=mode?speech[p][2]:story[p].ar.join('\n');
+ $('meaning').setAttribute('aria-pressed',translated&&show);
+}
+function render(){
+ $('story').classList.toggle('active',!mode);$('speech').classList.toggle('active',!!mode);
+ $('speech').setAttribute('aria-pressed',!!mode);$('story').setAttribute('aria-pressed',!mode);
+ $('page').textContent=(mode?'Speaking':'Story')+'   /   0'+(p+1)+' of 08';
+ $('chapter').textContent=mode?speech[p][0]:story[p].title;
+ $('art').src=pic(p);$('art').alt=story[mode?cover[p]:p].alt;
+ $('prev').innerHTML=icon('left')+'<span>Back</span>';
+ $('prev').disabled=$('beforePic').disabled=p===0;
+ $('next').innerHTML='<span>'+(p===7?'Finish':'Next')+'</span>'+icon(p===7?'check':'right');
+ $('next').setAttribute('aria-label',p===7?'Finish':'Next page');
+ $('words').innerHTML=icon(mode?'list':'book')+(mode?'Checklist':'Words');
+ $('all').innerHTML=icon(mode?'mic':'list')+(mode?'Full speech':'Full story');
+ lines();marks();playButtons();showRecording();
+ for(let el of [$('art'),$('copy')]){el.classList.remove('flip');void el.offsetWidth;el.classList.add('flip')}
+ if(p<7){const img=new Image();img.src=pic(p+1)}
+}
+function resetView(){stop();stopRecording();message('');peek=false;translated=false;if(box.open)box.close()}
+function go(n){
+ if(n<0)return;if(n>7){summary();return}
+ resetView();p=n;render();if(window.scrollY>90)window.scrollTo({top:0,behavior:'instant'});
+}
+function switchMode(m){
+ resetView();mode=m;hidden=false;p=state().p;
+ try{history.replaceState(null,'',mode?'#speaking':'#story')}catch{}
+ render();window.scrollTo(0,0);
+}
+window.onhashchange=()=>switchMode(location.hash==='#speaking'?1:0);
+$('story').onclick=()=>switchMode(0);$('speech').onclick=()=>switchMode(1);
+$('prev').onclick=$('beforePic').onclick=()=>go(p-1);
+$('next').onclick=$('afterPic').onclick=()=>go(p+1);
+$('hide').onclick=()=>{stop();hidden=!hidden;peek=false;translated=false;lines()};
+$('meaning').onclick=()=>{if(hidden&&!peek)peek=true;translated=!translated;lines()};
+$('auto').onclick=()=>play('auto');$('listen').onclick=$('speakPic').onclick=()=>play();
+$('flag').onclick=()=>{
+ if(mode)state().marks[p]=flagged(p)?0:2;else state().flags[p]=!flagged(p);
+ marks();
+};
+$('earn').onclick=()=>{
+ if(!mode){question();return}
+ state().marks[p]=won(p)?0:1;marks();if(won(p))chime();
+};
+$('wide').onclick=fullScreen;
+async function fullScreen(){
+ try{if(document.fullscreenElement)await document.exitFullscreen();else await document.documentElement.requestFullscreen()}
+ catch{message('ملء الشاشة غير متاح في هذا المتصفح.')}
+}
+document.addEventListener('keydown',e=>{if(box.open||e.target.tagName==='AUDIO')return;if(e.key==='ArrowLeft')go(p-1);if(e.key==='ArrowRight')go(p+1)});
+// Recordings live only in the open tab.
+const recordings=new Map(),my=$('myAudio');
+let mic=null,asking=0,limit=null,elapsed=null;
+const recKey=()=>mode+':'+p;
+function busy(){return !!mic||!!asking}
+function showRecording(){
+ const url=recordings.get(recKey());
+ $('recordArea').hidden=!url||busy();
+ if(url&&my.src!==url)my.src=url;else if(!url)my.removeAttribute('src');
+ $('record').classList.toggle('active',busy());$('record').innerHTML=icon(busy()?'stop':'mic');
+ $('record').setAttribute('aria-label',busy()?'Stop recording':'Record my voice');
+}
+function stopRecording(){
+ asking=0;clearTimeout(limit);clearInterval(elapsed);my.pause();
+ if(mic){
+   const r=mic;mic=null;
+   if(r.state!=='inactive')r.stop();
+   r.stream.getTracks().forEach(t=>t.stop());
+ }
+ message('');showRecording();
+}
+let turn=0;
+$('record').onclick=async()=>{
+ if(busy()){stopRecording();return}
+ stop();my.pause();const k=recKey(),seq=++turn;asking=seq;showRecording();message('اسمحي بالميكروفون لتسجيل صوتك. التسجيل يبقى في هذه الصفحة فقط.');
+ let stream;
+ try{
+   if(!navigator.mediaDevices?.getUserMedia||!window.MediaRecorder)throw Error();
+   stream=await navigator.mediaDevices.getUserMedia({audio:true});
+   if(asking!==seq){stream.getTracks().forEach(t=>t.stop());return}
+   const recorder=new MediaRecorder(stream),chunks=[];mic=recorder;asking=0;
+   recorder.ondataavailable=e=>{if(e.data.size)chunks.push(e.data)};
+   recorder.onstop=()=>{
+    stream.getTracks().forEach(t=>t.stop());if(mic===recorder)stopRecording();
+    if(!chunks.length)return;
+    if(recordings.has(k))URL.revokeObjectURL(recordings.get(k));
+    recordings.set(k,URL.createObjectURL(new Blob(chunks,{type:recorder.mimeType})));
+    if(k===recKey())showRecording();
+   };
+   recorder.onerror=()=>{if(mic===recorder){stopRecording();message('تعذّر التسجيل. حاولي مرّة أخرى.')}};
+   recorder.start();showRecording();
+   let secs=0;const update=()=>message('● Recording · '+secs+++'s / 90s   اضغطي لإيقاف التسجيل');
+   update();elapsed=setInterval(update,1000);limit=setTimeout(stopRecording,90000);
+ }catch{
+   stream?.getTracks().forEach(t=>t.stop());
+   if(asking!==seq&&mic?.stream!==stream)return;
+   stopRecording();message('تأكّدي من إذن الميكروفون ثم أعيدي المحاولة.');
+ }
+};
+my.onplay=stop;$('erase').onclick=()=>{my.pause();URL.revokeObjectURL(recordings.get(recKey()));recordings.delete(recKey());showRecording()};
+window.addEventListener('pagehide',()=>{stop();stopRecording()});
+document.addEventListener('visibilitychange',()=>{if(document.hidden){stop();stopRecording();if($('notes'))box.close();quiet()}});
+let ctx=null,timers=[],pattern=[0,2,1];
+function quiet(){timers.forEach(clearTimeout);timers=[]}
+function tone(i){
+ try{
+   const Context=window.AudioContext||window.webkitAudioContext;
+   if(!ctx)ctx=new Context();if(ctx.state==='suspended')ctx.resume().catch(()=>{});
+   const at=ctx.currentTime,osc=ctx.createOscillator(),gain=ctx.createGain(),freq=[659,784,988,1318][i];
+   osc.type='sine';osc.frequency.setValueAtTime(freq*.94,at);osc.frequency.exponentialRampToValueAtTime(freq,at+.06);
+   gain.gain.setValueAtTime(.0001,at);gain.gain.exponentialRampToValueAtTime(.117,at+.028);gain.gain.exponentialRampToValueAtTime(.0001,at+.44);
+   osc.connect(gain);gain.connect(ctx.destination);osc.start(at);osc.stop(at+.47);
+ }catch{}
+}
+function chime(){tone(1);timers.push(setTimeout(()=>tone(3),145))}
+function dialog(title,markup,large=false){
+ stop();stopRecording();quiet();box.classList.toggle('large',large);
+ $('inside').innerHTML=(title?'<h2 id="heading">'+title+'</h2>':'')+markup;
+ if(!box.open)box.showModal();box.scrollTop=0;
+}
+box.addEventListener('close',()=>{if(!box.open){if(['word','line','question'].includes(running))stop();quiet();$('inside').replaceChildren()}});
+box.onclick=e=>{if(e.target===box){const rect=box.getBoundingClientRect();if(e.clientX<rect.left||e.clientX>rect.right||e.clientY<rect.top||e.clientY>rect.bottom)box.close()}};
+const btn=(id,label,glyph,kind='soft')=>'<button id="'+id+'" class="'+kind+'">'+icon(glyph)+label+'</button>';
+$('zoom').onclick=()=>dialog('', '<img id="big" alt="'+$('art').alt+'" src="'+pic(p)+'">',true);
+function question(){
+ const data=story[p],song=p===5;
+ const opts=song?'<p class="arabic" dir="rtl">'+data.hint+'</p><div class="controls">'+btn('demo','Play tune','note','violet')+'</div><div id="notes">'+['Pink','Purple','Yellow'].map((color,i)=>'<button aria-label="'+color+' note '+(i+1)+'">'+icon('note')+(i+1)+'</button>').join('')+'</div>':
+ data.a.map((s,i)=>'<button class="choice"><span>'+('ABC'[i])+'.</span>'+s+'</button>').join('');
+ dialog(data.q,btn('hearQ','Listen','sound')+opts+'<div aria-live="polite" id="feedback"></div><div class="controls" id="proceed" hidden>'+btn('ahead',p===7?'Finish':'Next page','right','violet')+'</div>');
+ $('hearQ').onclick=()=>play('question',(p+1)+'q');
+ $('ahead').onclick=()=>go(p+1);
+ function success(){
+   stop();quiet();chime();
+   state().marks[p]=1;marks();
+   $('feedback').className='ok';$('feedback').textContent=song?'♪  Wonderful, Sakinah!':'★  Well done, Sakinah!';
+   $('proceed').hidden=false;
+   document.querySelectorAll('.choice,#notes button').forEach(b=>{b.disabled=true;b.style.opacity=1});
+   if(song)$('demo').hidden=true;
+ }
+ if(!song){
+  document.querySelectorAll('.choice').forEach((b,i)=>b.onclick=()=>{
+    stop();b.classList.add(i===data.ok?'good':'bad');
+    if(i===data.ok){success()}else{b.disabled=true;$('feedback').textContent=data.hint;$('feedback').dir='rtl'}
+  });
+ }else{
+  const notes=[...$('notes').children];let pos=0,demo=false,ready=false;
+  function light(i){tone(i);notes[i].classList.add('lit');timers.push(setTimeout(()=>notes[i].classList.remove('lit'),350))}
+  $('demo').onclick=()=>{
+    stop();quiet();pos=0;demo=true;ready=false;
+    $('feedback').textContent='Listen…';notes.forEach(b=>b.classList.remove('lit'));$('hearQ').disabled=true;
+    light(pattern[0]);pattern.slice(1).forEach((n,i)=>timers.push(setTimeout(()=>light(n),(i+1)*700)));
+    timers.push(setTimeout(()=>{demo=false;ready=true;$('hearQ').disabled=false;$('feedback').textContent='Your turn! · دورك الآن'},2090));
+  };
+  notes.forEach((b,i)=>b.onclick=()=>{
+   if(demo)return;
+   if(!ready){$('demo').click();return}
+   stop();light(i);
+   if(i!==pattern[pos]){pos=0;$('feedback').textContent='أعيدي المحاولة من أول نغمة';return}
+   pos++;$('feedback').textContent='♪ '.repeat(pos)+'· '.repeat(3-pos);
+   if(pos===3){notes.forEach(b=>b.classList.remove('lit'));success()}
+  });
+ }
+}
+function word(i){
+ const w=story[i].word;
+ dialog(w[0],'<p class="arabic" dir="rtl">'+w[1]+'</p><p>'+story[i].lines.find(s=>s.toLowerCase().includes(w[0]))+'</p><div class="controls">'+btn('hearWord','Listen','sound','violet')+btn('wordList','All words','book')+'</div>');
+ $('hearWord').onclick=()=>play('word',(i+1)+'w');$('wordList').onclick=vocabulary;$('hearWord').click();
+}
+function vocabulary(){
+ dialog('Forest words',story.map((d,i)=>'<button class="scriptLine">'+icon('sound')+'<strong>'+d.word[0]+'</strong><span dir="rtl" style="margin-left:auto">'+d.word[1]+'</span></button>').join(''));
+ document.querySelectorAll('.scriptLine').forEach((b,i)=>b.onclick=()=>play('word',(i+1)+'w',b));
+}
+function checklist(){
+ dialog('My drawing','<p class="arabic" dir="rtl">ارسمي سوميا بنفسك على ورقة، واكتبي أسماء الأجزاء حول الرسم. تدرّبي على النقاط الستّ.</p>'+speech.slice(1,7).map((s,i)=>'<button class="scriptLine">'+icon('sound')+'<span><small>'+s[0]+'</small><br>'+s[1]+'</span></button>').join('')+'<p class="arabic" dir="rtl">قفي بثقة، انظري إلى زميلاتك، وتكلّمي بصوت واضح.</p>');
+ document.querySelectorAll('.scriptLine').forEach((b,i)=>b.onclick=()=>play('line',clip(i+1),b));
+}
+$('words').onclick=()=>mode?checklist():vocabulary();
+$('all').onclick=()=>{
+ const a=mode?speech.map(s=>s[1]):story.flatMap(d=>d.lines);
+ dialog(mode?'My full speech':'A Song for Home',btn('fromStart','Read all','play','violet')+a.map((s,i)=>'<button class="scriptLine">'+icon('sound')+s+'</button>').join(''));
+ $('fromStart').onclick=()=>{box.close();play('auto')};
+ document.querySelectorAll('.scriptLine').forEach((b,i)=>b.onclick=()=>play('line',mode?clip(i):clip(Math.floor(i/2),i%2),b));
+};
+$('revisit').onclick=()=>{
+ const flaggedPages=Array.from({length:8},(_,i)=>i).filter(flagged);
+ dialog('My review',flaggedPages.length?flaggedPages.map(i=>btn('review'+i,(i+1)+' · '+(mode?speech[i][0]:story[i].title),'flag','menuItem')).join(''):'<p class="arabic" dir="rtl">اضغطي على العَلَم بجانب أي صفحة ترغبين في مراجعتها لتظهر هنا.</p>');
+ flaggedPages.forEach(i=>$('review'+i).onclick=()=>go(i));
+};
+function summary(){
+ const n=count(),complete=n===8,first=state().marks.findIndex(x=>x!==1);
+ dialog(complete?'Bravo, Sakinah!':'My stars · '+n+' / 8',(complete?'<img class="medal" src="pictures/page-8.webp" alt="The bird family reunited">':'')+
+ '<p class="center">'+Array.from({length:8},(_,i)=>won(i)?icon('star'):'<span style="opacity:.23">'+icon('star')+'</span>').join(' ')+'</p>'+
+ '<p class="arabic" dir="rtl">'+(complete?mode?'أتقنتِ الجمل الثماني! جرّبي الآن إلقاء العرض من ذاكرتك.':'ساعدتِ العصفور على العودة إلى أمّه وجمعتِ النجوم الثماني!':mode?'بعد إتقان كل جملة، اضغطي على النجمة لتقييم قراءتك بنفسك.':'اجمعي نجمة في كل صفحة بحلّ السؤال أو عزف اللحن.')+'</p><div class="controls">'+
+ (complete?'':btn('todo','Page '+(first+1),'star','violet'))+btn('repeat','Start again','play')+btn('otherMode',mode?'Story':'Speaking',mode?'book':'mic')+'</div>');
+ if(!complete)$('todo').onclick=()=>go(first);else chime();
+ $('repeat').onclick=()=>{go(0);if(mode&&complete){hidden=true;lines()}};
+ $('otherMode').onclick=()=>switchMode(1-mode);
+}
+$('score').onclick=summary;
+$('more').onclick=()=>{
+ dialog('Somia’s Adventure','<p class="muted">A Song for Home · 8 illustrated pages</p>'+
+ btn('fs','Full screen','screen','menuItem')+btn('tips','طريقة التدريب','book','menuItem')+
+ '<a class="menuItem" href="../../sakinah/">'+icon('home')+'Sakinah</a><a class="menuItem" href="../">'+icon('book')+'Experimental</a><a class="menuItem" href="classic.html">'+icon('mic')+'Original speaking practice</a>'+
+ btn('restart','Reset '+(mode?'speaking':'story')+' progress','trash','menuItem'));
+ $('fs').onclick=()=>{box.close();fullScreen()};
+ $('tips').onclick=()=>dialog('طريقة التدريب','<p dir="rtl" class="arabic">اضغطي وسط الرسمة للاستماع، يمينها للتقدّم ويسارها للرجوع. اضغطي على أي جملة لسماعها وحدها، وعلى الكلمة الملوّنة لسماعها ومعرفة معناها.</p><p dir="rtl" class="arabic">في القصة، حلّي تحدّي كل صفحة لتكسبي نجمة. في العرض، أخفي النص وتدرّبي من الصورة، ثم قيّمي قراءتك بالنجمة. العَلَم يحفظ الصفحة للمراجعة.</p><p dir="rtl" class="arabic">تُحفظ النجوم على هذا الجهاز. تسجيل صوتك مؤقّت داخل الصفحة ويختفي بإغلاقها أو تحديثها.</p>');
+ $('restart').onclick=()=>{
+   dialog('Reset progress?','<p dir="rtl" class="arabic">هل تريدين مسح النجوم وعلامات المراجعة في هذا التبويب فقط؟</p><div class="controls">'+btn('cancel','Cancel','x')+btn('clear','Reset','trash')+'</div>');
+   $('cancel').onclick=()=>box.close();$('clear').onclick=()=>{saved[mode]={p:0,marks:Array(8).fill(0),flags:Array(8).fill(false)};hidden=false;go(0)};
+ };
+};
+render();
+</script>
+</body></html>
