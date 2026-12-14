@@ -104,6 +104,16 @@ dialog::backdrop{background:#28194188;backdrop-filter:blur(4px)}#close{position:
 }
 @media(max-width:379px){.brand>svg{display:none}#score,#more{padding:6px}.spread{padding:19px 12px 13px}.actions,.primaryActions{gap:6px}#meaning svg{display:none}#listen small{font-size:10px}#record,#flag{flex-basis:42px;padding:6px}#trail button{width:6.4vw}#prev,#next{min-width:31px;padding:5px}footer{padding-inline:6px}}
 @media(max-height:560px) and (min-width:680px){main{width:97%;max-width:1100px;padding-top:6px}header{flex-wrap:nowrap;margin-bottom:8px}.brand>svg{width:36px}h1{font-size:21px}nav{flex:0 0 auto;order:0}nav button{padding:5px 11px;min-height:33px}.spread{display:grid;grid-template-columns:1fr 1.1fr;padding:12px 22px;gap:30px}.frame{max-width:54vh;margin:auto}.under{margin:11px auto 0;position:static}.under button{min-height:32px;padding:5px 9px}h2{font-size:23px;margin:0 0 7px}#copy{font-size:18px;line-height:1.27;min-height:0}#hide{min-height:26px}.actions,.primaryActions{margin-top:9px}.actions button,.primaryActions button{min-height:38px;padding:5px 9px}footer{padding:9px 19px}#prev,#next{min-height:35px}#trail button{min-height:30px;width:30px}}
+
+#lengthChoice{color:#63399c;background:#f1e8fc;border:1px solid #e0cdf4;padding:5px 7px;border-radius:11px;font:900 14px Nunito,system-ui,sans-serif;cursor:pointer;min-height:35px}
+#lengthChoice:focus-visible{outline:3px solid #288f88;outline-offset:2px}
+.meta{margin-bottom:5px}
+@media(max-width:480px),(min-width:791px) and (max-width:880px){
+  #page{letter-spacing:.045em;font-size:11.5px}
+  #hide{padding-inline:3px;gap:4px;font-size:13px}
+  #lengthChoice{min-height:32px;padding:3px;font-size:13px}
+}
+@media(max-width:359px){#hide svg{display:none}#page{letter-spacing:0;font-size:10px}.meta{gap:3px}}
 </style></head>
 <body>
 <svg class="decor" viewBox="0 0 280 350" aria-hidden="true"><g id="vine" fill="none" stroke-linecap="round">
@@ -138,7 +148,7 @@ dialog::backdrop{background:#28194188;backdrop-filter:blur(4px)}#close{position:
  <div class="under"><button id="auto" data-icon="play">Read all</button><button id="wide" data-icon="screen" aria-label="Full screen"></button></div>
  </div>
  <article>
- <div class="meta"><span id="page"></span><button id="hide" data-icon="hide">Hide text</button></div>
+ <div class="meta"><span id="page"></span><select id="lengthChoice" aria-label="Choose length"><option value="long">Longer</option><option value="short">Short</option></select><button id="hide" data-icon="hide">Hide text</button></div>
  <h2 id="chapter"></h2>
  <div id="copy"></div>
  <div id="translation" lang="ar" dir="rtl" hidden></div>
@@ -175,6 +185,20 @@ const story=[
 ;
 const speech=[["Introduction","Hello, everyone!","مرحبًا بالجميع!"],["Name","My character is Somia.","اسم شخصيتي سوميا."],["Appearance","She has long hair and big eyes.","لديها شعر طويل وعينان كبيرتان."],["Clothes","She wears a purple dress.","ترتدي فستانًا بنفسجيًا."],["Home","She lives in a magical forest.","تعيش في غابة سحرية."],["Activities","She loves adventures.","تحب المغامرات."],["Special features","She can talk to animals.","تستطيع التحدث مع الحيوانات."],["Ending","Thank you!","شكرًا لكم!"]]
 ;
+const extra={
+ "speech": {
+   "3": [["Look at her crown of leaves and flowers!","انظروا إلى تاجها المصنوع من أوراق الشجر والزهور!","crown"]],
+   "6": [["One day, a little bird says, “I’m lost!”","ذات يوم، يقول عصفور صغير «أنا تائه!»","little-bird"]],
+   "7": [["Somia sings with him.","تغنّي سوميا معه.","sing-along"],["His mother sings back, and he flies home!","تردّ أمّه بالغناء، فيطير عائدًا إلى عشّه!","fly-home"]]
+ },
+ "story": {
+   "1": [["“We’ll find your way home,” Somia promises.","تَعِدُه سوميا «سنجد طريقك إلى البيت».","promise"]],
+   "4": [["“Does she sing a special song for you?” asks Somia.","تسأل سوميا «هل تغنّي لك أمّك أغنية خاصة؟»","special-song"]],
+   "5": [["The bird teaches Somia three little notes.","يُعلّم العصفور سوميا ثلاث نغمات قصيرة.","learn-notes"]],
+   "7": [["On her way home, Somia sings the three little notes.","وفي طريقها إلى البيت، تغنّي سوميا النغمات الثلاث.","on-the-way"]]
+ }
+}
+;
 const $=id=>document.getElementById(id);
 const paths={
  book:'M12 6Q8 3 2 5V19Q7 17 12 20Q17 17 22 19V5Q16 3 12 6V20',
@@ -198,17 +222,30 @@ const paths={
 };
 const icon=n=>'<svg class="ico '+n+'" aria-hidden="true" viewBox="0 0 24 24" fill="'+(['play','stop','heart'].includes(n)?'currentColor':'none')+'" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="'+paths[n]+'"/></svg>';
 document.querySelectorAll('[data-icon]').forEach(b=>b.insertAdjacentHTML('afterbegin',icon(b.dataset.icon)));
-const keys=['somia-song-v1','somia-speaking-v1'];
+const keys=['somia-song-v1','somia-speaking-v1','somia-song-long-v1','somia-speaking-long-v1'];
 function recover(k){
  let old;
  try{old=JSON.parse(localStorage.getItem(k))}catch{}
  return {p:Number.isInteger(old?.p)&&old.p>=0&&old.p<8?old.p:0,marks:Array.from({length:8},(_,j)=>[1,2].includes(old?.marks?.[j])?old.marks[j]:0),flags:Array.from({length:8},(_,j)=>!!old?.flags?.[j])};
 }
 const saved=keys.map(recover);
-let mode=location.hash==='#speaking'?1:0, p=saved[mode].p,hidden=false, peek=false, translated=false;
-const state=()=>saved[mode], won=i=>state().marks[i]===1, flagged=i=>mode?state().marks[i]===2:state().flags[i];
+let mode=location.hash.startsWith('#speaking')?1:0,extended=!location.hash.endsWith('-short');
+const keyIndex=()=>mode+(extended?2:0);
+let p=saved[keyIndex()].p,hidden=false,peek=false,translated=false;
+const state=()=>saved[keyIndex()], won=i=>state().marks[i]===1, flagged=i=>mode?state().marks[i]===2:state().flags[i];
 const count=()=>state().marks.filter(x=>x===1).length;
-const clip=(j,n=0)=> mode?'part-'+(j+1):String(j+1)+(n?'b':'a');
+// Each sentence carries its own meaning and audio, including inserts before the closing line.
+function sectionLines(i){
+ const original=mode?[[speech[i][1],speech[i][2],'part-'+(i+1)]]:
+  story[i].lines.map((s,n)=>[s,story[i].ar[n],String(i+1)+(n?'b':'a')]);
+ const more=extended?extra[mode?'speech':'story'][i]:null;
+ if(more){
+   const at=mode&&i===7?0:!mode&&i===5?1:original.length;
+   original.splice(at,0,...more);
+ }
+ return original;
+}
+const clip=(i,n=0)=>sectionLines(i)[n][2];
 const cover=[0,2,5,0,3,6,1,7];
 const pic=i=>'pictures/page-'+((mode?cover[i]:i)+1)+'.webp';
 const audio=$('voice'),box=$('box'),statusEl=$('msg');
@@ -216,7 +253,7 @@ let running='',ticket=0,rest=null,wait=null;
 const message=s=>statusEl.textContent=s;
 function save(){
  state().p=p;
- try{localStorage.setItem(keys[mode],JSON.stringify(state()))}catch{message('التقدّم محفوظ في هذه الجلسة فقط.')}
+ try{localStorage.setItem(keys[keyIndex()],JSON.stringify(state()))}catch{message('التقدّم محفوظ في هذه الجلسة فقط.')}
 }
 function playButtons(){
  $('listen').innerHTML=icon(running==='page'?'stop':'sound')+'<span>'+(running==='page'?'Stop':'Listen')+'<small>Heart · Extra Slow</small></span>';
@@ -256,8 +293,9 @@ async function play(how='page',single,el){
    loop:for(let i=p;i<=end;i++){
      if(id!==ticket)break;
      if(p!==i){p=i;peek=false;render()}
-     for(let a=0;a<(mode?1:2);a++){
-       if(id!==ticket||!(await one(id,clip(i,a),$('line'+a))))break loop;
+     const current=sectionLines(i);
+     for(let a=0;a<current.length;a++){
+       if(id!==ticket||!(await one(id,current[a][2],$('line'+a))))break loop;
      }
      if(i<end)await new Promise(r=>setTimeout(r,550));
    }
@@ -289,7 +327,7 @@ function lines(){
    const cue=document.createElement('button');cue.className='soft';cue.innerHTML=icon('show')+'تلميح لهذه الصفحة';
    cue.onclick=()=>{peek=true;lines()};$('copy').append(cue);
  }else{
-  (mode?[speech[p][1]]:story[p].lines).forEach((s,n)=>{
+  sectionLines(p).forEach(([s],n)=>{
     const line=document.createElement('div');line.className='line';line.id='line'+n;
     line.tabIndex=0;line.setAttribute('role','button');line.setAttribute('aria-label','Listen to '+s);
     line.textContent=s;
@@ -306,10 +344,11 @@ function lines(){
   });
  }
  $('translation').hidden=!show||!translated;
- $('translation').textContent=mode?speech[p][2]:story[p].ar.join('\n');
+ $('translation').textContent=sectionLines(p).map(l=>l[1]).join('\n');
  $('meaning').setAttribute('aria-pressed',translated&&show);
 }
 function render(){
+ $('lengthChoice').value=extended?'long':'short';
  $('story').classList.toggle('active',!mode);$('speech').classList.toggle('active',!!mode);
  $('speech').setAttribute('aria-pressed',!!mode);$('story').setAttribute('aria-pressed',!mode);
  $('page').textContent=(mode?'Speaking':'Story')+'   /   0'+(p+1)+' of 08';
@@ -330,12 +369,13 @@ function go(n){
  if(n<0)return;if(n>7){summary();return}
  resetView();p=n;render();if(window.scrollY>90)window.scrollTo({top:0,behavior:'instant'});
 }
-function switchMode(m){
- resetView();mode=m;hidden=false;p=state().p;
- try{history.replaceState(null,'',mode?'#speaking':'#story')}catch{}
+function switchMode(m,longer=extended,keepPage=false){
+ resetView();mode=m;extended=longer;hidden=false;if(!keepPage)p=state().p;
+ try{history.replaceState(null,'',(mode?'#speaking':'#story')+(extended?'':'-short'))}catch{}
  render();window.scrollTo(0,0);
 }
-window.onhashchange=()=>switchMode(location.hash==='#speaking'?1:0);
+window.onhashchange=()=>switchMode(location.hash.startsWith('#speaking')?1:0,!location.hash.endsWith('-short'));
+$('lengthChoice').onchange=e=>switchMode(mode,e.target.value==='long',true);
 $('story').onclick=()=>switchMode(0);$('speech').onclick=()=>switchMode(1);
 $('prev').onclick=$('beforePic').onclick=()=>go(p-1);
 $('next').onclick=$('afterPic').onclick=()=>go(p+1);
@@ -355,11 +395,11 @@ async function fullScreen(){
  try{if(document.fullscreenElement)await document.exitFullscreen();else await document.documentElement.requestFullscreen()}
  catch{message('ملء الشاشة غير متاح في هذا المتصفح.')}
 }
-document.addEventListener('keydown',e=>{if(box.open||e.target.tagName==='AUDIO')return;if(e.key==='ArrowLeft')go(p-1);if(e.key==='ArrowRight')go(p+1)});
+document.addEventListener('keydown',e=>{if(box.open||['AUDIO','SELECT'].includes(e.target.tagName))return;if(e.key==='ArrowLeft')go(p-1);if(e.key==='ArrowRight')go(p+1)});
 // Recordings live only in the open tab.
 const recordings=new Map(),my=$('myAudio');
 let mic=null,asking=0,limit=null,elapsed=null;
-const recKey=()=>mode+':'+p;
+const recKey=()=>keyIndex()+':'+p;
 function busy(){return !!mic||!!asking}
 function showRecording(){
  const url=recordings.get(recKey());
@@ -484,10 +524,10 @@ function checklist(){
 }
 $('words').onclick=()=>mode?checklist():vocabulary();
 $('all').onclick=()=>{
- const a=mode?speech.map(s=>s[1]):story.flatMap(d=>d.lines);
- dialog(mode?'My full speech':'A Song for Home',btn('fromStart','Read all','play','violet')+a.map((s,i)=>'<button class="scriptLine">'+icon('sound')+s+'</button>').join(''));
+ const a=story.flatMap((_,i)=>sectionLines(i));
+ dialog(mode?'My full speech':'A Song for Home',btn('fromStart','Read all','play','violet')+a.map(([s])=>'<button class="scriptLine">'+icon('sound')+s+'</button>').join(''));
  $('fromStart').onclick=()=>{box.close();play('auto')};
- document.querySelectorAll('.scriptLine').forEach((b,i)=>b.onclick=()=>play('line',mode?clip(i):clip(Math.floor(i/2),i%2),b));
+ document.querySelectorAll('.scriptLine').forEach((b,i)=>b.onclick=()=>play('line',a[i][2],b));
 };
 $('revisit').onclick=()=>{
  const flaggedPages=Array.from({length:8},(_,i)=>i).filter(flagged);
@@ -498,7 +538,7 @@ function summary(){
  const n=count(),complete=n===8,first=state().marks.findIndex(x=>x!==1);
  dialog(complete?'Bravo, Sakinah!':'My stars · '+n+' / 8',(complete?'<img class="medal" src="pictures/page-8.webp" alt="The bird family reunited">':'')+
  '<p class="center">'+Array.from({length:8},(_,i)=>won(i)?icon('star'):'<span style="opacity:.23">'+icon('star')+'</span>').join(' ')+'</p>'+
- '<p class="arabic" dir="rtl">'+(complete?mode?'أتقنتِ الجمل الثماني! جرّبي الآن إلقاء العرض من ذاكرتك.':'ساعدتِ العصفور على العودة إلى أمّه وجمعتِ النجوم الثماني!':mode?'بعد إتقان كل جملة، اضغطي على النجمة لتقييم قراءتك بنفسك.':'اجمعي نجمة في كل صفحة بحلّ السؤال أو عزف اللحن.')+'</p><div class="controls">'+
+ '<p class="arabic" dir="rtl">'+(complete?mode?'أتقنتِ أجزاء العرض الثمانية! جرّبي الآن إلقاء العرض من ذاكرتك.':'ساعدتِ العصفور على العودة إلى أمّه وجمعتِ النجوم الثماني!':mode?'بعد إتقان كل جزء، اضغطي على النجمة لتقييم قراءتك بنفسك.':'اجمعي نجمة في كل صفحة بحلّ السؤال أو عزف اللحن.')+'</p><div class="controls">'+
  (complete?'':btn('todo','Page '+(first+1),'star','violet'))+btn('repeat','Start again','play')+btn('otherMode',mode?'Story':'Speaking',mode?'book':'mic')+'</div>');
  if(!complete)$('todo').onclick=()=>go(first);else chime();
  $('repeat').onclick=()=>{go(0);if(mode&&complete){hidden=true;lines()}};
@@ -511,10 +551,10 @@ $('more').onclick=()=>{
  '<a class="menuItem" href="../../sakinah/">'+icon('home')+'Sakinah</a><a class="menuItem" href="../">'+icon('book')+'Experimental</a><a class="menuItem" href="classic.html">'+icon('mic')+'Original speaking practice</a>'+
  btn('restart','Reset '+(mode?'speaking':'story')+' progress','trash','menuItem'));
  $('fs').onclick=()=>{box.close();fullScreen()};
- $('tips').onclick=()=>dialog('طريقة التدريب','<p dir="rtl" class="arabic">اضغطي وسط الرسمة للاستماع، يمينها للتقدّم ويسارها للرجوع. اضغطي على أي جملة لسماعها وحدها، وعلى الكلمة الملوّنة لسماعها ومعرفة معناها.</p><p dir="rtl" class="arabic">في القصة، حلّي تحدّي كل صفحة لتكسبي نجمة. في العرض، أخفي النص وتدرّبي من الصورة، ثم قيّمي قراءتك بالنجمة. العَلَم يحفظ الصفحة للمراجعة.</p><p dir="rtl" class="arabic">تُحفظ النجوم على هذا الجهاز. تسجيل صوتك مؤقّت داخل الصفحة ويختفي بإغلاقها أو تحديثها.</p>');
+ $('tips').onclick=()=>dialog('طريقة التدريب','<p dir="rtl" class="arabic">اختاري Longer للنسخة الأطول أو Short للنسخة القصيرة. لكلّ نسخة نجومها الخاصّة. اضغطي وسط الرسمة للاستماع، يمينها للتقدّم ويسارها للرجوع. اضغطي على أي جملة لسماعها وحدها، وعلى الكلمة الملوّنة لسماعها ومعرفة معناها.</p><p dir="rtl" class="arabic">في القصة، حلّي تحدّي كل صفحة لتكسبي نجمة. في العرض، أخفي النص وتدرّبي من الصورة، ثم قيّمي قراءتك بالنجمة. العَلَم يحفظ الصفحة للمراجعة.</p><p dir="rtl" class="arabic">تُحفظ النجوم على هذا الجهاز. تسجيل صوتك مؤقّت داخل الصفحة ويختفي بإغلاقها أو تحديثها.</p>');
  $('restart').onclick=()=>{
    dialog('Reset progress?','<p dir="rtl" class="arabic">هل تريدين مسح النجوم وعلامات المراجعة في هذا التبويب فقط؟</p><div class="controls">'+btn('cancel','Cancel','x')+btn('clear','Reset','trash')+'</div>');
-   $('cancel').onclick=()=>box.close();$('clear').onclick=()=>{saved[mode]={p:0,marks:Array(8).fill(0),flags:Array(8).fill(false)};hidden=false;go(0)};
+   $('cancel').onclick=()=>box.close();$('clear').onclick=()=>{saved[keyIndex()]={p:0,marks:Array(8).fill(0),flags:Array(8).fill(false)};hidden=false;go(0)};
  };
 };
 render();
