@@ -1,0 +1,48 @@
+name: Build Somia Heart audio
+on:
+  push:
+    paths:
+      - '.github/workflows/somia-heart-audio.yml'
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  audio:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: sudo apt-get update -qq && sudo apt-get install -y espeak-ng ffmpeg
+      - run: pip install 'kokoro==0.9.4' soundfile
+      - name: Render eight Heart clips
+        shell: bash
+        run: |
+          mkdir -p experimental/somia-adventure/audio
+          python - <<'PY'
+          from kokoro import KPipeline
+          import soundfile as sf
+          import numpy as np
+          import subprocess
+          from pathlib import Path
+          pipeline = KPipeline(lang_code='a')
+          lines = ["Hello, everyone!", "My character is Somia.", "She has long hair and big eyes.", "She wears a purple dress.", "She lives in a magical forest.", "She loves adventures.", "She can talk to animals.", "Thank you!"]
+          for i, line in enumerate(lines, 1):
+              chunks = [audio for _, _, audio in pipeline(line, voice='af_heart', speed=0.7) if audio is not None]
+              assert chunks, line
+              sf.write('/tmp/somia.wav', np.concatenate(chunks), 24000)
+              dest = Path('experimental/somia-adventure/audio') / f'part-{i}.mp3'
+              subprocess.run(['ffmpeg','-loglevel','error','-y','-i','/tmp/somia.wav','-codec:a','libmp3lame','-b:a','64k',str(dest)],check=True)
+              assert dest.stat().st_size > 1000
+          PY
+      - name: Save audio in repository
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add experimental/somia-adventure/audio
+          git diff --cached --quiet && exit 0
+          git commit -m "Add eight prerecorded Kokoro Heart extra slow MP3 clips for Somia"
+          git pull --rebase
+          git push
