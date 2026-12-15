@@ -1,0 +1,36 @@
+{
+  "voice_speed": 0.65,
+  "voices": {
+    "heart": "af_heart"
+  },
+  "lines": [
+    {
+      "text": "I also have pancakes.",
+      "id": "aboudgoal-0"
+    },
+    {
+      "text": "Chicken makes me strong.",
+      "id": "aboudgoal-1"
+    },
+    {
+      "text": "I drink water.",
+      "id": "aboudgoal-2"
+    },
+    {
+      "text": "I like donuts and ice cream.",
+      "id": "aboudgoal-3"
+    },
+    {
+      "text": "Just a little!",
+      "id": "aboudgoal-4"
+    },
+    {
+      "text": "Now I can play football!",
+      "id": "aboudgoal-5"
+    },
+    {
+      "text": "Thank you!",
+      "id": "aboudgoal-6"
+    }
+  ]
+}
