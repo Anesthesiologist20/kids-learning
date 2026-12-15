@@ -1,0 +1,48 @@
+{
+  "voice_speed": 0.65,
+  "voices": {
+    "heart": "af_heart"
+  },
+  "lines": [
+    {
+      "text": "Good morning, everyone!",
+      "id": "aboudgame-0"
+    },
+    {
+      "text": "My name is Abdullah.",
+      "id": "aboudgame-1"
+    },
+    {
+      "text": "I love football.",
+      "id": "aboudgame-2"
+    },
+    {
+      "text": "Here’s my lunch box for the game!",
+      "id": "aboudgame-3"
+    },
+    {
+      "text": "I have a chicken wrap.",
+      "id": "aboudgame-4"
+    },
+    {
+      "text": "I like the chicken because it’s tasty and soft.",
+      "id": "aboudgame-5"
+    },
+    {
+      "text": "I also have pancakes and an orange.",
+      "id": "aboudgame-6"
+    },
+    {
+      "text": "I drink water when I play football.",
+      "id": "aboudgame-7"
+    },
+    {
+      "text": "Sometimes I have a donut or ice cream.",
+      "id": "aboudgame-8"
+    },
+    {
+      "text": "Thank you!",
+      "id": "aboudgame-9"
+    }
+  ]
+}
