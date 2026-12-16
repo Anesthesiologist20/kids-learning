@@ -1,0 +1,54 @@
+name: Raghd Heart Slow Free Kokoro Voice Recordings
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/raghd-heart-slow.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: raghd-heart-slow-mp3
+  cancel-in-progress: false
+
+jobs:
+  generate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Install free Kokoro audio engine
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq espeak-ng ffmpeg
+          python -m pip install --upgrade pip
+          python -m pip install 'kokoro>=0.9.4,<1.0' soundfile numpy
+      - name: Render Heart Slow
+        run: |
+          python - <<'PY'
+          from kokoro import KPipeline
+          import soundfile as sf, numpy as np, pathlib, subprocess
+          p=KPipeline(lang_code='a')
+          out=pathlib.Path('raghd/heart-slow')
+          out.mkdir(exist_ok=True)
+          for w in 'sat pat cat hat rat tap nap cap pan can ran man pad dad ant act sack sit pit tip kip hip rip dip pick tick hiss miss tin him hid set pet hen men tent neck rest'.split():
+              a=np.concatenate([np.asarray(x.audio) for x in p(w+'.',voice='af_heart',speed=0.8)])
+              assert len(a)>2400 and abs(a).max()>0.01
+              sf.write('/tmp/w.wav',np.pad(a,(2400,4800)),24000)
+              subprocess.run(['ffmpeg','-loglevel','error','-y','-i','/tmp/w.wav',str(out/(w+'.mp3'))],check=True)
+          PY
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add raghd/heart-slow
+          git diff --cached --quiet && exit 0
+          git commit -m 'Publish 38 Heart Slow words'
+          git pull --rebase origin main
+          git push origin HEAD:main
