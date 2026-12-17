@@ -53,25 +53,25 @@ function count(t,n){return tests[n].filter((q,i)=>correct(q,t.a[i])).length}
 function stars(){return pages.reduce((a,o,n)=>a+count(o.test,n)*(o.test.done||o.test.mode==="train"?1:0),0)}
 let noteTimer,player=new Audio(),seq=0,busy=null,blobUrl=null,aborter;
 function notify(s){$("notice").textContent=s;$("notice").hidden=false;clearTimeout(noteTimer);noteTimer=setTimeout(()=>$("notice").hidden=true,3300)}
-function stop(){
+function stopHeart(){
  seq++;aborter?.abort();player.pause();player.onended=player.onerror=null;
  if(blobUrl){URL.revokeObjectURL(blobUrl);blobUrl=null}
  if(busy)busy.classList.remove("live");busy=null;
  $("demo").classList.remove("live");$("demo").innerHTML=icon("heart")+'<b dir="ltr">Heart · Extra Slow</b>';
 }
 function talk(ids,b){
- if(b===busy&&busy){stop();return}
- stop();let token=seq;busy=b;busy?.classList.add("live");$("demo").classList.add("live");$("demo").innerHTML="■ إيقاف الصوت";
+ if(b===busy&&busy){stopHeart();return}
+ stopHeart();let token=seq;busy=b;busy?.classList.add("live");$("demo").classList.add("live");$("demo").innerHTML="■ إيقاف الصوت";
  let all=Array.isArray(ids)?ids.slice():[ids];
  async function next(){
   if(token!==seq)return;
-  if(!all.length){stop();return}
+  if(!all.length){stopHeart();return}
   let id=all.shift(),file="heart/"+id+".mp3";
-  if(!(id>=0)){stop();notify("تعذّر إيجاد هذا التسجيل.");return}
+  if(!(id>=0)){stopHeart();notify("تعذّر إيجاد هذا التسجيل.");return}
   const srcs=[file,"https://raw.githubusercontent.com/Anesthesiologist20/kids-learning/main/sakinah/final-34/"+file];
   async function start(i){
    if(token!==seq)return;
-   if(i===srcs.length){stop();notify("تعذّر تحميل صوت Heart. تأكدي من الاتصال ثم أعيدي المحاولة.");return}
+   if(i===srcs.length){stopHeart();notify("تعذّر تحميل صوت Heart. تأكدي من الاتصال ثم أعيدي المحاولة.");return}
    let done=false;const fail=()=>{if(done||token!==seq)return;done=true;start(i+1)};
    try{
     aborter=new AbortController();let timer=setTimeout(()=>aborterCurrent.abort(),12000),aborterCurrent=aborter;
@@ -85,18 +85,18 @@ function talk(ids,b){
   }start(0);
  }next()
 }
-function demo(){if(busy){stop();return}talk(voice("Great work, Sakinah!"),$("demo"))}
+function demo(){if(busy){stopHeart();return}talk(voice("Great work, Sakinah!"),$("demo"))}
 function playList(list){return '['+list.map(t=>voice(t)).join(',')+']'}
 function paint(v,content,scroll=true){
- stop();if(pop.open)pop.close();view=v;root.innerHTML=content;
+ stopHeart();if(pop.open)pop.close();view=v;root.innerHTML=content;
  document.querySelector(".tophome").hidden=v==="home";
  if(scroll)window.scrollTo(0,0);
 }
-function modal(title,body){stop();pop.innerHTML='<div class="row"><h2 id="popTitle">'+title+'</h2><button class="round" onclick="pop.close()" aria-label="إغلاق">✕</button></div>'+body;if(!pop.open)pop.showModal()}
+function modal(title,body){stopHeart();pop.innerHTML='<div class="row"><h2 id="popTitle">'+title+'</h2><button class="round" onclick="pop.close()" aria-label="إغلاق">✕</button></div>'+body;if(!pop.open)pop.showModal()}
 function printMenu(){
  modal('النماذج الورقية','<p>اطبعي أوراق سكينة أولًا. مفتاح التصحيح يتضمن أمثلة الكتابة وكلمات الإملاء للقراءة بصوت عالٍ.</p><a target="_blank" rel="noopener" href="Sakinah-English-Final.pdf" class="btn primary">النماذج الثلاثة · PDF</a><a target="_blank" rel="noopener" href="Sakinah-English-Key.pdf" class="btn ghost">الإجابات وأمثلة الكتابة · PDF</a>')
 }
-function top(title){return '<div class="row sectionTitle"><h2>'+title+'</h2><button class="backlink" onclick="home()">النماذج ←</button></div>'}
+function sectionHeading(title){return '<div class="row sectionTitle"><h2>'+title+'</h2><button class="backlink" onclick="home()">النماذج ←</button></div>'}
 function home(){
  retry=null;
  let cards=pages.map((o,n)=>{
@@ -176,7 +176,7 @@ function results(){
  let c=items.filter(i=>!errors.includes(i)).length;
  return '<div class="row"><span>'+sectionNames[s]+' · '+title+'</span><b dir="ltr">'+c+' / '+items.length+'</b></div><div class="meter"><i style="width:'+100*c/items.length+'%"></i></div>'}).join("");
  let review='<div class="map" dir="ltr">'+l.map(i=>'<button onclick="showQ('+i+')" class="tile '+(errors.includes(i)?"no":"yes")+(x.flags[i]?" flag":"")+'">'+(i+1)+'</button>').join("")+'</div>';
- paint('result','<div class="question">'+top((retry?"إعادة الأخطاء":"نتيجة النموذج "+ids[m])+" · "+names[m])+'<div class="panel"><div class="score"><div class="dial" style="--size:'+r*100/l.length+'%"><b dir="ltr">'+r+' / '+l.length+'</b></div><h2>'+(errors.length?r/l.length>.7?"ممتاز يا سكينة، كمّلي!":"كل محاولة تعلّمك شيئًا جديدًا!":"كل النجوم لكِ يا سكينة!")+'</h2><p>'+Math.round(100*r/l.length)+'% · '+(errors.length?errors.length+' للمراجعة':'إجابات كاملة')+' · أفضل درجة للنموذج '+pages[m].best+' من 60</p></div>'+bars+'<div class="layer">'+(errors.length?'<button class="btn primary" onclick="again()">إعادة الأخطاء والفراغات</button>':'')+'<button class="btn soft" onclick="writePage('+m+',0)">البروشور والإيميل</button><button class="btn ghost" onclick="study(0)">مراجعة الدروس</button></div><p class="sm">الكتابة مستقلة عن درجة الأسئلة. اضغطي رقمًا لقراءة السؤال والحل.</p>'+review+(retry?'<button class="btn ghost" onclick="openSet('+m+')">النتيجة الأصلية</button>':'<button class="backlink" onclick="resetTest()">محاولة جديدة للنموذج</button>')+'</div></div>')
+ paint('result','<div class="question">'+sectionHeading((retry?"إعادة الأخطاء":"نتيجة النموذج "+ids[m])+" · "+names[m])+'<div class="panel"><div class="score"><div class="dial" style="--size:'+r*100/l.length+'%"><b dir="ltr">'+r+' / '+l.length+'</b></div><h2>'+(errors.length?r/l.length>.7?"ممتاز يا سكينة، كمّلي!":"كل محاولة تعلّمك شيئًا جديدًا!":"كل النجوم لكِ يا سكينة!")+'</h2><p>'+Math.round(100*r/l.length)+'% · '+(errors.length?errors.length+' للمراجعة':'إجابات كاملة')+' · أفضل درجة للنموذج '+pages[m].best+' من 60</p></div>'+bars+'<div class="layer">'+(errors.length?'<button class="btn primary" onclick="again()">إعادة الأخطاء والفراغات</button>':'')+'<button class="btn soft" onclick="writePage('+m+',0)">البروشور والإيميل</button><button class="btn ghost" onclick="study(0)">مراجعة الدروس</button></div><p class="sm">الكتابة مستقلة عن درجة الأسئلة. اضغطي رقمًا لقراءة السؤال والحل.</p>'+review+(retry?'<button class="btn ghost" onclick="openSet('+m+')">النتيجة الأصلية</button>':'<button class="backlink" onclick="resetTest()">محاولة جديدة للنموذج</button>')+'</div></div>')
 }
 function again(){let list=qList().filter(i=>!correct(tests[m][i],x.a[i]));retry={list,t:{...fresh(),mode:"train"}};showQ(list[0])}
 function resetTest(){modal("بدء محاولة جديدة","<p>ستُمسح إجابات هذا النموذج فقط. ستبقى الكتابة وأفضل درجة محفوظتين.</p><button class='btn primary' onclick='pages[m].test=fresh();save();pop.close();home();openSet(m)'>ابدئي من جديد</button>")}
@@ -193,7 +193,7 @@ function study(tab){
  let words=[...new Map(bank.ph.filter(([w])=>phrule(w)===a)).entries()];
  return '<div class="sectionTitle row"><button class="btn mini soft" onclick="talk('+playList(words.map(r=>r[0]))+',this)">'+icon('audio')+' استمعي للمجموعة</button><h2>'+a+'</h2></div>'+words.map(([w,ar])=>'<div dir="ltr" class="readLine">'+playBtn(w)+'<span>'+w.replace(a,'<b class="tag">'+a+'</b>')+'</span><small dir="rtl">'+ar+'</small></div>').join("")
  }).join("")+'</div>').join("");
- paint('study',top('مراجعة الكتاب')+'<div class="tabs" dir="ltr">'+headers.map((h,i)=>'<button onclick="study('+i+')" class="btn '+(i===tab?"primary":"ghost")+'">'+h+'</button>').join("")+'</div>'+body+'<button class="btn primary layer" onclick="home()">عودة إلى النماذج</button>')
+ paint('study',sectionHeading('مراجعة الكتاب')+'<div class="tabs" dir="ltr">'+headers.map((h,i)=>'<button onclick="study('+i+')" class="btn '+(i===tab?"primary":"ghost")+'">'+h+'</button>').join("")+'</div>'+body+'<button class="btn primary layer" onclick="home()">عودة إلى النماذج</button>')
 }
 const tasks=[
  ["اسم المكان وموقعه","وقت الدخول ورسوم التذكرة بالريال","أربعة أشياء أفعلها أو أراها","سبب يشجّع على الزيارة","سبب يجعل الزيارة غير مناسبة"],
@@ -205,7 +205,7 @@ function writePage(n,k){
  let fields=k?'<div class="fields">'+["Date","To","From"].map(a=>'<label>'+a+'<input autocomplete="off" maxlength="60" value="'+esc(s[a.toLowerCase()])+'" oninput="writeTo(\''+a.toLowerCase()+'\',this.value)"></label>').join("")+'</div>':"";
  let checks=[...tasks[k],...rubric],taskList=checks.map((t,i)=>(i===tasks[k].length?'<h3 style="margin-top:14px">راجعي أسلوبك</h3>':'')+'<label class="check"><input type="checkbox" '+(s.check[i]?"checked":"")+' onchange="tick('+i+',this.checked)"><span>'+t+'</span></label>').join("");
  let sample='<details id="sample" class="panel" style="margin-top:16px"><summary>اقرئي المثال واسمعيه بعد المحاولة</summary><div class="note">'+(k?'احسبي الجمل الثماني من أول جملة بعد التحية حتى السؤال الأخير.':'هذه أماكن ومواعيد ورسوم خيالية للتدريب. اكتبي البروشور كفقرة واحدة.')+' راجعي أيضًا مثال المعلمة في الدفتر وكتاب Writing.</div><div class="row"><h3 dir="ltr">'+(k?tool:title)+'</h3><button class="btn mini soft" onclick="talk('+playList(k?["Hi "+to+",",...rows.map(r=>r[0]),"Your friend, Sakinah."]:rows.map(r=>r[0]))+',this)">'+icon('audio')+' قراءة كاملة</button></div>'+(k?'<p dir="ltr">Date: December '+(17+n)+', 2026<br>To: '+to+'<br>From: Sakinah<br><br>Hi '+to+',</p>':'')+'<p dir="ltr" style="font-size:19px;margin-top:10px">'+rows.map(r=>r[0]).join(" ")+'</p>'+(k?'<p dir="ltr">Your friend,<br>Sakinah</p>':'')+'<h3 style="margin-top:18px">جملة جملة مع المعنى</h3>'+readLines(rows,true)+'</details>';
- paint('writing',top("ورشة الكتابة · النموذج "+ids[n])+'<div class="tabs"><button class="btn '+(k?"ghost":"primary")+'" onclick="writePage('+m+',0)">١ · البروشور</button><button class="btn '+(k?"primary":"ghost")+'" onclick="writePage('+m+',1)">٢ · الإيميل</button></div><div class="writing"><section class="panel"><div dir="ltr" class="row"><h2>'+(k?"A Useful Technology Tool":"My Favorite Place")+'</h2>'+playBtn(prompt)+'</div><p lang="en" dir="ltr" style="margin:10px 0">'+prompt+'</p><p class="sm">فكرة للمحاولة · '+(k?tool:title)+'، أو اختاري مثالًا من عندك.</p><div dir="ltr">'+fields+'<label><span class="sm">'+(k?"Body · Write 8 sentences":"Brochure · Write one paragraph")+'</span><textarea maxlength="3200" id="draft" placeholder="Write here…" oninput="writeTo(\'text\',this.value)">'+esc(s.text)+'</textarea></label></div><div id="tips" class="sm"></div><button class="btn soft layer" onclick="document.getElementById(\'sample\').open=true;document.getElementById(\'sample\').scrollIntoView()">المثال مع الصوت والترجمة ↓</button></section><section class="panel"><div class="row"><h3>شروط المعلمة</h3><b id="checks" class="progress"></b></div><p class="sm">ضعي علامة بعد التحقق من كل نقطة بنفسك.</p>'+taskList+'</section></div>'+sample+'<div class="layer"><button class="btn primary" onclick="'+(k?'home()':'writePage('+n+',1)')+'">'+(k?"النماذج":"تدريب الإيميل ←")+'</button><button class="btn ghost" onclick="openSet('+n+')">أسئلة النموذج</button></div>');
+ paint('writing',sectionHeading("ورشة الكتابة · النموذج "+ids[n])+'<div class="tabs"><button class="btn '+(k?"ghost":"primary")+'" onclick="writePage('+m+',0)">١ · البروشور</button><button class="btn '+(k?"primary":"ghost")+'" onclick="writePage('+m+',1)">٢ · الإيميل</button></div><div class="writing"><section class="panel"><div dir="ltr" class="row"><h2>'+(k?"A Useful Technology Tool":"My Favorite Place")+'</h2>'+playBtn(prompt)+'</div><p lang="en" dir="ltr" style="margin:10px 0">'+prompt+'</p><p class="sm">فكرة للمحاولة · '+(k?tool:title)+'، أو اختاري مثالًا من عندك.</p><div dir="ltr">'+fields+'<label><span class="sm">'+(k?"Body · Write 8 sentences":"Brochure · Write one paragraph")+'</span><textarea maxlength="3200" id="draft" placeholder="Write here…" oninput="writeTo(\'text\',this.value)">'+esc(s.text)+'</textarea></label></div><div id="tips" class="sm"></div><button class="btn soft layer" onclick="document.getElementById(\'sample\').open=true;document.getElementById(\'sample\').scrollIntoView()">المثال مع الصوت والترجمة ↓</button></section><section class="panel"><div class="row"><h3>شروط المعلمة</h3><b id="checks" class="progress"></b></div><p class="sm">ضعي علامة بعد التحقق من كل نقطة بنفسك.</p>'+taskList+'</section></div>'+sample+'<div class="layer"><button class="btn primary" onclick="'+(k?'home()':'writePage('+n+',1)')+'">'+(k?"النماذج":"تدريب الإيميل ←")+'</button><button class="btn ghost" onclick="openSet('+n+')">أسئلة النموذج</button></div>');
  tips()
 }
 function writeTo(k,v){pages[m].w[writingTab][k]=v;save();tips()}
@@ -224,5 +224,5 @@ function tips(){
  $("tips").textContent=notes.join(" · ")+(notes.length?" — ":"")+"هذه مساعدة في الشكل فقط. راجعي المعنى والإملاء مع أحد والديك."
 }
 window.addEventListener("pagehide",stop);
-document.addEventListener("visibilitychange",()=>{if(document.hidden)stop()});
+document.addEventListener("visibilitychange",()=>{if(document.hidden)stopHeart()});
 home();
