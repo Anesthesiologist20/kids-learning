@@ -1,0 +1,89 @@
+name: Sakinah final 3 and 4 • Heart
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/sakinah-final-34.yml'
+      - 'sakinah/final-34/voice.json'
+permissions:
+  contents: read
+concurrency:
+  group: sakinah-final-34-heart
+  cancel-in-progress: false
+jobs:
+  record:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [0, 1, 2]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Install Kokoro
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq espeak-ng ffmpeg
+          python -m pip install 'kokoro==0.9.4' soundfile numpy
+      - name: Record and check Heart at 0.70 speed
+        env:
+          PART: ${{ matrix.part }}
+          OMP_NUM_THREADS: '3'
+        run: |
+          python -u - <<'PY'
+          from kokoro import KPipeline
+          import numpy as np, soundfile as sf, json, os, pathlib, subprocess
+          from pathlib import Path
+          p=KPipeline(lang_code='a')
+          clips=json.loads(Path('sakinah/final-34/voice.json').read_text())
+          out=Path('recordings')
+          out.mkdir(exist_ok=True)
+          for i,t in enumerate(clips):
+              if i%3!=int(os.environ['PART']):continue
+              data=[np.asarray(piece.audio).reshape(-1) for piece in p(t,voice='af_heart',speed=0.70) if piece.audio is not None]
+              a=np.concatenate(data)
+              assert len(a)>2000 and np.isfinite(a).all() and abs(a).max()>0.005,t
+              sf.write('/tmp/clip.wav',np.pad(a,(1800,4200)),24000)
+              path=out/f'{i}.mp3'
+              subprocess.run(['ffmpeg','-nostdin','-loglevel','error','-y','-i','/tmp/clip.wav','-codec:a','libmp3lame','-b:a','64k',str(path)],check=True)
+              assert path.stat().st_size>1000,t
+              print(i,round(len(a)/24000,2),t)
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: heart-${{ matrix.part }}
+          path: recordings/*.mp3
+          retention-days: 1
+  publish:
+    needs: record
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: heart-*
+          merge-multiple: true
+          path: sakinah/final-34/heart
+      - name: Verify all recordings and save
+        run: |
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          d=Path('sakinah/final-34')
+          n=len(json.loads((d/'voice.json').read_text()))
+          assert all((d/'heart'/f'{i}.mp3').stat().st_size>1000 for i in range(n))
+          print(n,'Heart recordings checked')
+          PY
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add sakinah/final-34/heart
+          git diff --cached --quiet && exit 0
+          git commit -m 'Record Heart Extra Slow for the three English practice tests'
+          git pull --rebase origin main
+          git push origin HEAD:main
