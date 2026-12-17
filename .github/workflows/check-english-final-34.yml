@@ -1,0 +1,99 @@
+name: Check Sakinah English final
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'sakinah/final-34/*.js'
+      - 'sakinah/final-34/*.css'
+      - 'sakinah/final-34/*.html'
+      - '.github/workflows/check-english-final-34.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Prepare browser tests
+        run: |
+          python3 -m pip install playwright
+          test -x /usr/bin/google-chrome
+      - name: Check all three exams, mobile layout and recorded audio
+        working-directory: sakinah/final-34
+        run: |
+          python3 -u - <<'PY'
+          from playwright.sync_api import sync_playwright
+          from pathlib import Path
+          import json
+          with sync_playwright() as p:
+              b=p.chromium.launch(executable_path='/usr/bin/google-chrome')
+              pg=b.new_page(viewport={'width':390,'height':844})
+              errors=[]
+              pg.on('pageerror',lambda e: errors.append(str(e)))
+              def fixture(route):
+                  f=Path(route.request.url.split('lessons.test/')[1].split('?')[0] or 'index.html')
+                  if f.is_file() and Path.cwd() in f.resolve().parents:route.fulfill(path=str(f))
+                  else:route.fulfill(status=404)
+              pg.route('https://lessons.test/**',fixture)
+              pg.goto('https://lessons.test/')
+              assert pg.locator('article.card').count()==3, errors
+              pg.locator('#demo').click()
+              pg.wait_for_function('!player.paused && player.currentTime>0',timeout=15000)
+              pg.locator('#demo').click()
+              print('Playback started and stopped')
+              pg.locator('.start .primary').first.click()
+              pg.locator('dialog .primary').click()
+              pg.locator('.pick').first.click()
+              pg.locator('#commit').click()
+              assert pg.locator('.feedback').count()==1
+              assert pg.locator('.pick:enabled').count()==0
+              pg.reload()
+              pg.locator('.start .primary').first.click()
+              assert pg.locator('.feedback').count()==1
+              print('Saved answer, feedback and lock verified')
+              pg.evaluate("""() => {
+                function check(ok,label){if(!ok)throw Error(label)}
+                function fit(label){check(document.documentElement.scrollWidth<=window.innerWidth+1,'width '+label)}
+                for(let i=0;i<3;i++){
+                  pages[i]=newPage();home();fit('home');openSet(i);beginTest(i===1?'train':'test');
+                  check(tests[i].length===60,'length');
+                  check(new Set(tests[i].slice(0,27).map(q=>q.word)).size===27,'words');
+                  tests[i].forEach((q,k)=>{
+                    showQ(k);fit(i+' question '+k);
+                    check(voice(q.read)>=0 && voice(q.full)>=0,'voice '+k);
+                    if(q.s!==2)check(q.choices.every(s=>voice(s)>=0),'options '+k);
+                    if(q.choices.length){
+                      check(q.choices.includes(q.a),'answer missing');
+                      pick(q.choices.indexOf(q.a));
+                    }else typing(q.a);
+                    primaryAction();check(correct(q,x.a[k]),'answer '+k);
+                    if(i===1)fit('feedback '+k);
+                  })
+                  submitSet();check(count(x,i)===60,'score');fit('results');
+                  x.a[0]='wrong';again();check(qList().length===1,'retry');home();
+                  for(let k=0;k<2;k++){writePage(i,k);document.querySelector('#sample').open=true;fit('sample '+k)}
+                  let email=bank.writing[i][4];check(email.length===8&&email[7][0].endsWith('?'),'email');
+                  study(i);fit('study '+i);
+                  check(!document.querySelector('button[onclick*="-1,"]'),'missing recording');
+                }home()
+              }""")
+              print('180 questions, scores, retry, 6 writing samples, review and mobile fit OK')
+              assert not errors,errors
+              pg.set_viewport_size({'width':1280,'height':900})
+              assert pg.evaluate('document.documentElement.scrollWidth<=window.innerWidth')
+              clips=len(json.loads(Path('voice.json').read_text()))
+              assert len(list(Path('heart').glob('*.mp3')))==clips
+              pg.evaluate("""async (N)=>{
+                const ctx=new AudioContext()
+                for(let i=0;i<N;i+=12)await Promise.all(Array.from({length:Math.min(12,N-i)},async(_,j)=>{
+                   const r=await fetch('heart/'+(i+j)+'.mp3')
+                   const sample=await ctx.decodeAudioData(await r.arrayBuffer())
+                   if(sample.duration<0.2||!sample.getChannelData(0).some(v=>Math.abs(v)>.003))throw Error('bad MP3 '+(i+j))
+                }))
+                await ctx.close()
+              }""",clips)
+              print('Decoded all',clips,'MP3s in Chrome')
+              b.close()
+          PY
