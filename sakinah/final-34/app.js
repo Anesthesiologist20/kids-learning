@@ -223,6 +223,8 @@ function tips(){
  if(s&&!/[.!?]$/.test(s))notes.push("أضيفي علامة ترقيم في النهاية");
  $("tips").textContent=notes.join(" · ")+(notes.length?" — ":"")+"هذه مساعدة في الشكل فقط. راجعي المعنى والإملاء مع أحد والديك."
 }
-window.addEventListener("pagehide",stop);
+window.addEventListener("pagehide",stopHeart);
 document.addEventListener("visibilitychange",()=>{if(document.hidden)stopHeart()});
 home();
+const selectedModel=new URLSearchParams(window.location.search).get("model");
+if(["1","2","3"].includes(selectedModel))openSet(Number(selectedModel)-1);
