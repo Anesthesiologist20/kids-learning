@@ -82,7 +82,7 @@ function render(h,scroll=true,wide=false){silence();cleanRec();if(pop.open)pop.c
 function modal(title,h){silence();pop.innerHTML=`<div class="line"><h2>${title}</h2><button class="round" onclick="pop.close()" aria-label="إغلاق">✕</button></div>${h}`;if(!pop.open)pop.showModal()}
 function go(path){if(location.hash.slice(1)===path)return route();location.hash=path}
 function home(){
- const tiles=[['words','🎧','المفردات','١٥ كلمة مع أمثلة','#ffe8b0'],['grammar','🧩','القواعد','شرح وتدريب لكل درس','#c9f1e5'],['q-blank','✏️','أكمل الفراغ','١٥ جملة من الكلمات','#d5eaff'],['read','📚','القراءة','٣ قصص مع أسئلة','#ffdcd9'],['speak','🎙️','المحادثة','اسمع وسجّل جوابك','#e5defc'],['write','📝','الكتابة','نسخ و٣ جمل رأي','#ffebba']];
+ const tiles=[['words','🎧','المفردات','١٥ كلمة مع أمثلة','#ffe8b0'],['grammar','🧩','القواعد','شرح وتدريب لكل درس','#c9f1e5'],['q-blank','🔤','أكمل الفراغ','١٥ جملة • اختر الكلمة المناسبة','#d5eaff'],['read','📚','القراءة','٣ قصص مع أسئلة','#ffdcd9'],['speak','🎙️','المحادثة','اسمع وسجّل جوابك','#e5defc'],['write','📝','الكتابة','نسخ و٣ جمل رأي','#ffebba']];
  const cards=letters.map((l,i)=>{const t=state('m'+i);return `<button class="exam" onclick="go('model-${i}')" style="--c:${colors[i]};--tint:${tints[i]}"><div class="line"><div class="row"><span class="num">${l}</span><div><b>النموذج ${['الأول','الثاني','الثالث'][i]}</b><small>${names[i]}</small></div></div><strong>${t.done?'النتيجة':t.mode?'أكمل':'ابدأ'} ←</strong></div>${meter(amt(t),49)}<div class="line small"><span>${t.mode?(t.mode==='test'?'اختبار':'تدريب'):'تدريب أو اختبار'}</span><bdi>${amt(t)} / 49</bdi></div></button>`}).join('');
  render(`<section class="hero"><div class="desc"><span class="eyebrow">GRADE 2 &nbsp; / &nbsp; TERM 1</span><h1>هيّا يا عبود!</h1><p>راجع الكلمات، حلّ الأسئلة واجمع النجوم.</p><div class="wrap">${link('words','ابدأ بالكلمات '+svg('audio'),'primary')+link('model-0','جرّب النموذج A','gold')}</div></div><svg class="illustration" viewBox="0 0 340 226"><use href="#cup"/></svg></section>
  ${head('ملعب التدريب',`<span class="score">${svg('star')} ${stars()} نجمة</span>`)}
@@ -188,7 +188,15 @@ const all=bank.tests.flat(), decks={};
 for(let k of ['p','l','f'])decks[k]=all.filter(q=>q.s===k);
 decks.y=bank.tests.slice(0,2).flat().filter(q=>q.s==='y');
 for(let n=0;n<3;n++){decks['m'+n]=bank.tests[n];decks['r'+n]=bank.tests[n].filter(q=>q.s==='r')}
-decks.blank=all.filter(q=>q.s==='v'&&q.kind==='fill').map(q=>({...q,s:'blank',o:[]}));
+decks.blank=all.filter(q=>q.s==='v'&&q.kind==='fill').map(q=>{
+ // Shuffle a copy once per session so practice keeps the model questions intact.
+ const o=q.o.slice();
+ for(let j=o.length-1;j>0;j--){
+  const k=Math.floor(Math.random()*(j+1));
+  [o[j],o[k]]=[o[k],o[j]];
+ }
+ return {...q,s:'blank',o};
+});
 decks.d=all.filter(q=>q.s==='d').sort((x,y)=>x.ref*7%16-y.ref*7%16);
 decks.listen=decks.d.map(({a,ref},i)=>{let o=bank.v[ref][6].split(',');o.splice((i*7+Math.floor(i/3))%3,0,a);return {s:'listen',a,ref,t:'',full:a,o}});
 decks.order=bank.order.map(([a,ar])=>({s:'order',t:'',a,ar,o:[],full:a}));
@@ -211,6 +219,7 @@ function launch(k,mode='train'){
  if(st.done)result();else question()
 }
 function instruction(q){
+ if(q.s==='blank')return 'Choose the correct word.';
  return ({def:'Choose the correct word.',meaning:'Choose the correct meaning.',same:'Choose the word with the same meaning.',opposite:'Choose the word with the opposite meaning.'})[q.kind]||({listen:'Listen and choose.',d:'Write the word.',r:q.o.length===2?'True or false?':q.o.length?'Read and answer.':'Write one word.',order:'Put the words in order.'})[q.s]||'Complete the sentence.'
 }
 function hint(q){
@@ -255,7 +264,8 @@ function question(scroll=true){
  if(q.s==='f')pre=`<div class="middle" dir="ltr"><b class="big" style="color:var(--green)">${bank.freq[q.ref][3]}</b></div><div class="small center" dir="ltr">✓✓✓✓✓ always · ✓✓✓ usually · ✓✓ sometimes · ✗ never</div>`;
  if(q.s==='l')pre=art(q.ref,q.obj);
  if(q.s==='r'){let [name,,,rows]=bank.stories[q.story];pre=`<div class="readbox" dir="ltr" lang="en"><div class="line"><b>${name}</b>${hiddenAudio?'':sound(rows.map(r=>r[0]))}</div>${rows.map(([s],j)=>show&&q.line===j?'<mark>'+s+'</mark>':s).join(' ')}</div>`}
- const stem=audioOnly?`<div class="middle" style="margin:25px 0">${sound(q.a,'اسمع الكلمة','gold')}</div>`:q.t?`<div class="question" dir="ltr" lang="en"><span>${esc(q.t).replace('___','<b>____</b>')}</span>${hiddenAudio?'':sound(q.t)}</div>`:'';
+ const filled=q.s==='blank'&&show;
+ const stem=audioOnly?`<div class="middle" style="margin:25px 0">${sound(q.a,'اسمع الكلمة','gold')}</div>`:q.t?`<div class="question" dir="ltr" lang="en"><span>${esc(q.t).replace('___',filled?'<b>'+esc(q.a)+'</b>':'<b>____</b>')}</span>${hiddenAudio?'':sound(filled?q.full:q.t)}</div>`:'';
  let choices='';
  if(q.o.length)choices=q.o.map((w,j)=>`<div class="choice" dir="ltr"><button class="pick ${show?(ok(q,w)?'ok':w===a?'no':''):a===w?'chosen':''}" lang="en" ${show?'disabled':''} onclick="choose(deck[st.i].o[${j}])"><span class="letter">${String.fromCharCode(65+j)}</span><span>${esc(w)}</span>${show&&w===q.a?' ✓':''}</button>${q.s==='listen'||hiddenAudio?'':sound(w)}</div>`).join('');
  else if(!show)choices=q.s==='order'?orderItems(q):`<form class="row" dir="ltr" onsubmit="event.preventDefault();choose(el('typed').value)"><input id="typed" aria-label="اكتب الإجابة" autocomplete="off" autocorrect="off" spellcheck="false" autocapitalize="off" value="${esc(a??st.draft[i]??'')}" oninput="entered(this.value)" placeholder="Type here …"><button class="primary">${test?'حفظ':'تحقق'}</button></form>`;
