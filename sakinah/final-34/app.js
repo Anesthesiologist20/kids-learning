@@ -180,10 +180,27 @@ function results(){
 }
 function again(){let list=qList().filter(i=>!correct(tests[m][i],x.a[i]));retry={list,t:{...fresh(),mode:"train"}};showQ(list[0])}
 function resetTest(){modal("بدء محاولة جديدة","<p>ستُمسح إجابات هذا النموذج فقط. ستبقى الكتابة وأفضل درجة محفوظتين.</p><button class='btn primary' onclick='pages[m].test=fresh();save();pop.close();home();openSet(m)'>ابدئي من جديد</button>")}
+function vocabularyRow([, word, ar, definition, sentence]){
+ const track=voice(word);
+ const example=sentence.replace("___",word);
+ const picture="words/"+encodeURIComponent(word.replace(/ /g,"-"))+".webp";
+ return `<article class="wordrow" dir="ltr">
+  <button type="button" class="wordpic" data-track="${track}" onclick="talk(${track},this)"
+   aria-label="استمعي إلى كلمة ${esc(word)}" title="استمعي إلى كلمة ${esc(word)}">
+   <img src="${picture}" width="240" height="240" alt="${esc(ar)}">
+   <span class="round">${icon("audio")}</span>
+  </button>
+  <div class="row wordtitle"><h3 lang="en">${esc(word)}</h3><span dir="rtl" class="translation">${esc(ar)}</span></div>
+  <div class="row wordmeaning"><p lang="en">${esc(definition)}</p>${playBtn(definition,"استمعي إلى التعريف")}</div>
+  <details><summary class="sm" lang="en">Example</summary>
+   <div class="row"><p lang="en">${esc(example)}</p>${playBtn(example,"استمعي إلى المثال")}</div>
+  </details>
+ </article>`;
+}
 function study(tab){
  lastTab=tab;
  let body="",headers=["Vocabulary","Grammar","Phonics"],pgs=[53,60,82];
- if(!tab)body=pgs.map((p,k)=>'<div class="panel"><div class="row"><h3 dir="ltr">Unit '+(p===82?4:3)+' · SB '+p+'</h3><button class="btn mini soft" onclick="talk('+playList(bank.v.filter(r=>+r[0]===p).map(r=>r[1]))+',this)">'+icon("audio")+' الكلمات</button></div>'+bank.v.filter(r=>+r[0]===p).map(([,w,ar,d,c])=>'<div class="wordrow" dir="ltr">'+playBtn(w)+'<div><div class="row"><h3>'+w+'</h3><span dir="rtl" class="translation">'+ar+'</span></div><p>'+d+'</p><details><summary class="sm">Example</summary><div class="row"><p>'+c.replace("___",w)+'</p>'+playBtn(c.replace("___",w))+'</div></details></div>'+playBtn(d,"استمعي للتعريف")+'</div>').join("")+'</div>').join("");
+ if(!tab)body=pgs.map((p,k)=>'<div class="panel"><div class="row"><h3 dir="ltr">Unit '+(p===82?4:3)+' · SB '+p+'</h3><button class="btn mini soft" onclick="talk('+playList(bank.v.filter(r=>+r[0]===p).map(r=>r[1]))+',this)">'+icon("audio")+' الكلمات</button></div>'+bank.v.filter(r=>+r[0]===p).map(vocabularyRow).join("")+'</div>').join("");
  if(tab===1)body=[
  ["56 · Present perfect questions","لنسأل عن تجربة سابقة نبدأ بـ Have مع I و you و we و they، أو Has مع he و she و it. ثم نضيف الفاعل و ever والتصريف الثالث للفعل.","Have / Has + subject + ever + past participle?","Have you ever seen a dolphin?","Yes, I have.","No, I haven't."],
  ["67 · Past habits","لعادة كانت تحدث في الماضي وانتهت، نكتب used to. مع did أو didn't نحذف حرف d من used، والفعل الذي يأتي بعد to يبقى في صورته الأساسية.","used to / didn't use to + base verb","I used to walk to school.","I didn't use to swim.","Did you use to play outside?"],
@@ -226,5 +243,7 @@ function tips(){
 window.addEventListener("pagehide",stopHeart);
 document.addEventListener("visibilitychange",()=>{if(document.hidden)stopHeart()});
 home();
-const selectedModel=new URLSearchParams(window.location.search).get("model");
+const queryParams=new URLSearchParams(window.location.search);
+const selectedModel=queryParams.get("model");
 if(["1","2","3"].includes(selectedModel))openSet(Number(selectedModel)-1);
+else if(queryParams.get("view")==="words")study(0);
