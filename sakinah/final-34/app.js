@@ -197,10 +197,33 @@ function vocabularyRow([, word, ar, definition, sentence]){
   </details>
  </article>`;
 }
+const reviewAnswers={};
+function reviewVocab(p){
+ const rows=bank.v.filter(r=>+r[0]===p);
+ return '<section style="margin-top:24px;padding:16px;border:2px solid #a9d9cb;border-radius:18px;background:#f1faf6"><h3>⭐ تدريب المفردات · SB '+p+'</h3><p>أكملي الفراغ باختيار الكلمة الصحيحة.</p><p id="rvscore'+p+'" aria-live="polite">⭐ 0 / '+rows.length+'</p>'+rows.map((r,i)=>{
+ const opts=mixed([r[1],...mixed(rows.filter(x=>x!==r),p+i*97).slice(0,2).map(x=>x[1])],p*17+i*137);
+ return '<div style="margin:16px 0;padding:12px;background:white;border-radius:12px;color:#183d36" id="rv'+p+'-'+i+'"><p dir="ltr" style="font-size:18px;font-weight:600">'+(i+1)+'. '+htmlBlank(r[4])+'</p><div dir="ltr" style="display:flex;flex-wrap:wrap;gap:8px">'+opts.map(w=>'<button class="btn ghost" onclick="reviewPick('+p+','+i+','+rows.findIndex(x=>x[1]===w)+',this)">'+esc(w)+'</button>').join('')+'</div><p aria-live="polite" class="rvfeedback"></p></div>'
+ }).join('')+'<button class="btn soft" onclick="reviewReset('+p+')">إعادة التدريب</button></section>';
+}
+function reviewPick(p,i,j,b){
+ const rows=bank.v.filter(r=>+r[0]===p), key=p+'-'+i, box=$('rv'+key);
+ if(reviewAnswers[key])return;
+ const ok=i===j;reviewAnswers[key]=ok?'right':'wrong';
+ box.querySelectorAll('button').forEach(x=>{x.disabled=true;if(x.textContent===rows[i][1]){x.style.background='#c5f2d2';x.style.color='#14532d'}});
+ if(!ok){b.style.background='#ffd6d6';b.style.color='#991b1b'}
+ box.querySelector('.rvfeedback').textContent=ok?'⭐ أحسنتِ يا سكينة!':'الإجابة الصحيحة: '+rows[i][1];
+ $('rvscore'+p).textContent='⭐ '+rows.filter((_,k)=>reviewAnswers[p+'-'+k]==='right').length+' / '+rows.length;
+ const track=voice(rows[i][1]);if(track>=0)talk(track,b);
+}
+function reviewReset(p){
+ Object.keys(reviewAnswers).filter(k=>k.startsWith(p+'-')).forEach(k=>delete reviewAnswers[k]);
+ $('rvscore'+p).closest('section').outerHTML=reviewVocab(p);
+}
 function study(tab){
+ Object.keys(reviewAnswers).forEach(k=>delete reviewAnswers[k]);
  lastTab=tab;
  let body="",headers=["Vocabulary","Grammar","Phonics"],pgs=[53,60,82];
- if(!tab)body=pgs.map((p,k)=>'<div class="panel"><div class="row"><h3 dir="ltr">Unit '+(p===82?4:3)+' · SB '+p+'</h3><button class="btn mini soft" onclick="talk('+playList(bank.v.filter(r=>+r[0]===p).map(r=>r[1]))+',this)">'+icon("audio")+' الكلمات</button></div>'+bank.v.filter(r=>+r[0]===p).map(vocabularyRow).join("")+'</div>').join("");
+ if(!tab)body=pgs.map((p,k)=>'<div class="panel"><div class="row"><h3 dir="ltr">Unit '+(p===82?4:3)+' · SB '+p+'</h3><button class="btn mini soft" onclick="talk('+playList(bank.v.filter(r=>+r[0]===p).map(r=>r[1]))+',this)">'+icon("audio")+' الكلمات</button></div>'+bank.v.filter(r=>+r[0]===p).map(vocabularyRow).join("")+reviewVocab(p)+'</div>').join("");
  if(tab===1)body=[
  ["56 · Present perfect questions","لنسأل عن تجربة سابقة نبدأ بـ Have مع I و you و we و they، أو Has مع he و she و it. ثم نضيف الفاعل و ever والتصريف الثالث للفعل.","Have / Has + subject + ever + past participle?","Have you ever seen a dolphin?","Yes, I have.","No, I haven't."],
  ["67 · Past habits","لعادة كانت تحدث في الماضي وانتهت، نكتب used to. مع did أو didn't نحذف حرف d من used، والفعل الذي يأتي بعد to يبقى في صورته الأساسية.","used to / didn't use to + base verb","I used to walk to school.","I didn't use to swim.","Did you use to play outside?"],
