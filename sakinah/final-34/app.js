@@ -199,15 +199,17 @@ function vocabularyRow([, word, ar, definition, sentence]){
 }
 const reviewSentences=["My dad uses his ___ to make calls and send messages.","The pilot controls the ___ from the ground.","A light ___ turns the lamp on when it gets dark.","We installed new ___ on our computer.","The robot follows a ___ that tells it how to dance.","I downloaded a drawing ___ from the app store.","The cartoon uses ___ to make the characters move.","The ___ of the shop opened it at nine.","A hen is a ___ chicken.","Every ___ needs food and water to live.","I have a happy ___ of our holiday.","This juice has a ___ color from real oranges.","There is a small scar just above his left ___.","Her angry ___ showed that she was upset.","Plants ___ to light by growing toward it.","I was ___ because I could not solve the riddle.","He nodded without speaking, using ___.","The boy felt ___ when nobody came to play with him.","The children shouted with ___ before the race.","I was ___ by my phone while doing homework.","We must ___ in the library so we do not disturb others.","My family will ___ to another city next month.","A warm hug can be ___ when you are sad.","The two players ___ before the match begins.","You must ___ when you cross the road.","Helping others is an example of kind ___.","The bird looked carefully at its ___ before landing."];
 const reviewAnswers={};
+const reviewOrders={};
+function reviewRows(p){if(!reviewOrders[p]){const original=bank.v.filter(r=>+r[0]===p);let shuffled=mixed(original,Math.floor(Math.random()*2147483647));if(shuffled.some((r,i)=>r===original[i])){const shift=1+Math.floor(Math.random()*(original.length-1));shuffled=original.slice(shift).concat(original.slice(0,shift));}reviewOrders[p]=shuffled;}return reviewOrders[p];}
 function reviewVocab(p){
- const rows=bank.v.filter(r=>+r[0]===p);
+ const rows=reviewRows(p);
  return '<section style="margin-top:24px;padding:16px;border:2px solid #a9d9cb;border-radius:18px;background:#f1faf6"><h3>⭐ تدريب المفردات · SB '+p+'</h3><p>أكملي الفراغ باختيار الكلمة الصحيحة.</p><p id="rvscore'+p+'" aria-live="polite">⭐ 0 / '+rows.length+'</p>'+rows.map((r,i)=>{
  const opts=mixed([r[1],...mixed(rows.filter(x=>x!==r),p+i*97).slice(0,2).map(x=>x[1])],p*17+i*137);
  return '<div style="margin:16px 0;padding:12px;background:white;border-radius:12px;color:#183d36" id="rv'+p+'-'+i+'"><p dir="ltr" style="font-size:18px;font-weight:600">'+(i+1)+'. '+htmlBlank(reviewSentences[bank.v.indexOf(r)])+'</p><div dir="ltr" style="display:flex;flex-wrap:wrap;gap:8px">'+opts.map(w=>'<button class="btn ghost" onclick="reviewPick('+p+','+i+','+rows.findIndex(x=>x[1]===w)+',this)">'+esc(w)+'</button>').join('')+'</div><p aria-live="polite" class="rvfeedback"></p></div>'
  }).join('')+'<button class="btn soft" onclick="reviewReset('+p+')">إعادة التدريب</button></section>';
 }
 function reviewPick(p,i,j,b){
- const rows=bank.v.filter(r=>+r[0]===p), key=p+'-'+i, box=$('rv'+key);
+ const rows=reviewRows(p), key=p+'-'+i, box=$('rv'+key);
  if(reviewAnswers[key])return;
  const ok=i===j;reviewAnswers[key]=ok?'right':'wrong';
  box.querySelectorAll('button').forEach(x=>{x.disabled=true;if(x.textContent===rows[i][1]){x.style.background='#c5f2d2';x.style.color='#14532d'}});
@@ -217,11 +219,13 @@ function reviewPick(p,i,j,b){
  const track=voice(rows[i][1]);if(track>=0)talk(track,b);
 }
 function reviewReset(p){
+ delete reviewOrders[p];
  Object.keys(reviewAnswers).filter(k=>k.startsWith(p+'-')).forEach(k=>delete reviewAnswers[k]);
  $('rvscore'+p).closest('section').outerHTML=reviewVocab(p);
 }
 function study(tab){
  Object.keys(reviewAnswers).forEach(k=>delete reviewAnswers[k]);
+ Object.keys(reviewOrders).forEach(k=>delete reviewOrders[k]);
  lastTab=tab;
  let body="",headers=["Vocabulary","Grammar","Phonics"],pgs=[53,60,82];
  if(!tab)body=pgs.map((p,k)=>'<div class="panel"><div class="row"><h3 dir="ltr">Unit '+(p===82?4:3)+' · SB '+p+'</h3><button class="btn mini soft" onclick="talk('+playList(bank.v.filter(r=>+r[0]===p).map(r=>r[1]))+',this)">'+icon("audio")+' الكلمات</button></div>'+bank.v.filter(r=>+r[0]===p).map(vocabularyRow).join("")+reviewVocab(p)+'</div>').join("");
