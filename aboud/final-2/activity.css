@@ -1,0 +1,43 @@
+.ab-tile{width:100%;display:flex;flex-direction:row;margin:16px 0;color:var(--green);text-align:right}
+.ab-tile .ab-tile-end{margin-inline-start:auto;font-size:15px}
+.ab-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+.ab-grid .exam .num{display:grid;place-items:center;width:55px;height:55px;padding:0}
+.ab-grid small[dir=ltr]{text-align:right;font-family:Arial,sans-serif}
+.ab-review,.ab-return{margin-top:20px}
+.ab-needed{margin-top:8px;color:var(--red);font-size:14px;font-weight:700}
+.ab-submit{margin-top:16px}
+.ab-panel .ask{font-size:20px}
+.ab-panel .question{font-size:clamp(21px,3vw,28px);margin:12px 0;min-height:0}
+.ab-guide{margin:6px 0 14px}
+.ab-town{display:block;width:100%;max-width:480px;height:auto;stroke:#264761;stroke-width:1.8;fill:none;background:#e4f8f8;border-radius:19px;margin:9px auto}
+.ab-town[viewBox="0 0 360 251"]{max-width:360px}
+.ab-panel mark,.ab-panel u,.feedback mark{background:#ffe888;border-radius:5px;padding:1px 4px;color:var(--ink);text-decoration-thickness:2px;text-underline-offset:4px}
+.ab-panel .pick span+span,.feedback b,.feedback bdi{overflow-wrap:anywhere}
+.ab-panel .pick.ok{background:#e3f8ed}.ab-panel .pick.no{background:#fff0ef}
+.ab-options{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:15px 0}
+.ab-options .choice{margin:0;min-width:0}
+.ab-options .pick{gap:6px;padding:9px;min-width:0}
+.ab-panel .token{font-size:19px;min-height:44px;overflow-wrap:anywhere}
+.ab-panel .dash{margin-bottom:10px}
+.ab-bank:not(:empty){margin:15px 0}
+.ab-story{margin:10px 0}
+.ab-answer{font-size:14px;margin-top:5px}
+#ab-check{margin-top:8px}
+@media(max-width:640px){
+ .ab-grid{grid-template-columns:1fr}
+ .ab-grid .exam .num{width:45px;height:45px;font-size:22px}
+ .ab-hero .eyebrow{display:block;max-width:61%;font-size:10px;letter-spacing:.9px}
+ .ab-hero h1{font-size:23px}
+ .ab-hero .illustration{top:19px}
+ .ab-tile{padding:13px 10px;gap:10px}.ab-tile .ab-tile-end{display:none}
+ .ab-panel .token{font-size:17px;padding:8px 10px}
+ .ab-panel .pick{font-size:18px}.ab-panel .ask{font-size:18px}
+ .ab-panel .ab-options .pick{font-size:17px;padding:6px;gap:4px}
+ .ab-options .letter{min-width:26px;height:28px}
+ .ab-panel .ab-options{gap:7px}
+}
+@media(max-width:360px){
+ .ab-tile b{font-size:15px}
+ .ab-panel .ab-options .pick{font-size:15px}
+}
+.feedback .ab-key{background:#f4fff9;color:#076344;border-radius:10px;padding:6px 10px}

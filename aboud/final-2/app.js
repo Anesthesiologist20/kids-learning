@@ -11,7 +11,7 @@ const own=(o,k)=>Object.prototype.hasOwnProperty.call(o,k);
 const empty=()=>({a:{},flags:{},i:0,done:false,mode:'',draft:{}}),key='aboud-cup-final-2-v1';
 let mem={sets:{},best:{},write:{},read:{},speak:{}};try{Object.assign(mem,JSON.parse(localStorage.getItem(key)||'{}'))}catch{}
 function save(){try{localStorage.setItem(key,JSON.stringify(mem))}catch{el('status').textContent='الحفظ غير متاح في هذا المتصفح'}}
-const state=k=>mem.sets[k]??(mem.sets[k]=empty()),amt=x=>Object.keys(x.a).length,stars=()=>Object.values(mem.best).reduce((a,b)=>a+b,0)+Object.keys(mem.speak).length+Object.keys(mem.read).length;
+const state=k=>mem.sets[k]??(mem.sets[k]=empty()),amt=x=>Object.keys(x.a).length,stars=()=>Object.values(mem.best).reduce((a,b)=>a+b,0)+Object.keys(mem.speak).length+Object.keys(mem.read).length+book.stars();
 const meter=(n,d)=>`<div class="meter"><span style="width:${Math.min(100,n/d*100)}%"></span></div>`;
 const head=(title,extra='',first=false)=>`<div class="head ${first?'first':''}"><h2>${title}</h2>${extra}</div>`;
 const chip=t=>`<span class="pill">${t}</span>`;
@@ -87,7 +87,7 @@ function home(){
  render(`<section class="hero"><div class="desc"><span class="eyebrow">GRADE 2 &nbsp; / &nbsp; TERM 1</span><h1>هيّا يا عبود!</h1><p>راجع الكلمات، حلّ الأسئلة واجمع النجوم.</p><div class="wrap">${link('words','ابدأ بالكلمات '+svg('audio'),'primary')+link('model-0','جرّب النموذج A','gold')}</div></div><svg class="illustration" viewBox="0 0 340 226"><use href="#cup"/></svg></section>
  ${head('ملعب التدريب',`<span class="score">${svg('star')} ${stars()} نجمة</span>`)}
  <div class="grid lessons">${tiles.map(([path,ic,a,b,t])=>`<button class="tile" onclick="go('${path}')"><span class="stamp" style="--tint:${t}">${ic}</span><span><b>${a}</b><small>${b}</small></span></button>`).join('')}</div>
- <a class="tile" href="activity-games.html" style="display:flex;margin:16px 0;text-decoration:none"><span class="stamp" style="--tint:#c9f1e5">🎮</span><span><b>Activity Book Games • تمارين الكتاب</b><small>14–15 · 26–27 · 33–34</small></span></a>
+ ${book.tile()}
  ${head('نماذج الفاينل',link('papers','أوراق للطباعة','link'))}
  <div class="grid">${cards}</div>
  <div class="line wrap" style="margin-top:14px"><p class="small">كل نموذج فيه ٣٩ سؤالًا من التحديد و١٠ إضافية، والكتابة في قسم مستقل.</p>${link('guide','تحديد المعلمة والصفحات ←','link')}</div>`,true,true)
@@ -203,9 +203,12 @@ decks.listen=decks.d.map(({a,ref},i)=>{let o=bank.v[ref][6].split(',');o.splice(
 decks.order=bank.order.map(([a,ar])=>({s:'order',t:'',a,ar,o:[],full:a}));
 let deck=[],which='',st,review=false,repeat=false,model=-1;
 const score=(list,x)=>list.reduce((sum,q,i)=>sum+Number(ok(q,x.a[i])),0);
+function modeButtons(train,test){
+ return `<div class="study">${btn(train,'⭐ تدريب مع تصحيح فوري','primary')+btn(test,'🏆 اختبار والتصحيح في النهاية','gold')}</div>`
+}
 function modelPage(n){
  let k='m'+n,s=state(k);
- let options=`<div class="study">${btn("launch('"+k+"','train')",'⭐ تدريب مع تصحيح فوري','primary')+btn("launch('"+k+"','test')",'🏆 اختبار والتصحيح في النهاية','gold')}</div>`;
+ let options=modeButtons("launch('"+k+"','train')","launch('"+k+"','test')");
  if(s.mode)options=`<div class="line"><span>${s.mode==='test'?'الاختبار':'التدريب'} • ${amt(s)} من ٤٩</span>${btn("launch('"+k+"')",s.done?'شاهد النتيجة':'أكمل من سؤالك','primary')}</div>${meter(amt(s),49)}${btn("resetAsk('"+k+"')",'بدء محاولة جديدة','link')}`;
  render(head('النموذج '+letters[n],link('papers','أوراق للطباعة','link'),true)+`<div class="panel"><div class="line"><h2>جاهز يا بطل؟</h2>${sound('Are you ready?')}</div><p>في التدريب تثبت إجابتك بعد التحقق منها. في الاختبار تقدر تعدّلها حتى تسلّم. خذ وقتك وارجع متى حبيت.</p><div class="soft">${options}</div>
  <h3>أسئلة التحديد</h3><div class="pair"><span>المفردات</span><b>15</b></div><div class="pair"><span>الضمائر والتكرار والمكان</span><b>14</b></div><div class="pair"><span>المرادفات والأضداد</span><b>10</b></div><h3>تدريب إضافي</h3><div class="pair"><span>إملاء وقراءة • ${names[n]}</span><b>10</b></div>
@@ -305,6 +308,8 @@ function result(){
 function route(){
  let [p,a]=location.hash.slice(1).split('-'),j=Number(a||0);if(!Number.isInteger(j)||j<0)j=0;
  switch(p){
+ case 'activity':return book.open(j);
+ case 'round':return book.round(a);
  case 'model':return modelPage(j%3);case 'guide':return guide();case 'papers':return papers();case 'words':return words();case 'grammar':return grammar(j%4);case 'read':return reading(j%3);case 'write':return writing(j%3);case 'speak':return speaking(j%9);
  case 'q':if(own(decks,a)&&!a.startsWith('m'))return launch(a);
  default:return home()
