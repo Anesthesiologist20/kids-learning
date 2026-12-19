@@ -94,14 +94,6 @@ const book = (() => {
     return {id,level,page:+page,task,prompt,choices:choice?parts:[],words:order?text.split(' / '):[],
       answer:choice?parts[key]:key};
   });
-  const idsFor = n => questions.filter(q=>!n||q.level===n).map(q=>q.id);
-  const clean = s => String(s||'').toLowerCase().replace(/[’‘']/g,'')
-    .replace(/\bwhere is\b/g,'wheres').replace(/\bit is\b/g,'its')
-    .replace(/[.?!,]/g,'').replace(/\s+/g,' ').trim();
-  const correct = (id,value) => clean(questions[id].answer)===clean(value);
-  const count = s => s.ids.filter(id=>own(s.a,id)).length;
-  const wrong = s => s.ids.filter(id=>!correct(id,s.a[id]));
-  const modeName = s => s.retry?'إعادة الأخطاء':s.mode==='test'?'اختبار':'تدريب';
   const saved = () => {
     if(!mem.activity){
       const data = mem.activity = {sessions:{},last:{},best:{}};
@@ -118,87 +110,6 @@ const book = (() => {
     }
     return mem.activity;
   };
-  const pending = n => idsFor(n).filter(id=>own(saved().last,id)&&!correct(id,saved().last[id]));
-  const stars = () => idsFor(0).filter(id=>correct(id,saved().last[id])).length;
-  const back = () => link('activity','تمارين الكتاب ←','link');
-  const pages = n => levels[n-1].pages.join('–');
-  const reviewLink = (n,text,c='gold') => btn('book.retry('+n+')',text+' ('+pending(n).length+')',c);
-  const tile = () => `<button class="tile ab-tile" onclick="go('activity')">
-    <span class="stamp" style="--tint:#c9f1e5">🎮</span><span><b>تمارين الكتاب • ${en('Activity Book')}</b>
-    <small>${en('14–15 · 26–27 · 33–34')}</small></span>
-    <span class="ab-tile-end">${pending(0).length?'للمراجعة '+pending(0).length+' · ':''}تدريب أو اختبار ←</span></button>`;
-
-  function open(n=0) {
-    if(levels[n-1])return ready(n);
-    const missed = pending(0).length;
-    const cards=levels.map((l,i)=>{
-      const k=i+1, s=saved().sessions[k], ids=idsFor(k), missed=pending(k).length;
-      const done=s?count(s):ids.filter(id=>own(saved().last,id)).length;
-      return `<button class="exam" onclick="go('activity-${k}')" style="--c:${colors[i]||'#9b4b25'};--tint:${tints[i]||'#ffeada'}">
-        <div class="line"><div class="row"><span class="num">${l.icon}</span><div><b>${l.name}</b><small dir="ltr">${l.title}</small></div></div>
-        <strong>${s?.done?'النتيجة':s?'أكمل':'ابدأ'} ←</strong></div>
-        ${meter(done,ids.length)}
-        <div class="line small"><bdi>AB ${pages(k)}</bdi><span>${s?modeName(s):'تدريب أو اختبار'}</span><bdi>${done} / ${ids.length}</bdi></div>
-        ${missed?'<div class="ab-needed">للمراجعة · '+missed+'</div>':''}</button>`;
-    }).join('');
-    const next=levels.findIndex((l,i)=>!saved().sessions[i+1]?.done)+1||1;
-    const active=saved().sessions[next];
-    render(`<section class="hero ab-hero"><div class="desc"><span class="eyebrow">ABOUD’S GRAMMAR QUEST</span>
-      <h1>تمارين الكتاب</h1><p>أربع جولات يا عبود! اختر تدريبًا أو اختبارًا واجمع النجوم.</p>
-      <div class="wrap">${link('activity-'+next,active&&!active.done?'أكمل جولتك':'اختر '+levels[next-1].name,'primary')}
-      ${missed?reviewLink(0,'أعد أخطاءك'):link('','كأس عبود','gold')}</div></div>
-      <svg class="illustration" viewBox="0 0 340 226"><use href="#cup"/></svg></section>
-      ${head('جولات الكتاب',`<span class="score">${svg('star')} ${en(stars()+' / '+rows.length)}</span>`)}
-      <div class="grid ab-grid">${cards}</div>
-      <div class="line wrap ab-review">${link('','رجوع إلى كأس عبود','link')}
-      ${missed?btn('book.list(0)','مراجعة الأخطاء في الأقسام الأربعة ('+missed+')','hot'):'<span class="small">ستظهر هنا الأسئلة التي تحتاج إلى مراجعة.</span>'}</div>`,true,true);
-  }
-  function ready(n){
-    const l=levels[n-1],s=saved().sessions[n],ids=idsFor(n),missed=pending(n).length;
-    let actions=modeButtons("book.start("+n+",'train')","book.start("+n+",'test')");
-    if(s)actions=`<div class="line wrap"><span>${modeName(s)} • ${count(s)} من ${ids.length}</span>
-      ${link('round-'+n,s.done?'شاهد النتيجة':'أكمل من سؤالك','primary')}</div>${meter(count(s),ids.length)}
-      ${btn('book.reset('+n+')','بدء محاولة جديدة','link')}`;
-    const tally={};
-    ids.forEach(id=>{const t=questions[id].task;tally[t]=(tally[t]||0)+1});
-    render(head(l.name,back(),true)+`<section class="panel"><div class="line"><h2>جاهز يا بطل؟</h2>${sound('Are you ready?')}</div>
-      <p>في التدريب تثبت إجابتك بعد التحقق منها. في الاختبار تقدر تعدّلها حتى تسلّم. خذ وقتك وارجع متى حبيت.</p>
-      <div class="soft">${actions}</div>
-      ${missed?`<div class="wrap">${reviewLink(n,'أعد الأخطاء')}${btn('book.list('+n+')','راجع التصحيح','link')}</div>`:''}
-      <div class="head"><h3>أسئلة الكتاب • ${ids.length}</h3>${chip(en('AB '+pages(n)))}</div>
-      ${Object.entries(tally).map(([t,c])=>`<div class="pair" dir="ltr"><span lang="en">${t}</span><b>${c}</b></div>`).join('')}
-      ${saved().best[n]!=null?`<div class="score">${svg('star')} أفضل نتيجة ${en(saved().best[n]+' / '+ids.length)}</div>`:''}</section>`);
-  }
-  let run;
-  function start(n,mode,retry=false){
-    const ids=retry?pending(n):idsFor(n);
-    if(!ids.length)return go(n?'activity-'+n:'activity');
-    const key=retry?'R'+n:String(n);
-    saved().sessions[key]={...empty(),mode,n,retry,ids};
-    save();go('round-'+key);
-  }
-  function reset(n){
-    modal('محاولة جديدة',`<p>ستبدأ جولة جديدة في ${levels[n-1].name} فقط. تبقى أفضل نتيجة وأخطاؤك السابقة للمراجعة.</p>
-      ${modeButtons("book.start("+n+",'train')","book.start("+n+",'test')")}${btn('pop.close()','إلغاء')}`);
-  }
-  function retry(n){
-    const key='R'+n, prev=saved().sessions[key];
-    if(prev&&!prev.done&&prev.ids.filter(id=>!own(prev.a,id)||!correct(id,prev.a[id])).join()===pending(n).join()
-       &&prev.ids.some(id=>!own(prev.a,id)))return go('round-'+key);
-    start(n,'train',true);
-  }
-  function round(key){
-    if(!/^(?:[1-4]|R[0-4])$/.test(key)||!saved().sessions[key])return open();
-    run=saved().sessions[key];
-    if(run.done)result();else question();
-  }
-  function list(n){
-    const ids=pending(n);
-    modal('مراجعة الأخطاء',`<p>قارن إجابتك بالصحيحة ثم جرّب مرة ثانية.</p>
-      <div class="study">${reviewLink(n,'أعد الأخطاء')}</div>
-      ${ids.map(id=>correction(id,saved().last[id],false,true)).join('')}`);
-  }
-  const voice = t => lookup.has(t)||lookup.has(t.toLowerCase()) ? sound(t) : '';
   function stem(q){
     if([5,7,9].includes(q.id))return esc(questions[q.id-1].answer);
     if(q.task==='Identify the pronoun'){
@@ -241,172 +152,6 @@ const book = (() => {
     if(q.task==='Match subject with object')return 'من ضمير الفاعل إلى ضمير المفعول '+en(q.prompt+' → '+q.answer);
     if(q.task==='Identify the pronoun')return q.answer.startsWith('Subject')?'ضمير فاعل، يدلّ على من يقوم بالفعل.':'ضمير مفعول، يأتي هنا بعد الفعل أو حرف الجر.';
     return en(['Hilda and I → We','Hilda → her','the storybook → it','Hilda and me → us'][q.id-57]);
-  }
-  function correction(id,v,yes,summary=false){
-    const q=questions[id];
-    const questionText=stem(q)||esc(q.words.length?q.prompt:q.task);
-    return `<div class="feedback ${yes?'ok':'no'}" role="status">
-      ${summary?`<span class="small">${levels[q.level-1].name} • ${en('AB '+q.page)}</span>
-      <p dir="ltr" lang="en">${questionText}</p>`:yes?'⭐ أحسنت يا عبود!':'خلّنا نراجعها معًا'}
-      ${yes?'':`<div>إجابتك • ${v?en(v):'بدون إجابة'}</div>`}
-      <div class="ab-answer">الإجابة الصحيحة</div>
-      <div class="line ab-key" dir="ltr" lang="en"><b>${esc(q.answer)}</b>${voice(q.answer)}</div>
-      <p>${hintFor(q)}</p></div>`;
-  }
-
-  const current = () => run.ids[run.i];
-  const locked = () => run.done || (run.mode==='train' && own(run.a,current()));
-  function value(q){
-    const draft=run.draft[q.id];
-    if(!q.words.length)return (draft||'').trim();
-    return draft?.length===q.words.length?draft.map(i=>q.words[i]).join(' ').replace(/ \?/g,'?'):'';
-  }
-  function storeDraft(id,draft){
-    run.draft[id]=draft;
-    const v=value(questions[id]);
-    if(run.mode==='test'){
-      if(v)run.a[id]=v;else delete run.a[id];
-    }
-    save();
-  }
-  function typeAnswer(t){
-    if(locked())return;
-    storeDraft(current(),t);
-    const check=el('ab-check');
-    if(check)check.disabled=!t.trim();
-    if(el('ab-meter'))el('ab-meter').innerHTML=meter(count(run),run.ids.length);
-  }
-  function pick(index){
-    if(locked())return;
-    const id=current();
-    storeDraft(id,questions[id].choices[index]);question(false);
-  }
-  function move(index,remove){
-    if(locked())return;
-    const id=current(), words=run.draft[id]||[];
-    if(remove)words.splice(index,1);else if(!words.includes(index))words.push(index);
-    storeDraft(id,words);question(false);
-  }
-  function check(){
-    if(locked()||run.mode!=='train')return;
-    const id=current(),v=value(questions[id]);
-    if(!v)return notify('أكمل الإجابة أولًا يا بطل.');
-    run.a[id]=v;
-    saved().last[id]=v;
-    save();question(false);
-    if(correct(id,v))cheer();
-    root.querySelector('.feedback')?.scrollIntoView({block:'nearest'});
-  }
-  function inputs(q,show){
-    const id=q.id, v=show?run.a[id]:value(q);
-    if(q.choices.length){
-      const compact=q.choices.length>3;
-      return `<div class="${compact?'ab-options':''}" dir="ltr">${q.choices.map((option,j)=>{
-        const chosen=option===v,yes=correct(id,option);
-        const style=show?(yes?'ok':chosen?'no':''):chosen?'chosen':'';
-        return `<div class="choice"><button class="pick ${style}" aria-pressed="${chosen}" lang="en" ${show?'disabled':''} onclick="book.pick(${j})">
-          <span class="letter">${String.fromCharCode(65+j)}</span><span>${esc(option)}</span>${show&&yes?' ✓':show&&chosen?' ✗':''}</button>
-          ${compact?'':voice(option)}</div>`;
-      }).join('')}</div>`;
-    }
-    if(show)return '';
-    if(q.words.length){
-      const used=run.draft[id]||[];
-      return `<div class="dash middle" dir="ltr">${used.map((j,i)=>btn('book.move('+i+',true)',esc(q.words[j]),'token primary')).join('')||'<span class="small">…</span>'}</div>
-        <div class="middle ab-bank" dir="ltr">${q.words.map((w,j)=>used.includes(j)?'':btn('book.move('+j+',false)',esc(w),'token')).join('')}</div>`;
-    }
-    return `<textarea id="ab-written" lang="en" dir="ltr" rows="2" spellcheck="false" autocorrect="off" autocomplete="off" placeholder="Write your sentence …" aria-label="اكتب إجابتك" oninput="book.typeAnswer(this.value)">${esc(run.draft[id]||'')}</textarea>`;
-  }
-  function question(scroll=true){
-    const id=current(),q=questions[id],show=locked(),test=run.mode==='test'&&!run.done;
-    const readingOpen=!scroll&&root.querySelector('.ab-story')?.open;
-    const stemText=stem(q), last=run.i===run.ids.length-1, name=levels[q.level-1].name;
-    const ask=q.words.length?'Put the words in order.':q.task;
-    const flag=btn('book.flag()',svg('flagIcon')+(run.flags[id]?' معلّم':' علّم السؤال'),run.flags[id]?'gold':'');
-    const submit=run.done?'book.result()':'book.submit()';
-    const next=last?submit:'book.jump('+(run.i+1)+')';
-    const verify=!show&&!test?`<button class="gold wide" id="ab-check" onclick="book.check()" ${value(q)?'':'disabled'}>تحقّق من الإجابة ✓</button>`:'';
-    render(`<div class="line wrap"><h3>${run.retry?'إعادة الأخطاء • ':''}${name}</h3><div class="row">
-      ${btn('book.map()','الخريطة')}<bdi class="count">${run.i+1} / ${run.ids.length}</bdi></div></div>
-      <div id="ab-meter">${meter(count(run),run.ids.length)}</div>
-      <div class="line wrap"><span class="small">${run.done?'مراجعة':modeName(run)} · ${en('AB '+q.page)}</span>
-        ${run.done?back():flag}</div>
-      <article class="panel ab-panel"><div class="line" dir="ltr"><div class="ask">${ask}</div>${voice(ask)}</div>
-      <p class="small ab-guide">${instructions[q.task]}</p>${context(q,test)}
-      ${stemText?`<div class="question" dir="ltr" lang="en"><span>${stemText}</span>${voice(q.prompt)}</div>`:''}
-      ${inputs(q,show)}${verify}
-      ${show?correction(id,run.a[id],correct(id,run.a[id])):''}
-      ${test?'<p class="small">تقدر تعدّل إجابتك قبل التسليم.</p>':''}</article>
-      <div class="line wrap"><button onclick="book.jump(${run.i-1})" ${run.i?'':'disabled'}>→ السابق</button>
-      ${last?'':btn(submit,run.done?'النتيجة':'إنهاء','link')}
-      ${btn(next,last?(run.done?'النتيجة':'تسليم'):'التالي ←','primary')}</div>
-      <div class="middle ab-return">${back()}</div>`,scroll);
-    if(readingOpen && root.querySelector('.ab-story'))root.querySelector('.ab-story').open=true;
-  }
-  function jump(i){
-    if(!Number.isInteger(i)||i<0||i>=run.ids.length)return;
-    run.i=i;save();question();
-  }
-  function flag(){
-    if(run.done)return;
-    const id=current();
-    run.flags[id]=!run.flags[id];save();question(false);
-  }
-  function map(){
-    const hide=run.mode==='test'&&!run.done;
-    const groups=[...new Set(run.ids.map(id=>questions[id].page))];
-    const grid=groups.map(p=>{
-      const numbers=run.ids.map((id,i)=>{
-        if(questions[id].page!==p)return '';
-        const status=own(run.a,id)?hide?'marked':correct(id,run.a[id])?'ok':'no':run.done?'no':'';
-        return btn('book.jump('+i+')',i+1,[run.i===i?'now':'',run.flags[id]?'flag':'',status].join(' '));
-      }).join('');
-      return `<h3>${en('AB '+p)}</h3><div class="numbers">${numbers}</div>`;
-    }).join('');
-    modal('خريطة الأسئلة',`<p class="small">النقطة الصفراء للمراجعة. ${hide?'الأخضر سؤال أجبت عنه.':'الأخضر صحيح والأحمر يحتاج مراجعة.'} ${run.done?'':'الأبيض سؤال متروك.'}</p>${grid}`);
-  }
-  function submit(){
-    const missing=run.ids.length-count(run);
-    const unchecked=run.ids.filter(id=>!own(run.a,id)&&run.draft[id]?.length).length;
-    const flagged=run.ids.filter(id=>run.flags[id]).length;
-    modal('تسلّم إجاباتك؟',`<p>أجبت عن ${count(run)} من ${run.ids.length}. ${flagged?'عندك '+flagged+' للمراجعة.':''}</p>
-      ${missing?`<p>${unchecked?'عندك إجابات لم تُكملها أو تتحقق منها. ':''}سيُحسب المتروك ضمن الأخطاء.</p>`:''}
-      <div class="wrap ab-submit">${missing?btn('book.jump('+run.ids.findIndex(id=>!own(run.a,id))+')','أول سؤال متروك'):''}
-      ${btn('book.map()','الخريطة')+btn('book.finish()','سلّم الآن','primary')}</div>`);
-  }
-  function finish(){
-    if(run.done)return;
-    run.done=true;
-    const data=saved(),score=run.ids.length-wrong(run).length;
-    // Never overwrite a submitted mark with an unchecked draft.
-    run.ids.forEach(id=>{if(run.mode==='test'||!own(run.a,id))data.last[id]=run.a[id]||''});
-    if(!run.retry)data.best[run.n]=Math.max(data.best[run.n]||0,score);
-    save();result();if(score)cheer();
-  }
-  function result(){
-    const misses=wrong(run), total=run.ids.length, score=total-misses.length;
-    const needs=pending(run.n), marked=run.ids.filter(id=>run.flags[id]&&!misses.includes(id));
-    const review=misses.concat(marked).map(id=>{
-      const i=run.ids.indexOf(id),q=questions[id];
-      return `<div class="pair"><span>${i+1} · ${levels[q.level-1].name} ${run.flags[id]?'🚩':''}
-        <small>${!own(run.a,id)?'متروك':correct(id,run.a[id])?'صحيح':'راجع إجابتك'}</small></span>
-        ${btn('book.jump('+i+')','راجع السؤال')}</div>`;
-    }).join('');
-    render(head(run.retry?'نتيجة المراجعة':levels[run.n-1].name,back(),true)+`
-      <section class="panel center"><h1>${score===total?'🏆 الكأس لك يا عبود!':'⭐ أحسنت المحاولة يا عبود!'}</h1>
-        <div class="big" dir="ltr">${score} / ${total}</div>
-        <p>${score} صحيحة · ${count(run)-score} غير صحيحة · ${total-count(run)} متروكة</p>
-        <div class="middle ab-submit">${needs.length?reviewLink(run.n,'أعد الأخطاء المتبقية'):''}
-        ${btn('book.map()','راجع الإجابات')}${link('activity','جولات الكتاب','primary')}</div>
-      </section><section class="panel">
-        ${[...new Set(run.ids.map(id=>questions[id].page))].map(page=>{
-          const ids=run.ids.filter(id=>questions[id].page===page), good=ids.filter(id=>correct(id,run.a[id])).length;
-          return `<div class="line"><strong>${en('AB '+page)}</strong><bdi>${good} / ${ids.length}</bdi></div>${meter(good,ids.length)}`;
-        }).join('')}
-        <div class="wrap">${run.n&&pending(0).length>needs.length?reviewLink(0,'أعد أخطاء الأقسام الأربعة','hot'):''}
-        ${run.retry?(run.n&&saved().sessions[run.n]?.done?link('round-'+run.n,'النتيجة الأصلية'):back()):btn('book.reset('+run.n+')','محاولة جديدة')}</div>
-      </section>
-      ${review?head('أخطاء المحاولة والأسئلة المعلّمة')+review:''}`);
   }
   // A diagram for each picture prompt. Locations in exercise 3 are independent
   // of the city in exercise 1. A front building must sit below the one behind.
@@ -476,5 +221,291 @@ const book = (() => {
       case 'Fire trucks':return truck(-29,-8)+truck(28,0);
     }
   }
-  return {tile, stars, open, start, reset, retry, list, round, pick, move, typeAnswer, check, jump, flag, map, submit, finish, result};
+
+  return makeWorkbook({
+    name:'تمارين الكتاب', label:'AB', routeName:'activity', roundName:'round', controller:'book',
+    levels, questions, instructions, saved, stem, context, hintFor,
+    eyebrow:'ABOUD’S GRAMMAR QUEST', icon:'🎮', tint:'#c9f1e5',
+    title:'Activity Book', range:'14–15 · 26–27 · 33–34'
+  });
 })();
+
+// Both workbooks use the same interaction, scoring, map and review flows.
+// Each owns its own question IDs, sessions and route names.
+function makeWorkbook({
+  name, label, routeName, roundName, controller, levels, questions, instructions,
+  saved, stem, context, hintFor, eyebrow, icon, tint, title, range,
+  lesson=()=>'', customInputs, buildAnswer
+}) {
+  const ref = q => label+' '+q.page+(q.ref?' · '+q.ref:'');
+  const action = (fn, args='') => controller+'.'+fn+'('+args+')';
+  const idsFor = n => questions.filter(q=>!n||q.level===n).map(q=>q.id);
+  const clean = s => String(s||'').toLowerCase().replace(/[’‘']/g,'')
+    .replace(/\bwhere is\b/g,'wheres').replace(/\bit is\b/g,'its')
+    .replace(/[.?!,]/g,'').replace(/\s+/g,' ').trim();
+  const correct = (id,value) => {
+    const q=questions[id];
+    return q.accept ? q.accept(value) : clean(q.answer)===clean(value);
+  };
+  const count = s => s.ids.filter(id=>own(s.a,id)).length;
+  const wrong = s => s.ids.filter(id=>!correct(id,s.a[id]));
+  const modeName = s => s.retry?'إعادة الأخطاء':s.mode==='test'?'اختبار':'تدريب';
+  const pending = n => idsFor(n).filter(id=>own(saved().last,id)&&!correct(id,saved().last[id]));
+  const stars = () => idsFor(0).filter(id=>correct(id,saved().last[id])).length;
+  const back = () => link(routeName,name+' ←','link');
+  const pages = n => levels[n-1].pages.join('–');
+  const reviewLink = (n,text,c='gold') => btn(action('retry',n),text+' ('+pending(n).length+')',c);
+  const tile = () => `<button class="tile ab-tile" onclick="go('${routeName}')">
+    <span class="stamp" style="--tint:${tint}">${icon}</span><span><b>${name} • ${en(title)}</b>
+    <small>${en(range)}</small></span>
+    <span class="ab-tile-end">${pending(0).length?'للمراجعة '+pending(0).length+' · ':''}تدريب أو اختبار ←</span></button>`;
+
+  function open(n=0) {
+    if(levels[n-1])return ready(n);
+    const missed = pending(0).length;
+    const cards=levels.map((l,i)=>{
+      const k=i+1, s=saved().sessions[k], ids=idsFor(k), missed=pending(k).length;
+      const done=s?count(s):ids.filter(id=>own(saved().last,id)).length;
+      return `<button class="exam" onclick="go('${routeName}-${k}')" style="--c:${colors[i]||'#9b4b25'};--tint:${tints[i]||'#ffeada'}">
+        <div class="line"><div class="row"><span class="num">${l.icon}</span><div><b>${l.name}</b><small dir="ltr">${l.title}</small></div></div>
+        <strong>${s?.done?'النتيجة':s?'أكمل':'ابدأ'} ←</strong></div>
+        ${meter(done,ids.length)}
+        <div class="line small"><bdi>${label} ${pages(k)}</bdi><span>${s?modeName(s):'تدريب أو اختبار'}</span><bdi>${done} / ${ids.length}</bdi></div>
+        ${missed?'<div class="ab-needed">للمراجعة · '+missed+'</div>':''}</button>`;
+    }).join('');
+    const next=levels.findIndex((l,i)=>!saved().sessions[i+1]?.done)+1||1;
+    const active=saved().sessions[next];
+    render(`<section class="hero ab-hero"><div class="desc"><span class="eyebrow">${eyebrow}</span>
+      <h1>${name}</h1><p>أربع جولات يا عبود! اختر تدريبًا أو اختبارًا واجمع النجوم.</p>
+      <div class="wrap">${link(routeName+'-'+next,active&&!active.done?'أكمل جولتك':'اختر '+levels[next-1].name,'primary')}
+      ${missed?reviewLink(0,'أعد أخطاءك'):link('','كأس عبود','gold')}</div></div>
+      <svg class="illustration" viewBox="0 0 340 226"><use href="#cup"/></svg></section>
+      ${head('جولات الكتاب',`<span class="score">${svg('star')} ${en(stars()+' / '+questions.length)}</span>`)}
+      <div class="grid ab-grid">${cards}</div>
+      <div class="line wrap ab-review">${link('','رجوع إلى كأس عبود','link')}
+      ${missed?btn(action('list',0),'مراجعة الأخطاء في الأقسام الأربعة ('+missed+')','hot'):'<span class="small">ستظهر هنا الأسئلة التي تحتاج إلى مراجعة.</span>'}</div>`,true,true);
+  }
+  function ready(n){
+    const l=levels[n-1],s=saved().sessions[n],ids=idsFor(n),missed=pending(n).length;
+    let actions=modeButtons(action("start",n+",'train'"),action("start",n+",'test'"));
+    if(s)actions=`<div class="line wrap"><span>${modeName(s)} • ${count(s)} من ${ids.length}</span>
+      ${link(roundName+'-'+n,s.done?'شاهد النتيجة':'أكمل من سؤالك','primary')}</div>${meter(count(s),ids.length)}
+      ${btn(action('reset',n),'بدء محاولة جديدة','link')}`;
+    const tally={};
+    ids.forEach(id=>{const t=questions[id].task;tally[t]=(tally[t]||0)+1});
+    render(head(l.name,back(),true)+`<section class="panel"><div class="line"><h2>جاهز يا بطل؟</h2>${sound('Are you ready?')}</div>
+      <p>في التدريب تثبت إجابتك بعد التحقق منها. في الاختبار تقدر تعدّلها حتى تسلّم. خذ وقتك وارجع متى حبيت.</p>
+      <div class="soft">${actions}</div>
+      ${missed?`<div class="wrap">${reviewLink(n,'أعد الأخطاء')}${btn(action('list',n),'راجع التصحيح','link')}</div>`:''}
+      ${lesson(n)}
+      <div class="head"><h3>أسئلة الكتاب • ${ids.length}</h3>${chip(en(label+' '+pages(n)))}</div>
+      ${Object.entries(tally).map(([t,c])=>`<div class="pair" dir="ltr"><span lang="en">${t}</span><b>${c}</b></div>`).join('')}
+      ${saved().best[n]!=null?`<div class="score">${svg('star')} أفضل نتيجة ${en(saved().best[n]+' / '+ids.length)}</div>`:''}</section>`);
+  }
+  let run;
+  function start(n,mode,retry=false){
+    const ids=retry?pending(n):idsFor(n);
+    if(!ids.length)return go(n?routeName+'-'+n:routeName);
+    const key=retry?'R'+n:String(n);
+    saved().sessions[key]={...empty(),mode,n,retry,ids};
+    save();go(roundName+'-'+key);
+  }
+  function reset(n){
+    modal('محاولة جديدة',`<p>ستبدأ جولة جديدة في ${levels[n-1].name} فقط. تبقى أفضل نتيجة وأخطاؤك السابقة للمراجعة.</p>
+      ${modeButtons(action("start",n+",'train'"),action("start",n+",'test'"))}${btn('pop.close()','إلغاء')}`);
+  }
+  function retry(n){
+    const key='R'+n, prev=saved().sessions[key];
+    if(prev&&!prev.done&&prev.ids.filter(id=>!own(prev.a,id)||!correct(id,prev.a[id])).join()===pending(n).join()
+       &&prev.ids.some(id=>!own(prev.a,id)))return go(roundName+'-'+key);
+    start(n,'train',true);
+  }
+  function round(key){
+    if(!/^(?:[1-4]|R[0-4])$/.test(key)||!saved().sessions[key])return open();
+    run=saved().sessions[key];
+    if(run.done)result();else question();
+  }
+  function list(n){
+    const ids=pending(n);
+    modal('مراجعة الأخطاء',`<p>قارن إجابتك بالصحيحة ثم جرّب مرة ثانية.</p>
+      <div class="study">${reviewLink(n,'أعد الأخطاء')}</div>
+      ${ids.map(id=>correction(id,saved().last[id],false,true)).join('')}`);
+  }
+  const voice = t => lookup.has(t)||lookup.has(t.toLowerCase()) ? sound(t) : '';
+  function correction(id,v,yes,summary=false){
+    const q=questions[id];
+    const questionText=q.review||stem(q)||esc(q.words.length?q.prompt:q.task);
+    return `<div class="feedback ${yes?'ok':'no'}" role="status">
+      ${summary?`<span class="small">${levels[q.level-1].name} • ${en(ref(q))}</span>
+      ${q.picture||''}<p dir="ltr" lang="en">${questionText}</p>`:yes?'⭐ أحسنت يا عبود!':'خلّنا نراجعها معًا'}
+      ${yes?'':`<div>إجابتك • ${v?en(v):'بدون إجابة'}</div>`}
+      <div class="ab-answer">${q.build?(yes?'جملتك الصحيحة':'مثال على إجابة صحيحة'):'الإجابة الصحيحة'}</div>
+      <div class="line ab-key" dir="ltr" lang="en"><b>${esc(q.build&&yes?v:q.answer)}</b>${voice(q.answer)}</div>
+      <p>${hintFor(q)}</p></div>`;
+  }
+
+  const current = () => run.ids[run.i];
+  const locked = () => run.done || (run.mode==='train' && own(run.a,current()));
+  function value(q){
+    const draft=run.draft[q.id];
+    if(q.build)return buildAnswer(q,draft);
+    if(!q.words.length)return (draft||'').trim();
+    return draft?.length===q.words.length?draft.map(i=>q.words[i]).join(' ').replace(/ \?/g,'?'):'';
+  }
+  function storeDraft(id,draft){
+    run.draft[id]=draft;
+    const v=value(questions[id]);
+    if(run.mode==='test'){
+      if(v)run.a[id]=v;else delete run.a[id];
+    }
+    save();
+  }
+  function typeAnswer(t){
+    if(locked())return;
+    storeDraft(current(),t);
+    const check=el('ab-check');
+    if(check)check.disabled=!t.trim();
+    if(el('ab-meter'))el('ab-meter').innerHTML=meter(count(run),run.ids.length);
+  }
+  function pick(index){
+    if(locked())return;
+    const id=current();
+    storeDraft(id,questions[id].choices[index]);question(false);
+  }
+  function fill(part,index){
+    if(locked())return;
+    const id=current(), draft=run.draft[id]||[];
+    draft[part]=index;
+    storeDraft(id,draft);question(false);
+  }
+  function move(index,remove){
+    if(locked())return;
+    const id=current(), words=run.draft[id]||[];
+    if(remove)words.splice(index,1);else if(!words.includes(index))words.push(index);
+    storeDraft(id,words);question(false);
+  }
+  function check(){
+    if(locked()||run.mode!=='train')return;
+    const id=current(),v=value(questions[id]);
+    if(!v)return notify('أكمل الإجابة أولًا يا بطل.');
+    run.a[id]=v;
+    saved().last[id]=v;
+    save();question(false);
+    if(correct(id,v))cheer();
+    root.querySelector('.feedback')?.scrollIntoView({block:'nearest'});
+  }
+  function inputs(q,show){
+    const id=q.id, v=show?run.a[id]:value(q);
+    const custom=customInputs?.(q,v,show,run.draft[id]);
+    if(custom!=null)return custom;
+    if(q.choices.length){
+      const compact=q.choices.length>3 && !q.full;
+      return `<div class="${compact?'ab-options':''}" dir="ltr">${q.choices.map((option,j)=>{
+        const chosen=option===v,yes=correct(id,option);
+        const style=show?(yes?'ok':chosen?'no':''):chosen?'chosen':'';
+        return `<div class="choice"><button class="pick ${style}" aria-pressed="${chosen}" lang="en" ${show?'disabled':''} onclick="${controller}.pick(${j})">
+          <span class="letter">${String.fromCharCode(65+j)}</span><span>${esc(option)}</span>${show&&yes?' ✓':show&&chosen?' ✗':''}</button>
+          ${compact?'':voice(option)}</div>`;
+      }).join('')}</div>`;
+    }
+    if(show)return '';
+    if(q.words.length){
+      const used=run.draft[id]||[];
+      return `<div class="dash middle" dir="ltr">${used.map((j,i)=>btn(action('move',i+',true'),esc(q.words[j]),'token primary')).join('')||'<span class="small">…</span>'}</div>
+        <div class="middle ab-bank" dir="ltr">${q.words.map((w,j)=>used.includes(j)?'':btn(action('move',j+',false'),esc(w),'token')).join('')}</div>`;
+    }
+    return `<textarea id="ab-written" lang="en" dir="ltr" rows="2" spellcheck="false" autocorrect="off" autocomplete="off" placeholder="Write your sentence …" aria-label="اكتب إجابتك" oninput="${controller}.typeAnswer(this.value)">${esc(run.draft[id]||'')}</textarea>`;
+  }
+  function question(scroll=true){
+    const id=current(),q=questions[id],show=locked(),test=run.mode==='test'&&!run.done;
+    const expanded=scroll?null:[...root.querySelectorAll('details')].map(d=>d.open);
+    const stemText=stem(q), last=run.i===run.ids.length-1, name=levels[q.level-1].name;
+    const ask=q.ask||(q.words.length?'Put the words in order.':q.task);
+    const flag=btn(action('flag'),svg('flagIcon')+(run.flags[id]?' معلّم':' علّم السؤال'),run.flags[id]?'gold':'');
+    const submit=run.done?action('result'):action('submit');
+    const next=last?submit:action('jump',(run.i+1));
+    const verify=!show&&!test?`<button class="gold wide" id="ab-check" onclick="${controller}.check()" ${value(q)?'':'disabled'}>تحقّق من الإجابة ✓</button>`:'';
+    render(`<div class="line wrap"><h3>${run.retry?'إعادة الأخطاء • ':''}${name}</h3><div class="row">
+      ${btn(action('map'),'الخريطة')}<bdi class="count">${run.i+1} / ${run.ids.length}</bdi></div></div>
+      <div id="ab-meter">${meter(count(run),run.ids.length)}</div>
+      <div class="line wrap"><span class="small">${run.done?'مراجعة':modeName(run)} · ${en(ref(q))}</span>
+        ${run.done?back():flag}</div>
+      <article class="panel ab-panel"><div class="line" dir="ltr"><div class="ask">${ask}</div>${voice(ask)}</div>
+      <p class="small ab-guide">${q.guide||instructions[q.task]}</p>${context(q,test)}
+      ${stemText?`<div class="question" dir="ltr" lang="en"><span>${stemText}</span>${voice(q.prompt)}</div>`:''}
+      ${inputs(q,show)}${verify}
+      ${show?correction(id,run.a[id],correct(id,run.a[id])):''}
+      ${test?'<p class="small">تقدر تعدّل إجابتك قبل التسليم.</p>':''}</article>
+      <div class="line wrap"><button onclick="${controller}.jump(${run.i-1})" ${run.i?'':'disabled'}>→ السابق</button>
+      ${last?'':btn(submit,run.done?'النتيجة':'إنهاء','link')}
+      ${btn(next,last?(run.done?'النتيجة':'تسليم'):'التالي ←','primary')}</div>
+      <div class="middle ab-return">${back()}</div>`,scroll);
+    if(expanded)root.querySelectorAll('details').forEach((d,i)=>d.open=!!expanded[i]);
+  }
+  function jump(i){
+    if(!Number.isInteger(i)||i<0||i>=run.ids.length)return;
+    run.i=i;save();question();
+  }
+  function flag(){
+    if(run.done)return;
+    const id=current();
+    run.flags[id]=!run.flags[id];save();question(false);
+  }
+  function map(){
+    const hide=run.mode==='test'&&!run.done;
+    const groups=[...new Set(run.ids.map(id=>questions[id].page))];
+    const grid=groups.map(p=>{
+      const numbers=run.ids.map((id,i)=>{
+        if(questions[id].page!==p)return '';
+        const status=own(run.a,id)?hide?'marked':correct(id,run.a[id])?'ok':'no':run.done?'no':'';
+        return btn(action('jump',i),i+1,[run.i===i?'now':'',run.flags[id]?'flag':'',status].join(' '));
+      }).join('');
+      return `<h3>${en(label+' '+p)}</h3><div class="numbers">${numbers}</div>`;
+    }).join('');
+    modal('خريطة الأسئلة',`<p class="small">النقطة الصفراء للمراجعة. ${hide?'الأخضر سؤال أجبت عنه.':'الأخضر صحيح والأحمر يحتاج مراجعة.'} ${run.done?'':'الأبيض سؤال متروك.'}</p>${grid}`);
+  }
+  function submit(){
+    const missing=run.ids.length-count(run);
+    const unchecked=run.ids.filter(id=>!own(run.a,id)&&run.draft[id]?.length).length;
+    const flagged=run.ids.filter(id=>run.flags[id]).length;
+    modal('تسلّم إجاباتك؟',`<p>أجبت عن ${count(run)} من ${run.ids.length}. ${flagged?'عندك '+flagged+' للمراجعة.':''}</p>
+      ${missing?`<p>${unchecked?'عندك إجابات لم تُكملها أو تتحقق منها. ':''}سيُحسب المتروك ضمن الأخطاء.</p>`:''}
+      <div class="wrap ab-submit">${missing?btn(action('jump',run.ids.findIndex(id=>!own(run.a,id))),'أول سؤال متروك'):''}
+      ${btn(action('map'),'الخريطة')+btn(action('finish'),'سلّم الآن','primary')}</div>`);
+  }
+  function finish(){
+    if(run.done)return;
+    run.done=true;
+    const data=saved(),score=run.ids.length-wrong(run).length;
+    // Never overwrite a submitted mark with an unchecked draft.
+    run.ids.forEach(id=>{if(run.mode==='test'||!own(run.a,id))data.last[id]=run.a[id]||''});
+    if(!run.retry)data.best[run.n]=Math.max(data.best[run.n]||0,score);
+    save();result();if(score)cheer();
+  }
+  function result(){
+    const misses=wrong(run), total=run.ids.length, score=total-misses.length;
+    const needs=pending(run.n), marked=run.ids.filter(id=>run.flags[id]&&!misses.includes(id));
+    const review=misses.concat(marked).map(id=>{
+      const i=run.ids.indexOf(id),q=questions[id];
+      return `<div class="pair"><span>${i+1} · ${levels[q.level-1].name} ${run.flags[id]?'🚩':''}
+        <small>${!own(run.a,id)?'متروك':correct(id,run.a[id])?'صحيح':'راجع إجابتك'}</small></span>
+        ${btn(action('jump',i),'راجع السؤال')}</div>`;
+    }).join('');
+    render(head(run.retry?'نتيجة المراجعة':levels[run.n-1].name,back(),true)+`
+      <section class="panel center"><h1>${score===total?'🏆 الكأس لك يا عبود!':'⭐ أحسنت المحاولة يا عبود!'}</h1>
+        <div class="big" dir="ltr">${score} / ${total}</div>
+        <p>${score} صحيحة · ${count(run)-score} غير صحيحة · ${total-count(run)} متروكة</p>
+        <div class="middle ab-submit">${needs.length?reviewLink(run.n,'أعد الأخطاء المتبقية'):''}
+        ${btn(action('map'),'راجع الإجابات')}${link(routeName,'جولات الكتاب','primary')}</div>
+      </section><section class="panel">
+        ${[...new Set(run.ids.map(id=>questions[id].page))].map(page=>{
+          const ids=run.ids.filter(id=>questions[id].page===page), good=ids.filter(id=>correct(id,run.a[id])).length;
+          return `<div class="line"><strong>${en(label+' '+page)}</strong><bdi>${good} / ${ids.length}</bdi></div>${meter(good,ids.length)}`;
+        }).join('')}
+        <div class="wrap">${run.n&&pending(0).length>needs.length?reviewLink(0,'أعد أخطاء الأقسام الأربعة','hot'):''}
+        ${run.retry?(run.n&&saved().sessions[run.n]?.done?link(roundName+'-'+run.n,'النتيجة الأصلية'):back()):btn(action('reset',run.n),'محاولة جديدة')}</div>
+      </section>
+      ${review?head('أخطاء المحاولة والأسئلة المعلّمة')+review:''}`);
+  }
+  return {tile, stars, open, start, reset, retry, list, round, pick, fill, move, typeAnswer, check, jump, flag, map, submit, finish, result};
+}

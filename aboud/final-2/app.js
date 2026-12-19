@@ -11,7 +11,7 @@ const own=(o,k)=>Object.prototype.hasOwnProperty.call(o,k);
 const empty=()=>({a:{},flags:{},i:0,done:false,mode:'',draft:{}}),key='aboud-cup-final-2-v1';
 let mem={sets:{},best:{},write:{},read:{},speak:{}};try{Object.assign(mem,JSON.parse(localStorage.getItem(key)||'{}'))}catch{}
 function save(){try{localStorage.setItem(key,JSON.stringify(mem))}catch{el('status').textContent='الحفظ غير متاح في هذا المتصفح'}}
-const state=k=>mem.sets[k]??(mem.sets[k]=empty()),amt=x=>Object.keys(x.a).length,stars=()=>Object.values(mem.best).reduce((a,b)=>a+b,0)+Object.keys(mem.speak).length+Object.keys(mem.read).length+book.stars();
+const state=k=>mem.sets[k]??(mem.sets[k]=empty()),amt=x=>Object.keys(x.a).length,stars=()=>Object.values(mem.best).reduce((a,b)=>a+b,0)+Object.keys(mem.speak).length+Object.keys(mem.read).length+book.stars()+grammarBook.stars();
 const meter=(n,d)=>`<div class="meter"><span style="width:${Math.min(100,n/d*100)}%"></span></div>`;
 const head=(title,extra='',first=false)=>`<div class="head ${first?'first':''}"><h2>${title}</h2>${extra}</div>`;
 const chip=t=>`<span class="pill">${t}</span>`;
@@ -88,6 +88,7 @@ function home(){
  ${head('ملعب التدريب',`<span class="score">${svg('star')} ${stars()} نجمة</span>`)}
  <div class="grid lessons">${tiles.map(([path,ic,a,b,t])=>`<button class="tile" onclick="go('${path}')"><span class="stamp" style="--tint:${t}">${ic}</span><span><b>${a}</b><small>${b}</small></span></button>`).join('')}</div>
  ${book.tile()}
+ ${grammarBook.tile()}
  ${head('نماذج الفاينل',link('papers','أوراق للطباعة','link'))}
  <div class="grid">${cards}</div>
  <div class="line wrap" style="margin-top:14px"><p class="small">كل نموذج فيه ٣٩ سؤالًا من التحديد و١٠ إضافية، والكتابة في قسم مستقل.</p>${link('guide','تحديد المعلمة والصفحات ←','link')}</div>`,true,true)
@@ -96,7 +97,8 @@ function guide(){
  render(head('صفحات المراجعة',link('','رجوع','link'),true)+`<section class="panel"><h2 dir="ltr" lang="en">Cambridge Primary Path 2</h2>
  ${note('كتاب النشاط • Activity Book','ص ١٤–١٥ للمكان، وص ٢٦–٢٧ لظروف التكرار. ص ٣٣ لفهم قصة الحفلة والسبب والنتيجة، وص ٣٤ للضمائر. تبدأ القصة في ص ٣٢.')}
  ${note('كتاب الطالب • Student’s Book','تجد المفردات في ص ٧، ٩، ١٦، ٢٩، ٣١، ٣٨، ٥٣. راجع المكان ص ٢٣، والتكرار ص ٣٤، والضمائر ص ٤٥. وللكتابة راجع الأسماء المركّبة ص ١٥ وإبداء الرأي ص ٥٨ والأضداد ص ٥٩.')}
- ${note('كتاب القواعد • Grammar Book','حددت المعلمة ص ٦، ٧، ٨، ١٤، ١٥، ١٦، ١٧، ١٨، ١٩. النسخة المنفصلة غير متوفرة للمطابقة. أسئلة القواعد هنا تتبع التحديد وكتابَي الطالب والنشاط.')}
+ ${note('كتاب القواعد • Grammar Book','تدرّب على حروف المكان ص ٦–٨، وظروف التكرار ص ١٤–١٥، والضمائر ص ١٧–١٨، والمرادفات ص ١٩. صفحة ١٦ من التحديد غير مرفقة.')}
+ <div class="wrap">${link('activity','كتاب النشاط')}${link('gb','كتاب القواعد','primary')}</div>
  <h3>كيف نراجع؟</h3><p>ابدأ بالكلمات، ثم تدرّب على كل قاعدة. في الاختبار تُعرض النتيجة عند التسليم. انسخ جملة على السطر الإنجليزي واكتب ثلاث جمل رأي. الإملاء والمحادثة والقصص الجديدة للتدريب الإضافي. الدرجات هنا للتدريب فقط.</p></section>`)
 }
 function papers(){render(head('أوراق المراجعة','',true)+`<section class="panel"><h2>نسخة عبود</h2><p>ثلاثة نماذج مع مساحة للكتابة على السطر الإنجليزي. شغّل الإملاء قبل حلّ الأسئلة الإضافية.</p><div class="wrap" style="margin:14px 0"><a class="btn primary" target="_blank" rel="noopener" href="Aboud-English-Final.pdf">النماذج الثلاثة PDF</a><a class="btn" target="_blank" rel="noopener" href="Aboud-English-Key.pdf">مفتاح التصحيح PDF</a></div>
@@ -308,6 +310,8 @@ function result(){
 function route(){
  let [p,a]=location.hash.slice(1).split('-'),j=Number(a||0);if(!Number.isInteger(j)||j<0)j=0;
  switch(p){
+ case 'gb':return grammarBook.open(j);
+ case 'gbround':return grammarBook.round(a);
  case 'activity':return book.open(j);
  case 'round':return book.round(a);
  case 'model':return modelPage(j%3);case 'guide':return guide();case 'papers':return papers();case 'words':return words();case 'grammar':return grammar(j%4);case 'read':return reading(j%3);case 'write':return writing(j%3);case 'speak':return speaking(j%9);
