@@ -87,6 +87,7 @@ function home(){
  render(`<section class="hero"><div class="desc"><span class="eyebrow">GRADE 2 &nbsp; / &nbsp; TERM 1</span><h1>هيّا يا عبود!</h1><p>راجع الكلمات، حلّ الأسئلة واجمع النجوم.</p><div class="wrap">${link('words','ابدأ بالكلمات '+svg('audio'),'primary')+link('model-0','جرّب النموذج A','gold')}</div></div><svg class="illustration" viewBox="0 0 340 226"><use href="#cup"/></svg></section>
  ${head('ملعب التدريب',`<span class="score">${svg('star')} ${stars()} نجمة</span>`)}
  <div class="grid lessons">${tiles.map(([path,ic,a,b,t])=>`<button class="tile" onclick="go('${path}')"><span class="stamp" style="--tint:${t}">${ic}</span><span><b>${a}</b><small>${b}</small></span></button>`).join('')}</div>
+ <a class="tile" href="activity-games.html" style="display:flex;margin:16px 0;text-decoration:none"><span class="stamp" style="--tint:#c9f1e5">🎮</span><span><b>Activity Book Games • تمارين الكتاب</b><small>14–15 · 26–27 · 33–34</small></span></a>
  ${head('نماذج الفاينل',link('papers','أوراق للطباعة','link'))}
  <div class="grid">${cards}</div>
  <div class="line wrap" style="margin-top:14px"><p class="small">كل نموذج فيه ٣٩ سؤالًا من التحديد و١٠ إضافية، والكتابة في قسم مستقل.</p>${link('guide','تحديد المعلمة والصفحات ←','link')}</div>`,true,true)
