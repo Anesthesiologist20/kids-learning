@@ -132,7 +132,7 @@ function article(){
 }
 function drawQ(scroll=false){
  let q=tests[m][idx],list=qList(),n=list.indexOf(idx),last=n===list.length-1,lock=locked(),isRight=correct(q,draft);
- let body='<div class="row"><div class="sm">'+q.h+'</div>'+playBtn(q.read,q.s===2?"استمعي للكلمة":"استمعي للسؤال")+'</div><div class="prompt">'+htmlBlank(q.t)+'</div>';
+ let body=q.s===2?phonicsQuestion(q):'<div class="row"><div class="sm">'+q.h+'</div>'+playBtn(q.read,"استمعي للسؤال")+'</div><div class="prompt">'+htmlBlank(q.t)+'</div>';
  if(q.choices.length){
  body+=q.choices.map((opt,i)=>'<div class="answer"><button '+(lock?'disabled':'')+' class="pick '+(lock?(opt===q.a?"yes":opt===draft?"no":""):draft===opt?"picked":"")+'" aria-pressed="'+(draft===opt)+'" onclick="pick('+i+')"><b>'+String.fromCharCode(i+65)+'</b><span>'+esc(opt)+'</span>'+(lock&&opt===q.a?' ✓':'')+'</button>'+(q.s===2?'':playBtn(opt,'استمعي للخيار '+String.fromCharCode(i+65)))+'</div>').join("");
  }else body+='<input aria-label="Type your answer" id="typed" class="entry" dir="ltr" maxlength="55" spellcheck="false" autocomplete="off" autocorrect="off" autocapitalize="off" value="'+esc(draft)+'" placeholder="Type your answer…" '+(lock?"disabled":"")+' oninput="typing(this.value)" onkeydown="if(event.key===\'Enter\')primaryAction()">';
@@ -241,10 +241,7 @@ function study(tab){
  ["67 · Past habits","لعادة كانت تحدث في الماضي وانتهت، نكتب used to. مع did أو didn't نحذف حرف d من used، والفعل الذي يأتي بعد to يبقى في صورته الأساسية.","used to / didn't use to + base verb","I used to walk to school.","I didn't use to swim.","Did you use to play outside?"],
  ["78 · Ever and never","نسأل بـ ever بمعنى «هل سبق؟». ونضع never بين have أو has والتصريف الثالث بمعنى «لم يحدث أبدًا». لا نضيف not معها.","have / has + never + past participle","Has she ever ridden a camel?","I have never tried it."]
  ].map(([t,d,pattern,...rows])=>'<div class="panel"><h3 dir="ltr">SB '+t+'</h3><div class="rule"><p>'+d+'</p></div><div class="note" dir="ltr">'+pattern+'</div>'+readLines(rows.map(t=>[t]))+'</div>').join("")+'<div class="panel"><h3>صيغ الأفعال</h3><p class="sm">الفعل الأساسي ← الماضي ← التصريف الثالث</p><div dir="ltr" class="layer">'+["be → was / were → been","fly → flew → flown","eat → ate → eaten","catch → caught → caught","see → saw → seen","make → made → made","write → wrote → written","ride → rode → ridden","drink → drank → drunk","swim → swam → swum","do → did → done","try → tried → tried","stay → stayed → stayed","play → played → played"].map(s=>'<span class="chip">'+s+'</span>').join("")+'</div></div>';
- if(tab===2)body=[["oa","ow","oe"],["ue","ew","oo"]].map((letters,k)=>'<div class="panel"><h3 dir="ltr">SB '+(k?79:57)+' · Long '+(k?"U":"O")+'</h3><p class="sm">اسمعي كل كلمة، ولاحظي الحرفين باللون البنفسجي.</p>'+letters.map(a=>{
- let words=[...new Map(bank.ph.filter(([w])=>phrule(w)===a)).entries()];
- return '<div class="sectionTitle row"><button class="btn mini soft" onclick="talk('+playList(words.map(r=>r[0]))+',this)">'+icon('audio')+' استمعي للمجموعة</button><h2>'+a+'</h2></div>'+words.map(([w,ar])=>'<div dir="ltr" class="readLine">'+playBtn(w)+'<span>'+w.replace(a,'<b class="tag">'+a+'</b>')+'</span><small dir="rtl">'+ar+'</small></div>').join("")
- }).join("")+'</div>').join("");
+ if(tab===2)body=phonicsReview();
  paint('study',sectionHeading('مراجعة الكتاب')+'<div class="tabs" dir="ltr">'+headers.map((h,i)=>'<button onclick="study('+i+')" class="btn '+(i===tab?"primary":"ghost")+'">'+h+'</button>').join("")+'</div>'+body+'<button class="btn primary layer" onclick="home()">عودة إلى النماذج</button>')
 }
 const tasks=[
@@ -282,3 +279,4 @@ const queryParams=new URLSearchParams(window.location.search);
 const selectedModel=queryParams.get("model");
 if(["1","2","3"].includes(selectedModel))openSet(Number(selectedModel)-1);
 else if(queryParams.get("view")==="words")study(0);
+else if(queryParams.get("view")==="phonics")study(2);

@@ -35,3 +35,53 @@ footer{border-top:1px dashed #bdcdcc;margin-top:26px;padding:16px 0;font-size:13
 .map .tile{min-height:38px}.sm,small{font-size:13px}.readLine{font-size:17px}.prompt{margin:13px 0 15px}.r{gap:6px}.bar .tophome{width:34px}.kicker{font-size:11px}.sectionTitle{padding-top:3px}}
 @media(max-width:365px){.card{grid-template-columns:28% 1fr}.sound{padding:7px}.tophome{display:none}.hero h1{font-size:21px}.start .btn{font-size:13px}.number{font-size:10px}.section h2{font-size:16px}.slab .btn{font-size:14px}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+/* Picture dictionary and audio clues for SB 57 and 79 */
+.ph-tip{color:var(--muted);font-size:15px}
+.ph-links{display:flex;gap:clamp(5px,1vw,10px);margin:12px 0 18px}
+.ph-links button,.ph-group h2{font:bold 22px/1.15 Arial,sans-serif;color:var(--violet);background:#f0ebff;border:1px solid #e1d8fc;border-radius:14px;padding:8px 0;text-align:center}
+.ph-links button{flex:1;max-width:84px;min-height:44px;box-shadow:0 2px 0 #e3dbff}
+.ph-links button:nth-child(n+4){background:#e1f6f2;border-color:#c4eae3;color:var(--teal);box-shadow:0 2px 0 #ccebe4}
+.ph-heading{border-bottom:1px solid var(--line);padding-bottom:12px}
+.ph-heading h3{font-size:24px}
+.ph-group{scroll-margin-top:8px;margin-top:18px}
+.ph-group h2{width:56px;border:0}
+.ph-group+.ph-group{border-top:1px dashed #cbdcde;padding-top:18px;margin-top:22px}
+.ph-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-top:13px}
+.ph-card{display:flex;align-items:center;gap:14px;padding:14px;border:1px solid #dbe7e7;border-radius:20px;background:#fff;box-shadow:0 3px 0 #edf5f3}
+.ph-card h3{font:bold clamp(20px,2vw,25px)/1.45 Arial,sans-serif}
+.ph-card .tag{padding:1px 2px}
+.ph-card .translation{font-size:15px;font-weight:600;text-align:left;line-height:1.45;margin-top:4px}
+.ph-picture{flex:none;align-self:center;width:clamp(88px,9vw,110px);border:0;box-shadow:none;padding:0}
+.ph-picture img{border-radius:inherit}
+.ph-picture .round{bottom:-1px;left:-3px}
+.ph-question{display:flex;align-items:center;justify-content:center;gap:clamp(18px,4vw,42px);margin:0 0 20px;min-height:120px}
+.ph-question .ph-picture{width:clamp(120px,26vw,180px);padding:7px;border:1px solid var(--line);box-shadow:0 3px 0 #edf5f3}
+.ph-question .prompt{font-size:clamp(23px,4.7vw,38px);line-height:1.25;margin:6px 0 0;overflow-wrap:normal;white-space:nowrap}
+.ph-question .sm{font-size:clamp(14px,2vw,18px);font-weight:600;line-height:1.45}
+.ph-question .blank{padding:0 3px;letter-spacing:-1px}
+.ph-question .round{width:39px;height:39px;bottom:-5px}
+.ph-question .round svg{width:21px}
+.ph-picture.live{box-shadow:0 0 0 3px #dcd1ff;border-color:var(--violet)}
+@media(max-width:940px){.ph-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:590px){
+ .ph-tip{font-size:14px}
+ .ph-grid{gap:10px}
+ .ph-unit{padding:13px}
+ .ph-heading h3{font-size:21px}
+ .ph-card{flex-direction:column;gap:8px;text-align:center;padding:10px 4px;border-radius:16px}
+ .ph-card .translation{text-align:center;margin-top:1px;font-size:14px}
+ .ph-card .ph-picture{width:min(28vw,122px)}
+ .ph-card h3{font-size:clamp(19px,5.4vw,23px)}
+ .ph-question{gap:14px;margin-bottom:16px}
+ .ph-question .ph-picture{width:34%;padding:3px}
+ .ph-question .round{width:33px;height:33px}
+ .ph-question .prompt{font-size:clamp(23px,6.5vw,31px)}
+ .ph-question .sm{max-width:185px}
+}
+@media(max-width:365px){
+ .ph-unit{padding:10px}
+ .ph-grid{gap:8px}
+ .ph-question .sm{max-width:135px;font-size:13px}
+ .ph-question .prompt{font-size:21px}
+}
