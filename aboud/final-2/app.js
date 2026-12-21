@@ -11,7 +11,7 @@ const own=(o,k)=>Object.prototype.hasOwnProperty.call(o,k);
 const empty=()=>({a:{},flags:{},i:0,done:false,mode:'',draft:{}}),key='aboud-cup-final-2-v1';
 let mem={sets:{},best:{},write:{},read:{},speak:{}};try{Object.assign(mem,JSON.parse(localStorage.getItem(key)||'{}'))}catch{}
 function save(){try{localStorage.setItem(key,JSON.stringify(mem))}catch{el('status').textContent='الحفظ غير متاح في هذا المتصفح'}}
-const state=k=>mem.sets[k]??(mem.sets[k]=empty()),amt=x=>Object.keys(x.a).length,stars=()=>Object.values(mem.best).reduce((a,b)=>a+b,0)+Object.keys(mem.speak).length+Object.keys(mem.read).length+book.stars()+grammarBook.stars();
+const state=k=>mem.sets[k]??(mem.sets[k]=empty()),amt=x=>Object.keys(x.a).length,stars=()=>Object.values(mem.best).reduce((a,b)=>a+b,0)+Object.keys(mem.speak).length+Object.keys(mem.read).length+book.stars()+grammarBook.stars()+revision.stars();
 const meter=(n,d)=>`<div class="meter"><span style="width:${Math.min(100,n/d*100)}%"></span></div>`;
 const head=(title,extra='',first=false)=>`<div class="head ${first?'first':''}"><h2>${title}</h2>${extra}</div>`;
 const chip=t=>`<span class="pill">${t}</span>`;
@@ -89,6 +89,7 @@ function home(){
  <div class="grid lessons">${tiles.map(([path,ic,a,b,t])=>`<button class="tile" onclick="go('${path}')"><span class="stamp" style="--tint:${t}">${ic}</span><span><b>${a}</b><small>${b}</small></span></button>`).join('')}</div>
  ${book.tile()}
  ${grammarBook.tile()}
+ ${revision.tile()}
  ${head('نماذج الفاينل',link('papers','أوراق للطباعة','link'))}
  <div class="grid">${cards}</div>
  <div class="line wrap" style="margin-top:14px"><p class="small">كل نموذج فيه ٣٩ سؤالًا من التحديد و١٠ إضافية، والكتابة في قسم مستقل.</p>${link('guide','تحديد المعلمة والصفحات ←','link')}</div>`,true,true)
@@ -310,6 +311,8 @@ function result(){
 function route(){
  let [p,a]=location.hash.slice(1).split('-'),j=Number(a||0);if(!Number.isInteger(j)||j<0)j=0;
  switch(p){
+ case 'revision':return revision.open(j);
+ case 'revround':return revision.round(a);
  case 'gb':return grammarBook.open(j);
  case 'gbround':return grammarBook.round(a);
  case 'activity':return book.open(j);

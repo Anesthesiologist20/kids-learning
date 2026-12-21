@@ -230,12 +230,13 @@ const book = (() => {
   });
 })();
 
-// Both workbooks use the same interaction, scoring, map and review flows.
+// All workbooks use the same interaction, scoring, map and review flows.
 // Each owns its own question IDs, sessions and route names.
 function makeWorkbook({
   name, label, routeName, roundName, controller, levels, questions, instructions,
   saved, stem, context, hintFor, eyebrow, icon, tint, title, range,
-  lesson=()=>'', customInputs, buildAnswer
+  lesson=()=>'', customInputs, buildAnswer,
+  roundsTitle='جولات الكتاب', questionsTitle='أسئلة الكتاب', source=''
 }) {
   const ref = q => label+' '+q.page+(q.ref?' · '+q.ref:'');
   const action = (fn, args='') => controller+'.'+fn+'('+args+')';
@@ -280,8 +281,8 @@ function makeWorkbook({
       <div class="wrap">${link(routeName+'-'+next,active&&!active.done?'أكمل جولتك':'اختر '+levels[next-1].name,'primary')}
       ${missed?reviewLink(0,'أعد أخطاءك'):link('','كأس عبود','gold')}</div></div>
       <svg class="illustration" viewBox="0 0 340 226"><use href="#cup"/></svg></section>
-      ${head('جولات الكتاب',`<span class="score">${svg('star')} ${en(stars()+' / '+questions.length)}</span>`)}
-      <div class="grid ab-grid">${cards}</div>
+      ${head(roundsTitle,`<span class="score">${svg('star')} ${en(stars()+' / '+questions.length)}</span>`)}
+      <div class="grid ab-grid">${cards}</div>${source}
       <div class="line wrap ab-review">${link('','رجوع إلى كأس عبود','link')}
       ${missed?btn(action('list',0),'مراجعة الأخطاء في الأقسام الأربعة ('+missed+')','hot'):'<span class="small">ستظهر هنا الأسئلة التي تحتاج إلى مراجعة.</span>'}</div>`,true,true);
   }
@@ -298,7 +299,7 @@ function makeWorkbook({
       <div class="soft">${actions}</div>
       ${missed?`<div class="wrap">${reviewLink(n,'أعد الأخطاء')}${btn(action('list',n),'راجع التصحيح','link')}</div>`:''}
       ${lesson(n)}
-      <div class="head"><h3>أسئلة الكتاب • ${ids.length}</h3>${chip(en(label+' '+pages(n)))}</div>
+      <div class="head"><h3>${questionsTitle} • ${ids.length}</h3>${chip(en(label+' '+pages(n)))}</div>
       ${Object.entries(tally).map(([t,c])=>`<div class="pair" dir="ltr"><span lang="en">${t}</span><b>${c}</b></div>`).join('')}
       ${saved().best[n]!=null?`<div class="score">${svg('star')} أفضل نتيجة ${en(saved().best[n]+' / '+ids.length)}</div>`:''}</section>`);
   }
@@ -334,14 +335,15 @@ function makeWorkbook({
   const voice = t => lookup.has(t)||lookup.has(t.toLowerCase()) ? sound(t) : '';
   function correction(id,v,yes,summary=false){
     const q=questions[id];
+    const sample=q.sample??q.build;
     const questionText=q.review||stem(q)||esc(q.words.length?q.prompt:q.task);
     return `<div class="feedback ${yes?'ok':'no'}" role="status">
       ${summary?`<span class="small">${levels[q.level-1].name} • ${en(ref(q))}</span>
       ${q.picture||''}<p dir="ltr" lang="en">${questionText}</p>`:yes?'⭐ أحسنت يا عبود!':'خلّنا نراجعها معًا'}
       ${yes?'':`<div>إجابتك • ${v?en(v):'بدون إجابة'}</div>`}
-      <div class="ab-answer">${q.build?(yes?'جملتك الصحيحة':'مثال على إجابة صحيحة'):'الإجابة الصحيحة'}</div>
-      <div class="line ab-key" dir="ltr" lang="en"><b>${esc(q.build&&yes?v:q.answer)}</b>${voice(q.answer)}</div>
-      <p>${hintFor(q)}</p></div>`;
+      <div class="ab-answer">${sample?(yes?'جملتك الصحيحة':'مثال على إجابة صحيحة'):'الإجابة الصحيحة'}</div>
+      <div class="line ab-key" dir="ltr" lang="en"><b>${esc(sample&&yes?v:q.answer)}</b>${voice(sample&&yes?v:q.answer)}</div>
+      <p>${hintFor(q,v)}</p></div>`;
   }
 
   const current = () => run.ids[run.i];
@@ -350,7 +352,9 @@ function makeWorkbook({
     const draft=run.draft[q.id];
     if(q.build)return buildAnswer(q,draft);
     if(!q.words.length)return (draft||'').trim();
-    return draft?.length===q.words.length?draft.map(i=>q.words[i]).join(' ').replace(/ \?/g,'?'):'';
+    if(draft?.length!==q.words.length)return '';
+    const sentence=draft.map(i=>q.words[i]).join(' ').replace(/ \?/g,'?');
+    return q.format?q.format(sentence):sentence;
   }
   function storeDraft(id,draft){
     run.draft[id]=draft;
@@ -496,7 +500,7 @@ function makeWorkbook({
         <div class="big" dir="ltr">${score} / ${total}</div>
         <p>${score} صحيحة · ${count(run)-score} غير صحيحة · ${total-count(run)} متروكة</p>
         <div class="middle ab-submit">${needs.length?reviewLink(run.n,'أعد الأخطاء المتبقية'):''}
-        ${btn(action('map'),'راجع الإجابات')}${link(routeName,'جولات الكتاب','primary')}</div>
+        ${btn(action('map'),'راجع الإجابات')}${link(routeName,roundsTitle,'primary')}</div>
       </section><section class="panel">
         ${[...new Set(run.ids.map(id=>questions[id].page))].map(page=>{
           const ids=run.ids.filter(id=>questions[id].page===page), good=ids.filter(id=>correct(id,run.a[id])).length;
