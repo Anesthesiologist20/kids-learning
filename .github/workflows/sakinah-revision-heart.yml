@@ -1,0 +1,60 @@
+name: Sakinah final revision • Heart
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'sakinah/final-34/revision/voice.json'
+      - '.github/workflows/sakinah-revision-heart.yml'
+permissions:
+  contents: write
+concurrency:
+  group: sakinah-revision-heart
+  cancel-in-progress: true
+jobs:
+  record:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Prepare Kokoro and Heart
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq espeak-ng ffmpeg
+          python -m pip install 'kokoro-onnx>=0.4.7,<0.5' soundfile
+          base=https://github.com/thewh1teagle/kokoro-onnx/releases/download/model-files-v1.0
+          for file in kokoro-v1.0.onnx voices-v1.0.bin; do
+            curl --retry 4 -fsSL "$base/$file" -o "/tmp/$file"
+          done
+      - name: Record only the four worksheets and validate every clip
+        working-directory: sakinah/final-34/revision
+        run: |
+          python -u - <<'PY'
+          import json, numpy as np, soundfile as sf, subprocess
+          from pathlib import Path
+          from kokoro_onnx import Kokoro
+          model = Kokoro('/tmp/kokoro-v1.0.onnx','/tmp/voices-v1.0.bin')
+          clips = json.loads(Path('voice.json').read_text())
+          folder = Path('heart')
+          folder.mkdir(exist_ok=True)
+          for i, text in enumerate(clips):
+              audio, sr = model.create(text, voice='af_heart', speed=0.70, lang='en-us')
+              assert len(audio)>2000 and np.isfinite(audio).all() and abs(audio).max()>0.005, text
+              sf.write('/tmp/clip.wav',np.pad(audio,(1800,4200)),sr)
+              dest = folder / f'{i}.mp3'
+              subprocess.run(['ffmpeg','-nostdin','-loglevel','error','-y','-i','/tmp/clip.wav','-codec:a','libmp3lame','-b:a','64k',str(dest)], check=True)
+              assert dest.stat().st_size > 1000
+              print(i,round(len(audio)/sr,2),text)
+          PY
+      - name: Save revision recordings
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add sakinah/final-34/revision/heart/*.mp3
+          git diff --cached --quiet && exit 0
+          git commit -m 'Record Sakinah’s worksheet sentences and choices in Heart Extra Slow'
+          git pull --rebase origin main
+          git push origin HEAD:main
