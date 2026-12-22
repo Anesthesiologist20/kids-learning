@@ -57,16 +57,17 @@ function stopHeart(){
  seq++;aborter?.abort();player.pause();player.onended=player.onerror=null;
  if(blobUrl){URL.revokeObjectURL(blobUrl);blobUrl=null}
  if(busy)busy.classList.remove("live");busy=null;
+ document.querySelector(".fr-speaking")?.classList.remove("fr-speaking");
  $("demo").classList.remove("live");$("demo").innerHTML=icon("heart")+'<b dir="ltr">Heart · Extra Slow</b>';
 }
-function talk(ids,b){
+function talk(ids,b,directory="heart",onStart=null){
  if(b===busy&&busy){stopHeart();return}
  stopHeart();let token=seq;busy=b;busy?.classList.add("live");$("demo").classList.add("live");$("demo").innerHTML="■ إيقاف الصوت";
  let all=Array.isArray(ids)?ids.slice():[ids];
  async function next(){
   if(token!==seq)return;
   if(!all.length){stopHeart();return}
-  let id=all.shift(),file="heart/"+id+".mp3";
+  let id=all.shift(),file=directory+"/"+id+".mp3";
   if(!(id>=0)){stopHeart();notify("تعذّر إيجاد هذا التسجيل.");return}
   const srcs=[file,"https://raw.githubusercontent.com/Anesthesiologist20/kids-learning/main/sakinah/final-34/"+file];
   async function start(i){
@@ -81,6 +82,7 @@ function talk(ids,b){
     blobUrl=URL.createObjectURL(new Blob([blob],{type:"audio/mpeg"}));
     player.onerror=fail;player.onended=()=>{if(token===seq)setTimeout(next,260)};
     player.src=blobUrl;player.playbackRate=1;await player.play();
+    if(token===seq)onStart?.(id);
    }catch(e){fail()}
   }start(0);
  }next()
@@ -103,7 +105,7 @@ function home(){
  let t=o.test,c=cnt(t),r=count(t,n),w=o.w.filter(v=>v.text.trim()).length;
  return '<article class="card" style="--accent:'+colors[n]+'"><button class="scene" aria-label="افتحي النموذج '+ids[n]+'" onclick="openSet('+n+')"><svg class="art" viewBox="0 0 240 146" preserveAspectRatio="xMidYMid slice"><use href="#'+arts[n]+'"/></svg><span class="number">النموذج '+ids[n]+'</span></button><div class="pad"><h2 dir="ltr">'+names[n]+'</h2><p>٦٠ سؤالًا · قطعة جديدة · موضوعا كتابة</p><div class="row" style="margin-top:8px"><span>'+(t.done?"النتيجة":t.mode==="test"?"اختبار":t.mode?"تدريب":"تقدّمك")+' <b dir="ltr">'+(t.done?r:c)+' / 60</b></span><span>كتابة '+w+' / 2</span></div><div class="meter"><i style="width:'+c/60*100+'%"></i></div><div style="display:grid;gap:8px;margin-top:12px"><button class="btn primary" style="width:100%;background:#08736b;color:white" onclick="chooseMode('+n+',\'train\')">⭐ تدريب مع تصحيح فوري</button><button class="btn" style="width:100%;background:#ffda64;color:#493600;border:1px solid #e8b83b" onclick="chooseMode('+n+',\'test\')">🏆 اختبار والتصحيح في النهاية</button></div><div class="start"><button class="btn primary grow" onclick="openSet('+n+')">'+(t.done?"النتيجة":t.mode?"كمّلي":"ابدئي")+' ←</button><button class="btn ghost" onclick="writePage('+n+',0)">'+icon("pen")+' الكتابة</button></div></div></article>'
  }).join("");
- paint("home",'<div class="hero"><div><div class="kicker">GRADE 4 &nbsp; / &nbsp; UNITS 3 + 4</div><h1>جاهزة للرحلة يا سكينة؟</h1><p>اختاري وجهتك، واقرئي السؤال بنفسك أولًا. اضغطي على السماعة متى احتجتِ مساعدة.</p><div class="eyebrow">'+icon("star")+' '+stars()+' من 180 نجمة</div></div><svg class="journey" viewBox="0 0 280 165" aria-hidden="true"><path d="M2 124Q52 70 88 106T110 144Q65 138 142 95L230 29" fill="none" stroke="#9bded2" stroke-width="3" stroke-dasharray="6 10"/><g transform="rotate(12 162 80)"><path d="M48 77 250 8l-52 132-57-39-31 32-8-39z" fill="#fff9e6"/><path d="M102 94 250 8 125 96l-15 37" fill="#73c4c0"/><path d="m125 96 16 5-31 32" fill="#38898b"/><path d="m125 96 125-88-52 132" fill="#ffcc67"/></g><use href="#star" width="28" height="28" x="46" y="13"/><use href="#star" width="21" height="21" x="239" y="115"/><circle cx="22" cy="64" r="5" fill="#88e1cb"/><circle cx="191" cy="12" r="4" fill="#ffae96"/></svg></div><div class="section row"><h2>نماذج الفاينل</h2><button class="btn soft mini" onclick="study(0)">'+icon("book")+' راجعي الدروس</button></div><div class="cards">'+cards+'</div><div class="slab"><span class="logo">'+icon("book")+'</span><div class="grow"><h3>مراجعة من كتابك</h3><p class="sm">٢٧ كلمة ومعانيها، ٣ قواعد، والصوتان الطويلان O و U.</p></div><div class="tools"><button class="btn soft" onclick="study(0)">بطاقات المراجعة</button><button class="btn ghost" onclick="printMenu()">طباعة النماذج</button></div></div><details style="margin-top:14px"><summary>تحديد المعلمة ونصائح المراجعة</summary><p>Cambridge Primary Path 4 · Student’s Book</p><p>الوحدة ٣ — مفردات ص ٥٣ و٦٠، قواعد ص ٥٦ و٦٧، صوتيات ص ٥٧.<br>الوحدة ٤ — مفردات ص ٨٢، قواعد ص ٧٨، صوتيات ص ٧٩.</p><p>اقرئي القطع الجديدة، ثم اكتبي البروشور والإيميل. راجعي نصوص الدفتر وكتاب Writing مع أمثلة التدريب هنا. للتدريب الإضافي راجعي Grammar Book والاختبارات السابقة وأوراق كلاسيرا.</p></details>')
+ paint("home",'<div class="hero"><div><div class="kicker">GRADE 4 &nbsp; / &nbsp; UNITS 3 + 4</div><h1>جاهزة للرحلة يا سكينة؟</h1><p>اختاري وجهتك، واقرئي السؤال بنفسك أولًا. اضغطي على السماعة متى احتجتِ مساعدة.</p><div class="eyebrow">'+icon("star")+' '+stars()+' من 180 نجمة</div></div><svg class="journey" viewBox="0 0 280 165" aria-hidden="true"><path d="M2 124Q52 70 88 106T110 144Q65 138 142 95L230 29" fill="none" stroke="#9bded2" stroke-width="3" stroke-dasharray="6 10"/><g transform="rotate(12 162 80)"><path d="M48 77 250 8l-52 132-57-39-31 32-8-39z" fill="#fff9e6"/><path d="M102 94 250 8 125 96l-15 37" fill="#73c4c0"/><path d="m125 96 16 5-31 32" fill="#38898b"/><path d="m125 96 125-88-52 132" fill="#ffcc67"/></g><use href="#star" width="28" height="28" x="46" y="13"/><use href="#star" width="21" height="21" x="239" y="115"/><circle cx="22" cy="64" r="5" fill="#88e1cb"/><circle cx="191" cy="12" r="4" fill="#ffae96"/></svg></div><div class="section row"><h2>نماذج الفاينل</h2><button class="btn soft mini" onclick="study(0)">'+icon("book")+' راجعي الدروس</button></div><div class="cards">'+cards+'</div><div class="slab"><span class="logo">'+icon("book")+'</span><div class="grow"><h3>مراجعة الفاينل</h3><p class="sm">أوراق المعلمة الأربع وبطاقات المفردات والقواعد والفونكس.</p></div><div class="tools"><button class="btn primary" onclick="study(3)">أوراق المعلمة · ٥٠ فقرة</button><button class="btn soft" onclick="study(0)">بطاقات المراجعة</button><button class="btn ghost" onclick="printMenu()">طباعة النماذج</button></div></div><details style="margin-top:14px"><summary>تحديد المعلمة ونصائح المراجعة</summary><p>Cambridge Primary Path 4 · Student’s Book</p><p>الوحدة ٣ — مفردات ص ٥٣ و٦٠، قواعد ص ٥٦ و٦٧، صوتيات ص ٥٧.<br>الوحدة ٤ — مفردات ص ٨٢، قواعد ص ٧٨، صوتيات ص ٧٩.</p><p>اقرئي القطع الجديدة، ثم اكتبي البروشور والإيميل. راجعي نصوص الدفتر وكتاب Writing مع أمثلة التدريب هنا. للتدريب الإضافي راجعي Grammar Book والاختبارات السابقة وأوراق كلاسيرا.</p></details>')
 }
 function chooseMode(n,mode){
  m=n;retry=null;x=pages[m].test;
@@ -234,7 +236,7 @@ function study(tab){
  Object.keys(reviewAnswers).forEach(k=>delete reviewAnswers[k]);
  Object.keys(reviewOrders).forEach(k=>delete reviewOrders[k]);
  lastTab=tab;
- let body="",headers=["Vocabulary","Grammar","Phonics"],pgs=[53,60,82];
+ let body="",headers=["Vocabulary","Grammar","Phonics","أوراق المعلمة"],pgs=[53,60,82];
  if(!tab)body=pgs.map((p,k)=>'<div class="panel"><div class="row"><h3 dir="ltr">Unit '+(p===82?4:3)+' · SB '+p+'</h3><button class="btn mini soft" onclick="talk('+playList(bank.v.filter(r=>+r[0]===p).map(r=>r[1]))+',this)">'+icon("audio")+' الكلمات</button></div>'+bank.v.filter(r=>+r[0]===p).map(vocabularyRow).join("")+reviewVocab(p)+'</div>').join("");
  if(tab===1)body=[
  ["56 · Present perfect questions","لنسأل عن تجربة سابقة نبدأ بـ Have مع I و you و we و they، أو Has مع he و she و it. ثم نضيف الفاعل و ever والتصريف الثالث للفعل.","Have / Has + subject + ever + past participle?","Have you ever seen a dolphin?","Yes, I have.","No, I haven't."],
@@ -242,7 +244,8 @@ function study(tab){
  ["78 · Ever and never","نسأل بـ ever بمعنى «هل سبق؟». ونضع never بين have أو has والتصريف الثالث بمعنى «لم يحدث أبدًا». لا نضيف not معها.","have / has + never + past participle","Has she ever ridden a camel?","I have never tried it."]
  ].map(([t,d,pattern,...rows])=>'<div class="panel"><h3 dir="ltr">SB '+t+'</h3><div class="rule"><p>'+d+'</p></div><div class="note" dir="ltr">'+pattern+'</div>'+readLines(rows.map(t=>[t]))+'</div>').join("")+'<div class="panel"><h3>صيغ الأفعال</h3><p class="sm">الفعل الأساسي ← الماضي ← التصريف الثالث</p><div dir="ltr" class="layer">'+["be → was / were → been","fly → flew → flown","eat → ate → eaten","catch → caught → caught","see → saw → seen","make → made → made","write → wrote → written","ride → rode → ridden","drink → drank → drunk","swim → swam → swum","do → did → done","try → tried → tried","stay → stayed → stayed","play → played → played"].map(s=>'<span class="chip">'+s+'</span>').join("")+'</div></div>';
  if(tab===2)body=phonicsReview();
- paint('study',sectionHeading('مراجعة الكتاب')+'<div class="tabs" dir="ltr">'+headers.map((h,i)=>'<button onclick="study('+i+')" class="btn '+(i===tab?"primary":"ghost")+'">'+h+'</button>').join("")+'</div>'+body+'<button class="btn primary layer" onclick="home()">عودة إلى النماذج</button>')
+ if(tab===3)body=finalRevision.dashboard();
+ paint('study',sectionHeading('مراجعة الفاينل')+'<div class="tabs study-tabs" dir="ltr">'+headers.map((h,i)=>'<button onclick="study('+i+')" class="btn '+(i===tab?"primary":"ghost")+'">'+h+'</button>').join("")+'</div>'+body+'<button class="btn primary layer" onclick="home()">عودة إلى النماذج</button>')
 }
 const tasks=[
  ["اسم المكان وموقعه","وقت الدخول ورسوم التذكرة بالريال","أربعة أشياء أفعلها أو أراها","سبب يشجّع على الزيارة","سبب يجعل الزيارة غير مناسبة"],
@@ -280,3 +283,4 @@ const selectedModel=queryParams.get("model");
 if(["1","2","3"].includes(selectedModel))openSet(Number(selectedModel)-1);
 else if(queryParams.get("view")==="words")study(0);
 else if(queryParams.get("view")==="phonics")study(2);
+else if(queryParams.get("view")==="revision")study(3);
