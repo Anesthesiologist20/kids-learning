@@ -1,0 +1,35 @@
+<!doctype html><html lang="ar" dir="rtl"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>لغتي | اختبار عبود السريع</title><style>
+*{box-sizing:border-box}body{background:#edf6fa;color:#153451;font:20px/1.8 Tahoma,Arial;margin:0}main{max-width:640px;margin:auto;padding:16px}header{display:flex;justify-content:space-between;font-size:16px}a{color:#126685}h1{font-size:27px;margin:12px 0 0}section{background:white;border-radius:22px;padding:18px;box-shadow:0 10px 34px #1634510d}progress{width:100%;accent-color:#078372;height:12px;margin:12px 0}h2{font-size:24px;margin:6px 0 14px}article{background:#fff4d9;border-radius:14px;padding:12px;font-size:22px}button{display:block;width:100%;background:#f5faff;color:inherit;border:2px solid #d6e5ef;font:bold 22px/1.6 Arial;padding:10px;border-radius:14px;margin:10px 0;cursor:pointer}button:disabled{opacity:1;cursor:default}.yes{background:#dbf7eb;border-color:#088567}.no{background:#ffeae8;border-color:#c54139}.go{background:#116780;color:white;border:none}p{margin:5px 0}small{color:#43617b}</style>
+<main><header><a href="./">عودة لصفحة عبود</a><span>الصف الثاني • الفصل الأول</span></header><h1>لُغَتِي | اختبار سريع</h1><div id="quiz"></div></main><script>
+const questions=[
+['مَنْ زَارَ عَبْدُ اللَّهِ؟','عَمَّهُ','جَارَهُ','مُعَلِّمَهُ',1,'وَرَدَ فِي النَّصِّ «زَارَ عَبْدُ اللَّهِ جَارَهُ».'],
+['لِمَاذَا فَرِحَ سَعْدٌ؟','لِأَنَّهُ سَافَرَ','لِأَنَّهُ لَعِبَ','لِأَنَّ عَبْدَ اللَّهِ زَارَهُ',2,'فَرِحَ سَعْدٌ بِالزِّيَارَةِ.'],
+['مَا ضِدُّ «مَرِيض»؟','سَلِيم','حَزِين','صَغِير',0,'السَّلِيمُ مَنْ لَا يُعَانِي مِنْ مَرَضٍ.'],
+['أَكْمِلْ «… نَخْلَةٌ طَوِيلَةٌ».','هَذَا','هَذِهِ','هَؤُلَاءِ',1,'نَخْلَةٌ مُفْرَدٌ مُؤَنَّثٌ.'],
+['مَا جَمْعُ «جَار»؟','جَارَة','جَارَانِ','جِيرَان',2,'جَارَانِ لِاثْنَيْنِ، وَجِيرَانٌ لِلْجَمْعِ.'],
+['أَيُّ كَلِمَةٍ فِيهَا لَامٌ شَمْسِيَّةٌ؟','الشَّمْس','الْقَمَر','الْوَطَن',0,'نَنْطِقُ الشِّينَ مُشَدَّدَةً وَلَا نَنْطِقُ اللَّامَ.'],
+['أَيُّ كَلِمَةٍ تَنْتَهِي بِتَاءٍ مَرْبُوطَةٍ؟','بَيْت','مَدْرَسَة','مِيَاه',1,'التَّاءُ الْمَرْبُوطَةُ عَلَيْهَا نُقْطَتَانِ «ة».'],
+['أَيُّ كَلِمَةٍ فِيهَا مَدٌّ بِالْوَاوِ؟','كِتَاب','حَلِيب','عُصْفُور',2,'فِي «فُو» جَاءَتِ الْوَاوُ بَعْدَ ضَمَّةٍ.'],
+['اخْتَرِ الْكَلِمَةَ الَّتِي فِيهَا تَنْوِينُ ضَمٍّ.','وَطَنٌ','وَطَنًا','وَطَنٍ',0,'عَلَامَةُ تَنْوِينِ الضَّمِّ ضَمَّتَانِ.'],
+['أَكْمِلْ بِأَدَاةِ سُؤَالٍ عَنِ الْمَكَانِ «… تَسْكُنُ؟»','مَتَى','أَيْنَ','مَنْ',1,'نَسْأَلُ بِأَيْنَ عَنِ الْمَكَانِ.']
+];
+const box=document.getElementById('quiz'),num=n=>n.toLocaleString('ar-EG');
+let list,i,errors;
+function start(ids){list=ids;i=0;errors=[];show()}
+function all(){start(questions.map((_,j)=>j))}
+function button(label,fn){let b=document.createElement('button');b.className='go';b.textContent=label;b.onclick=fn;box.append(b)}
+function show(){
+scrollTo(0,0);
+if(i===list.length){
+box.innerHTML='<section><h2>نتيجتك يا عبود</h2>'+num(i-errors.length)+' من '+num(i)+(errors.length?' • راجع إجاباتك':' • أحسنت! كل إجاباتك صحيحة.')+'</section>';
+if(errors.length)button('تدرّب على أخطائي',()=>start(errors.map(e=>e[0])));
+button('اختبار جديد',all);
+for(let [id,k] of errors){let q=questions[id];box.insertAdjacentHTML('beforeend','<hr><section><b>'+q[0]+'</b><p>إجابتك «'+q[k]+'»</p>الصواب «'+q[q[4]+1]+'»<br><small>'+q[5]+'</small></section>')}return}
+let id=list[i],q=questions[id];
+box.innerHTML='<small>السؤال '+num(i+1)+' من '+num(list.length)+'</small><progress value="'+i+'" max="'+list.length+'"></progress><section>'+(id<2?'<article>زَارَ عَبْدُ اللَّهِ جَارَهُ سَعْدًا لِأَنَّهُ مَرِيضٌ. حَمَلَ لَهُ سَلَّةَ تَمْرٍ، فَفَرِحَ سَعْدٌ بِالزِّيَارَةِ.</article>':'')+'<h2>'+q[0]+'</h2>'+q.slice(1,4).map(a=>'<button>'+a+'</button>').join('')+'<p role="status"></p></section>';
+let bs=box.querySelectorAll('button');bs.forEach((b,j)=>b.onclick=()=>{
+bs.forEach(x=>x.disabled=true);let ok=j===q[4];if(!ok){errors.push([id,j+1]);b.className='no'}bs[q[4]].className='yes';
+box.querySelector('p').textContent=(ok?'أحسنت! ':'الصواب «'+q[q[4]+1]+'». ')+q[5];
+box.querySelector('progress').value=i+1;button(i+1===list.length?'عرض النتيجة':'السؤال التالي',()=>{i++;show()});box.lastChild.scrollIntoView({block:'nearest'})
+})}
+all()</script></html>
