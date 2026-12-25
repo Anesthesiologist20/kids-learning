@@ -139,6 +139,17 @@ main{padding:0 12px 16px}header{padding:9px 0}header>*{font-size:15px}
 }
 @media(max-width:370px){.hero p{font-size:12px}.hero h1{font-size:26px}.hero{min-height:112px}.cup b,.cup .action{font-size:13px}.tools{gap:4px}.tools button{padding:5px 7px}.chapter h3{font-size:17px}.task h2{font-size:20px}.eq{letter-spacing:0}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
+ 
+.mathRow{align-items:center;letter-spacing:0}
+.mathRow bdi[data-blank]{min-width:1.55em;background:white;border:2px dashed #2460c3;border-radius:.38em;line-height:1.28;padding:0 .09em}
+.mathRow bdi[data-blank][data-empty]{color:transparent}
+.mathRow .relation{color:#0957ba;background:#d9e9ff;border-radius:.28em;min-width:1.15em;line-height:1.2}
+.mathRow .arrow{color:#3269aa;font-size:.77em}
+.eq .mathRow+.mathRow{margin-top:.35em}
+.eq{container-type:inline-size}
+.eq .mathRow{font-size:min(1em,8cqi);gap:.2em}
+.eq .mathRow.series{font-size:min(1em,7.6cqi);gap:.12em}
+.pick small{display:block;font-size:15px;color:inherit}
 </style>
 <main><header id="top"></header><div id="app"></div><footer id="foot">يُحفظ تقدّمك على هذا الجهاز</footer></main>
 <dialog id="ask" aria-labelledby="dialogtitle"></dialog>
@@ -147,9 +158,26 @@ main{padding:0 12px 16px}header{padding:9px 0}header>*{font-size:15px}
 const app=document.getElementById('app'),ar=v=>String(v).replace(/[0-9]/g,d=>'٠١٢٣٤٥٦٧٨٩'[d]),eq=t=>'<div class="eq" dir="rtl">'+String(t).split('<br>').map(mathRow).join('')+'</div>',d=t=>'<span class="digits" dir="rtl">'+mathRow(String(t))+'</span>',B=(t,f,c='',off=false)=>'<button class="'+c+'" onclick="'+f+'" '+(off?'disabled':'')+'>'+t+'</button>',bar=(n,m)=>'<progress value="'+n+'" max="'+m+'"></progress>',digits=t=>String(t).replace(/[٠-٩]/g,x=>'٠١٢٣٤٥٦٧٨٩'.indexOf(x)).replace(/[۰-۹]/g,x=>'۰۱۲۳۴۵۶۷۸۹'.indexOf(x)).trim()
 // Keep logical answers and saved attempts unchanged. Only the visual glyph faces the other way in RTL.
 function mathRow(t){
- const symbols={'&lt;':'&gt;','&gt;':'&lt;',',':'،'}
+ const symbols={'&lt;':'&gt;','&gt;':'&lt;',',':'←'}
  const parts=t.replace(/،/g,' , ').trim().split(/\s+/)
- return '<span class="mathRow" dir="rtl">'+parts.map(v=>'<bdi dir="ltr"'+(v==='□'?' data-blank':'')+'>'+(symbols[v]||ar(v))+'</bdi>').join('')+'</span>'
+ const series=parts.includes(',')
+ return '<span class="mathRow'+(series?' series':'')+'" dir="rtl">'+parts.map(v=>{
+  const attr=v==='□'?' data-blank':v===','?' class="arrow" aria-hidden="true"': ['=','≈','&gt;','&lt;'].includes(v)?' class="relation"':''
+  return '<bdi dir="ltr"'+attr+'>'+(symbols[v]||ar(v))+'</bdi>'
+ }).join('')+'</span>'
+}
+function promptText(x){
+ if(x.order)return x.q
+ if(x.id===7&&x.pic.includes('series'))return 'ابدأ من اليمين واتبع الأسهم. '+x.q
+ if(x.id===9&&x.pic.includes('□'))return 'ابدأ من اليمين. بدّل مكان العددين وأكمل المساواة.'
+ return x.q
+}
+function choiceLabel(x,v){
+ if(!x.opts.includes('&gt;'))return label(v)
+ return label(v)+'<small>'+({'&gt;':'أكبر من','&lt;':'أصغر من','=':'يساوي'})[v]+'</small>'
+}
+function fillSlots(v){
+ for(const slot of app.querySelectorAll('.task > .eq [data-blank]')){slot.textContent=v?ar(v):'□';slot.toggleAttribute('data-empty',!v)}
 }
 const C=['القيمة المنزلية حتى ١٠٠ والأنماط','طرائق الجمع','طرائق الطرح','جمع الأعداد من رقمين','طرح الأعداد من رقمين'],cn=[1,2,3,5,6],L=[],Q={}
 function blocks(a,b){return '<svg viewBox="0 0 270 113" width="310" role="img" aria-label="أعمدة عشرات ومربعات آحاد">'+Array.from({length:a},(_,i)=>Array.from({length:10},(_,j)=>'<rect x="'+(17+i*21)+'" y="'+(6+j*10)+'" width="14" height="9" rx="2" fill="#168979"/>').join('')).join('')+Array.from({length:b},(_,i)=>'<rect x="'+(210+17*(i%3))+'" y="'+(30+Math.floor(i/3)*17)+'" width="14" height="14" rx="3" fill="#ee9737"/>').join('')+'</svg>'}
@@ -169,7 +197,7 @@ lesson('الأنماط',28,'ابدأ من اليمين واكتشف كم يزي�
 lesson('الأنماط على لوحة المئة',30,'في لوحة المئة يزيد العدد ١٠ عند النزول صفًا واحدًا.',z=>make('على لوحة المئة، ما العدد أسفل '+ar(16+11*z)+' مباشرة؟',26+11*z))
 ch=1
 lesson('خصائص الجمع',38,'يمكن تبديل العددين في الجمع دون أن يتغيّر المجموع. إضافة صفر لا تغيّر العدد.',z=>z%2?tf((8+z)+' + 0 = 0',false,'جمع الصفر لا يغيّر العدد.'):calc((3+z)+' + 5 = 5 + □',3+z,'نبدّل مكان العددين ويبقى المجموع نفسه.'))
-lesson('الجمع بالعد التصاعدي',40,'ابدأ بالعدد الأكبر ثم عدّ للأمام بعدد الخطوات المطلوبة.',z=>make('ابدأ من '+ar(8+z)+' وتقدّم ٣ خطوات. أين تصل؟',11+z,[],ar([9+z,10+z,11+z].join('، '))))
+lesson('الجمع بالعد التصاعدي',40,'ابدأ بالعدد الأكبر ثم عدّ للأمام بعدد الخطوات المطلوبة.',z=>make('ابدأ من '+ar(8+z)+' وتقدّم ٣ خطوات. أين تصل؟',11+z,[],d([9+z,10+z,11+z].join('، '))))
 lesson('أمثّل المسألة',42,'ارسم دائرة لكل شيء، ثم عدّ دوائر المجموعتين.',z=>make('معك كرات خضراء وبرتقالية. كم كرة لديك؟',7+z,[],'',dots(4+z,3)))
 lesson('جمع العدد ونفسه',44,'جمع عدد ونفسه يعطي ضعفه. مثلاً ٣ و٣ يساويان ٦.',z=>calc((5+z)+' + '+(5+z)+' = □',10+2*z))
 lesson('جمع عددين متتاليين',48,'استخدم ضعف العدد الأصغر وأضف واحدًا، أو ضعف الأكبر واطرح واحدًا.',z=>calc((4+z)+' + '+(5+z)+' = □',9+2*z,'ضعف '+ar(4+z)+' هو '+ar(8+2*z)+'، أضف واحدًا.'))
@@ -177,7 +205,7 @@ lesson('الجمع بتكوين العشرة',50,'لجمع ٨ و٥ خذ ٢ من 
 lesson('جمع ثلاثة أعداد',52,'اجمع أولًا عددين يصنعان عشرة ثم أضف الثالث.',z=>calc((2+z)+' + '+(4+z)+' + '+(8-z)+' = □',14+z,'العددان الأول والأخير يكوّنان عشرة.'))
 lesson('أختار خطة مناسبة',54,'حدّد المطلوب ثم مثّل المسألة أو اكتب جملة عددية.',z=>make('في الحافلة '+ar(6+z)+' أطفال. صعد طفلان ثم صعد ٣ آخرون. كم طفلًا فيها الآن؟',11+z))
 ch=2
-lesson('الطرح بالعد التنازلي',62,'عند طرح ٣ ارجع ثلاث خطوات، ولا تعدّ نقطة البداية.',z=>make('ابدأ عند '+ar(12+z)+' وارجع ٣ خطوات. ما العدد؟',9+z,[],ar([11+z,10+z,9+z].join('، '))))
+lesson('الطرح بالعد التنازلي',62,'عند طرح ٣ ارجع ثلاث خطوات، ولا تعدّ نقطة البداية.',z=>make('ابدأ عند '+ar(12+z)+' وارجع ٣ خطوات. ما العدد؟',9+z,[],d([11+z,10+z,9+z].join('، '))))
 lesson('طرح الصفر وطرح الكل',64,'إذا طرحت صفرًا بقي العدد نفسه، وإذا طرحت العدد من نفسه بقي صفر.',z=>tf((7+z)+' − '+(z%2?0:7+z)+' = 0',z%2===0))
 lesson('الطرح باستعمال الضعف',66,'إذا كان ٦ مع ٦ يساوي ١٢، فإن طرح ٦ من ١٢ يعيدنا إلى ٦.',z=>calc((8+2*z)+' − '+(4+z)+' = □',4+z))
 lesson('أخمن وأتحقق',68,'جرّب عددًا، ثم اجمعه مع العدد المعلوم لتتحقق من المجموع.',z=>make('في علبتين '+ar(11+2*z)+' قلمًا. في الأولى قلم أكثر من الثانية. كم قلمًا في الأولى؟',6+z,[],'العددان هما '+ar(6+z)+' و'+ar(5+z)+'.'))
@@ -231,7 +259,7 @@ const matches=[
 [14,12,
 [15,'أي ثلاثة أعداد مجموعها ١٨؟','8 + 4 + 6','٤ و٦ يكوّنان ١٠، ومع ٨ يصبح المجموع ١٨.',['8 + 4 + 6','8 + 4 + 5','9 + 4 + 6']],
 [10,'تقدّم راشد من ٨ حتى وصل إلى ١٥. كم خطوة مشى؟',7,'خطوتان إلى ١٠، ثم ٥ خطوات إلى ١٥.'],
-[9,'هل طرفا المساواة متساويان؟','صح','المجموع في كل طرف هو ١٣.',['صح','خطأ'],'5 + 8 = 8 + 5 + 0'],
+[9,'هل طرفا المساواة متساويان؟','صح','المجموع في كل طرف هو ١٣.',['صح','خطأ'],'5 + 8 = 8 + 5'],
 [13,'سجّل عبّود ٧ أهداف في أسبوع. في الأسبوع التالي سجّل هدفًا أكثر. كم هدفًا سجّل في الأسبوعين؟',15,'في الأسبوع الثاني سجّل ٨. نجمع ٧ و٨.']],
 [17,23,
 [22,'اكتب العدد المفقود.',7,'أطرح ٩ من ١٦ لأعرف كم أخذت.',null,'16 − □ = 9'],
@@ -361,7 +389,7 @@ return '<svg aria-hidden="true" class="jersey" viewBox="0 0 100 96"><g transform
 function answerLabel(x,v){
  if(/^\d+$/.test(v)&&x.pic.includes('mathRow')&&x.pic.includes('□'))return x.pic.replaceAll(' data-blank','').replaceAll('□',ar(v))
  if(x.opts.includes('&gt;')&&x.pic.includes('□')&&x.pic.includes('mathRow')){
-  return x.pic.replace('□',v==='&lt;'?'&gt;':v==='&gt;'?'&lt;':'=')
+  return x.pic.replace(' data-blank','').replace('□',v==='&lt;'?'&gt;':v==='&gt;'?'&lt;':'=')
  }
  return label(v)
 }
@@ -388,7 +416,7 @@ function unit(i){
  const ls=L.filter(l=>l.ch===i)
  show('<section class="chapterHead t'+i%3+'"><small>مراجعة الفصل '+ar(cn[i])+'</small><h1>'+C[i]+'</h1></section><div class="notes">'+ls.map((l,z)=>{
  const x=Q[[4,3,2].map(h=>l.id+'-'+h).find(j=>!matchNames.some((n,t)=>packs['e'+t].includes(j)))]
- return '<article class="t'+z%3+'"><h3>'+l.title+' <small>ص '+ar(l.page)+'</small></h3><p>'+l.tip+'</p><div class="demo">'+x.q+x.pic+(x.opts.length?'<div class="wrap" dir="rtl">'+x.opts.map(label).join('　')+'</div>':'')+'</div><div class="solution"><b>الحل　'+answerLabel(x,x.a)+'</b>'+(x.why?'<div>'+x.why+'</div>':'')+'</div></article>'
+ return '<article class="t'+z%3+'"><h3>'+l.title+' <small>ص '+ar(l.page)+'</small></h3><p>'+l.tip+'</p><div class="demo">'+promptText(x)+x.pic+(x.opts.length?'<div class="wrap" dir="rtl">'+x.opts.map(v=>choiceLabel(x,v)).join('　')+'</div>':'')+'</div><div class="solution"><b>الحل　'+answerLabel(x,x.a)+'</b>'+(x.why?'<div>'+x.why+'</div>':'')+'</div></article>'
  }).join('')+'</div><nav class="dock">'+B('أنهيت المراجعة ✓','markChapter('+i+');home()','mint')+B('تدرّب الآن ←',"start('p"+i+"')",'night')+'</nav>')
 }
 function markChapter(i){L.filter(l=>l.ch===i).forEach(l=>S.read[l.id]=1);save()}
@@ -443,6 +471,7 @@ function draft(v){
  if(!isTest&&j in r.ans)return
  let raw=r.draft[j]=digits(v).replace(/[^0-9]/g,'').slice(0,3)
  document.getElementById('num').value=ar(raw)
+ fillSlots(raw)
  document.getElementById('msg').textContent=''
  if(isTest){
  if(raw)r.ans[j]=String(Number(raw));else delete r.ans[j]
@@ -477,16 +506,22 @@ function render(){
  const title=isTest?labels[k]+(p>=25?' · التحدّي':''):k==='m'?'أصحّح خطئي':L[x.id].title
  let body=''
  if(x.order)body+=eq([...s,...Array(x.opts.length-s.length).fill('□')].join(' , '))+(lock?'':B('إعادة الترتيب','resetOrder()'))
- if(x.opts.length)body+='<div class="choices '+(x.opts.some(v=>v.length>6)?'long':'')+'">'+r.opts[j].map((v,i)=>B(label(v),'choose('+i+')','pick '+(a===v||s.includes(v)?'selected':''),lock||s.includes(v))).join('')+'</div>'
+ if(x.opts.length)body+='<div class="choices '+(x.opts.some(v=>v.length>6)?'long':'')+'">'+r.opts[j].map((v,i)=>B(choiceLabel(x,v),'choose('+i+')','pick '+(a===v||s.includes(v)?'selected':''),lock||s.includes(v))).join('')+'</div>'
  else body+='<div class="answer"><input id="num" aria-label="إجابتك" dir="ltr" inputmode="none" autocomplete="off" maxlength="3" placeholder="؟" value="'+ar(r.draft[j]??a??'')+'" oninput="draft(this.value)" onkeydown="if(event.key===\'Enter\')next()" '+(lock?'disabled':'')+'>'+(lock?'':B(icon('eraser')+' مسح','keyNum(-1)'))+'</div>'+(lock?'':'<div class="pad">'+[1,2,3,4,5,6,7,8,9,0].map(v=>B(ar(v),'keyNum('+v+')')).join('')+'</div>')
  let forward=!isTest&&!lock?'تحقّق':p===n-1?isTest?'تسليم الاختبار':'عرض النتيجة':'التالي ←'
- show('<section class="task t'+(isTest?Number(k[1]):L[x.id].ch%3)+'"><div class="taskhead"><span>'+title+'</span><span class="chip">'+ar(p+1)+' من '+ar(n)+'</span></div><progress id="meter" max="'+n+'" value="'+size(r.ans)+'"></progress><h2>'+x.q+'</h2>'+x.pic+body+'<div id="msg" role="status"></div>'+(lock?feedback(j,a):'')+'<nav>'+B('السابق','go('+(p-1)+')','',!p)+B(forward,'next()',!isTest&&!lock?'mint':'primary')+'</nav></section><div class="tools"><button id="track" onclick="toggle()" aria-controls="steps" aria-expanded="'+expanded+'">'+trackText()+'</button>'+(isTest?B(icon('flag')+(r.flags[j]?' معلّم':' للمراجعة'),'flag()',r.flags[j]?'marked':'')+(p<n-1?B('تسليم','finish()'):''):'')+'</div><div id="steps" class="map" '+(expanded?'':'hidden')+'>'+grid()+'</div>','playing')
+ show('<section class="task t'+(isTest?Number(k[1]):L[x.id].ch%3)+'"><div class="taskhead"><span>'+title+'</span><span class="chip">'+ar(p+1)+' من '+ar(n)+'</span></div><progress id="meter" max="'+n+'" value="'+size(r.ans)+'"></progress><h2>'+promptText(x)+'</h2>'+x.pic+body+'<div id="msg" role="status"></div>'+(lock?feedback(j,a):'')+'<nav>'+B('السابق','go('+(p-1)+')','',!p)+B(forward,'next()',!isTest&&!lock?'mint':'primary')+'</nav></section><div class="tools"><button id="track" onclick="toggle()" aria-controls="steps" aria-expanded="'+expanded+'">'+trackText()+'</button>'+(isTest?B(icon('flag')+(r.flags[j]?' معلّم':' للمراجعة'),'flag()',r.flags[j]?'marked':'')+(p<n-1?B('تسليم','finish()'):''):'')+'</div><div id="steps" class="map" '+(expanded?'':'hidden')+'>'+grid()+'</div>','playing')
+ if(!x.order){
+  const v=r.draft[j]??a
+  if(!v)fillSlots('')
+  else if(v&&/^\d+$/.test(v))fillSlots(v)
+  else if(a&&x.opts.includes('&gt;'))fillSlots({'&lt;':'>','&gt;':'<','=':'='}[a])
+ }
 }
 function finish(){
  const left=r.ids.filter(j=>!(j in r.ans)),flags=r.ids.filter(j=>r.flags[j])
  if(!isTest)return left.length?go(r.ids.indexOf(left[0])):complete()
  const check=left[0]||flags[0]
- ask.innerHTML='<h2 id="dialogtitle">تسلّم اختبارك يا عبّود؟</h2><p>أجبت عن '+ar(size(r.ans))+' من ٣٠.'+(left.length?'<br>بدون إجابة · '+ar(left.map(j=>r.ids.indexOf(j)+1).join('، '))+'<br>كل سؤال فارغ يُحسب خطأ.':'')+(flags.length?'<br>للمراجعة · '+ar(flags.map(j=>r.ids.indexOf(j)+1).join('، ')):'')+'</p><nav>'+B('أراجع','ask.close();go('+(check?r.ids.indexOf(check):r.pos)+')')+B('تأكيد التسليم','ask.close();complete()','primary')+'</nav>'
+ ask.innerHTML='<h2 id="dialogtitle">تسلّم اختبارك يا عبّود؟</h2><p>أجبت عن '+ar(size(r.ans))+' من ٣٠.'+(left.length?'<br>بدون إجابة · '+left.map(j=>'<bdi>'+ar(r.ids.indexOf(j)+1)+'</bdi>').join('، ')+'<br>كل سؤال فارغ يُحسب خطأ.':'')+(flags.length?'<br>للمراجعة · '+ar(flags.map(j=>r.ids.indexOf(j)+1).join('، ')):'')+'</p><nav>'+B('أراجع','ask.close();go('+(check?r.ids.indexOf(check):r.pos)+')')+B('تأكيد التسليم','ask.close();complete()','primary')+'</nav>'
  ask.showModal()
 }
 function complete(){
@@ -499,7 +534,7 @@ function feedback(j,a){
  const x=Q[j],ok=a===x.a
  return '<div class="feedback '+(ok?'yes':'no')+'"><b>'+(ok?'✓ أحسنت يا عبّود!　'+answerLabel(x,a):(a?'إجابتك　'+answerLabel(x,a):'لم تُجب')+'<br>الإجابة الصحيحة　'+answerLabel(x,x.a))+'</b><p>'+(x.why||L[x.id].tip)+'</p></div>'
 }
-function detail(j,a){let x=Q[j];return '<article class="detail"><small>'+L[x.id].title+'</small><h3>'+x.q+'</h3>'+x.pic+(x.order?x.opts.map(label).join('　'):'')+feedback(j,a)+'</article>'}
+function detail(j,a){let x=Q[j];return '<article class="detail"><small>'+L[x.id].title+'</small><h3>'+promptText(x)+'</h3>'+x.pic+(x.order?x.opts.map(v=>choiceLabel(x,v)).join('　'):'')+feedback(j,a)+'</article>'}
 function result(){
  const n=r.ids.length,m=tally(r),wrong=r.ids.filter(j=>r.ans[j]!==Q[j].a),correct=r.ids.filter(j=>r.ans[j]===Q[j].a)
  show('<div class="chapterHead t'+(m===n?0:1)+'"><h2>'+(m===n?'حقّقت الدرجة الكاملة يا عبّود!':'نتيجتك يا عبّود')+'</h2><div class="resultScore">'+ar(m)+' من '+ar(n)+'</div>'+(isTest?'<p>أفضل نتيجة لك في هذا الاختبار　'+ar(S.best[k]??m)+' من ٣٠</p>':'')+'</div><div class="wrap">'+(wrong.length?B('تدرّب على أخطائك','retry()','primary'):'')+(k!=='m'?B('أعد المحاولة','start(k,true)'):'')+B('كل الفصول','home()')+'</div>'+(isTest?'<div class="box breakdown">'+C.map((c,i)=>{const group=r.ids.filter(j=>L[Q[j].id].ch===i),v=group.filter(j=>r.ans[j]===Q[j].a).length;return '<div class="line"><b>'+c+'</b><small>'+ar(v)+' من '+ar(group.length)+'</small></div>'+bar(v,group.length)}).join('')+'</div>':'')+(wrong.length?'<div class="panel-title"><h2>راجع هذه الأسئلة</h2></div>'+wrong.map(j=>detail(j,r.ans[j])).join(''):'')+(correct.length?'<details class="box"><summary>إجاباتي الصحيحة · '+ar(m)+'</summary>'+correct.map(j=>detail(j,r.ans[j])).join('')+'</details>':''))
@@ -507,3 +542,4 @@ function result(){
 function retry(){let ids=r.ids.filter(j=>r.ans[j]!==Q[j].a);if(ids.length)start('m',true,false,ids)}
 home()
 </script></html>
+
