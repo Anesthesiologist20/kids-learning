@@ -261,7 +261,7 @@ let j=n-7
 h=draw(0)+'<h2>'+['الجدار الخلوي','الغشاء الخلوي','البلاستيدات الخضراء','النواة'][j]+'</h2><p>أين تجدين هذا الجزء في النموذجين؟</p>'+peek('قارني الخليتين','<div class="pair"><b>حيوانية '+(j%2?'✓':'✕')+'</b><b>نباتية ✓</b></div>'+['يحيط الجدار بالخلية النباتية ويدعمها.','ينظّم الغشاء دخول المواد وخروجها في الخليتين.','تساعد البلاستيدات الخضراء خلايا الورقة على صنع الغذاء.','ابحثي عن الدائرة البنفسجية في كل خلية.'][j])
 }else{
 let [t,d,a,b,j]=stories[i][n-(i?1:6)]
-h=(j!=null?star:n%2?draw(i):art)+'<h2>'+t+'</h2><p>'+d+'</p>'+peek(j!=null?'ما المهمّة؟':'اكتشفي الإجابة',j!=null?b:'<div class="'+(i===2&&n===2?'story':'pair')+'"><b>'+a+'</b>'+(i===2&&n===2?'<br>':'')+'<b>'+b+'</b></div>')
+h=(j!=null?star:n%2?scene(i):art)+'<h2>'+t+'</h2><p>'+d+'</p>'+peek(j!=null?'ما المهمّة؟':'اكتشفي الإجابة',j!=null?b:'<div class="'+(i===2&&n===2?'story':'pair')+'"><b>'+a+'</b>'+(i===2&&n===2?'<br>':'')+'<b>'+b+'</b></div>')
 }
 let end=n===total-1
 let controls=btn('السابق',jump(n-1),'back',!n)+btn(end?(m===0?'جرّبي البطاقات':m===1?'اكتبي إجابتكِ':'ابدئي التدريب'):next,end?(m===2?"start('p"+i+"')":jump(0,m+1)):jump(n+1),'go')
@@ -305,8 +305,8 @@ const experimentsData=[
 ['🍎 الغذاء','اختاري مصدر البروتين',['الزبدة','البيض','الأرز'],1,'البروتين يساعد في بناء الأنسجة وإصلاحها.']];
 function mastery(){return '<section><h2>خريطة الإتقان</h2><small>نسبة الإجابات الصحيحة من جميع أسئلة تدريب الفصل</small>'+chap.map(c=>{let n=c.ids.filter(j=>state.practice[j]===qs[j].a).length;return '<p>'+c.title+' · '+num(n)+' / '+num(c.ids.length)+'</p>'+bar(n,c.ids.length)}).join('')+'</section>'}
 function experiments(){show(btn('رجوع','home()')+'<h2>اختاري تجربة</h2><div class="grid">'+experimentsData.map((x,i)=>tile(x[0],'اكتشفي بنفسك','experiment('+i+')',i+3)).join('')+'</div>')}
-function experiment(i){let x=experimentsData[i];show('<div class="book"'+palette(i)+'><div class="top">'+btn('التجارب','experiments()')+'<b>'+x[0]+'</b></div><div class="sheet">'+draw(i)+'<h2>'+x[1]+'</h2><div class="options">'+x[2].map((v,j)=>btn(v,'experimentAnswer('+i+','+j+',this)')).join('')+'</div><p id="expFeedback" role="status"></p>'+btn('التجربة التالية','experiment('+((i+1)%5)+')','go')+'</div></div>')}
-function experimentAnswer(i,j,el){let x=experimentsData[i];el.className=j===x[3]?'right':'again';document.getElementById('expFeedback').textContent=j===x[3]?'أحسنتِ! '+x[4]:'جرّبي مرة أخرى'}
-function quickReview(){show(btn('رجوع','home()')+'<h2>مراجعة خمس دقائق</h2>'+chap.map((c,i)=>'<section>'+draw(i)+'<h3>'+c.title+'</h3>'+stories[i].slice(0,3).map(x=>'<details><summary>'+x[0]+'</summary><p>'+x[1]+'</p><b>'+x[2]+' · '+x[3]+'</b></details>').join('')+'</section>').join(''))}
+function experiment(i){let x=experimentsData[i];show('<div class="book"'+palette(i)+'><div class="top">'+btn('التجارب','experiments()')+'<b>'+x[0]+'</b></div><div class="sheet">'+scene(i)+'<h2>'+x[1]+'</h2><div class="options">'+x[2].map((v,j)=>btn(v,'experimentAnswer('+i+','+j+',this)')).join('')+'</div><p id="expFeedback" role="status"></p>'+btn('التجربة التالية','experiment('+((i+1)%5)+')','go')+'</div></div>')}
+function experimentAnswer(i,j,el){let x=experimentsData[i];el.className=j===x[3]?'good':'bad';document.getElementById('expFeedback').textContent=j===x[3]?'أحسنتِ! '+x[4]:'جرّبي مرة أخرى'}
+function quickReview(){show(btn('رجوع','home()')+'<h2>مراجعة خمس دقائق</h2>'+chap.map((c,i)=>'<section>'+scene(i)+'<h3>'+c.title+'</h3>'+stories[i].slice(0,3).map(x=>'<details><summary>'+x[0]+'</summary><p>'+x[1]+'</p><b>'+x[2]+' · '+x[3]+'</b></details>').join('')+'</section>').join(''))}
 if(location.hash==='#practice')stations();else if(location.hash==='#cell')review(0);else if(location.hash==='#review')chapters(0);else home()
 </script></html>
