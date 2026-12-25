@@ -186,13 +186,13 @@ const draw=i=>'<svg viewBox="0 0 250 138" role="img" aria-label="'+chap[i].title
 '<circle cx="123" cy="69" r="62" fill="white"/><circle cx="123" cy="69" r="51" fill="#fff4d0"/><path d="M123 18V120M123 69H174"/><path d="M98 91C52 60 92 33 99 49C122 32 129 74 98 91" fill="#f28066"/><path d="M99 49Q97 30 113 34Q113 48 99 49" fill="#74bb6a"/><ellipse cx="142" cy="49" rx="11" ry="14" fill="#efcb83"/><g fill="#89c57d"><circle cx="139" cy="84" r="9"/><circle cx="154" cy="87" r="8"/></g><path d="M34 25V112M23 25V51Q35 63 45 51V25M211 54V112"/><ellipse cx="211" cy="39" rx="12" ry="20" fill="white"/>'
 ][i]+'</g></svg>'
 const show=h=>{app.innerHTML=h;window.scrollTo(0,0)},tile=(t,s,f,i)=>btn((i==null?'':scene(i))+'<strong>'+t+'</strong><span class="sub">'+s+'</span>',f,'tile'),score=r=>r.ids.filter(i=>r.ans[i]===qs[i].a).length,err=()=>Object.keys(state.errors).map(Number),count=o=>Object.keys(o).length
-function home(){
+function home(){routeTo('home');
 let n=count(state.practice),e=err().length
 show('<div class="hero section" style="border-radius:24px"><div><small>الصف الرابع • الفصل الدراسي الأول</small><h1>مختبر العلوم</h1>أهلًا سكينة، من أين نبدأ؟</div>'+scene(8)+'</div><section><div class="row"><b>تقدّم التدريب</b><span>'+num(n)+' من '+num(qs.length)+'</span></div>'+bar(n,qs.length)+'<small>راجعتِ '+num(count(state.read))+' من ٥ فصول · أنهيتِ '+num(count(state.grades))+' من ٣ نماذج</small></section><div class="grid">'+tile('المراجعة','رحلات وبطاقات مصوّرة','chapters(0)',0)+tile('التدريب','تصحيح فوري لكل إجابة','chapters(1)',1)+tile('الاختبار','٣ نماذج • التصحيح بعد التسليم','exams()',2)+'</div>'+tile('مراجعة الأخطاء  ·  '+num(e),e?'اطّلعي على التصحيح ثم أعيدي المحاولة':'لا توجد أخطاء مسجّلة','mistakes()')+'<details><summary>تحديد المعلمة وصفحات الكتاب</summary>'+chap.map(c=>'<p><b>'+c.title+'</b><br>'+c.pages+'</p>').join('')+'هذه أسئلة تدريبية مبنية على التحديد، وبعضها معاد الصياغة. ارجعي إلى الكتاب لمذاكرة الصفحات كاملة.</details>')
 }
 const palette=i=>' style="--ink:'+['#6241b7','#165f9a','#157153','#913c78','#a34717'][i]+';--tint:'+['#f2edff','#def3ff','#dff8e8','#ffe9f6','#ffefdc'][i]+'"'
 const meter=(a,b)=>'<span class="track">'+num(a)+' من '+num(b)+'<i><b style="width:'+100*a/b+'%"></b></i></span>'
-function stations(){
+function stations(){routeTo('stations');
 show('<div class="book lab"'+palette(0)+'><div class="top">'+btn('المختبر','home()')+'<b>تدريب العلوم</b>'+btn('الأخطاء','mistakes()')+'</div><div class="sheet">'+star+'<h2>أيّ فصل تختارين يا سكينة؟</h2>'+chap.map((c,i)=>{
 let run=state.runs['p'+i],a=run?count(run.ans):0
 return '<button class="station"'+palette(i)+' onclick="start(\'p'+i+'\')">'+scene(3+i)+'<span>'+c.title+meter(a,c.ids.length)+'</span>'+(run?.done?'↻':'←')+'</button>'}).join('')+'</div></div>')}
@@ -209,7 +209,7 @@ show(h+'<details><summary>خريطة الأسئلة · أجبتِ عن '+num(don
 function labResult(n){
 let ids=r.ids.filter(j=>r.ans[j]!==qs[j].a)
 show('<div class="book lab"'+palette(qs[r.ids[0]].ch)+'><div class="top">'+btn('الفصول','chapters(1)')+btn('المختبر','home()')+'</div><div class="sheet">'+scene(2)+'<h2>'+(ids.length?'أنهيتِ التدريب يا سكينة!':'كل إجاباتكِ صحيحة!')+'</h2>'+meter(n,r.ids.length)+'<b>'+num(Math.round(n*100/r.ids.length))+'٪</b><div class="turn">'+(k!='m'?btn('محاولة جديدة','start(k,true)','back'):'')+(err().length?btn('تدرّبي على الأخطاء',"start('m',true)",'go'):btn('اختاري فصلًا','chapters(1)','go'))+'</div></div>'+[...ids,...r.ids.filter(j=>!ids.includes(j))].map(j=>'<details><summary>'+(ids.includes(j)?'✕ ':'✓ ')+qs[j].q+'</summary>'+feedback(j,r.ans[j])+'</details>').join('')+'</div>')}
-function chapters(p){if(p)return stations();show('<h2>'+(p?'التدريب الفوري':'مراجعة الفصول')+'</h2><div class="grid">'+chap.map((c,i)=>tile(c.title,p?num(c.ids.filter(x=>x in state.practice).length)+' من '+num(c.ids.length)+' أسئلة':state.read[i]?'تمت المراجعة ✓':'ابدئي الرحلة',p?"start('p"+i+"')":'review('+i+')',i+3)).join('')+'</div>')}
+function chapters(p){if(p)return stations();routeTo('chapters',0);show('<h2>'+(p?'التدريب الفوري':'مراجعة الفصول')+'</h2><div class="grid">'+chap.map((c,i)=>tile(c.title,p?num(c.ids.filter(x=>x in state.practice).length)+' من '+num(c.ids.length)+' أسئلة':state.read[i]?'تمت المراجعة ✓':'ابدئي الرحلة',p?"start('p"+i+"')":'review('+i+')',i+3)).join('')+'</div>')}
 function written(i){
 let a=[['عللي استخدام العلماء للمجهر عند دراسة الخلايا.','يكبّر المجهر أكثر من العدسة اليدوية، فتظهر تفاصيل الخلية ويسهل تحديد نوعها بدقة.'],['صنفي السمكة والخنفساء مع التعليل.','السمكة فقارية لها عمود فقري، والخنفساء لافقارية ليس لها عمود فقري.'],['اذكري ثلاث طرق يغيّر بها الناس الأنظمة البيئية.','إزالة الغابات، والاكتظاظ السكاني، والتلوث.'],['اذكري ثلاث مجموعات من مسببات الأمراض.','البكتيريا والفيروسات والفطريات.'],['صنفي الأرز والزبدة والزيت والبطاطس إلى مجموعتين.','الكربوهيدرات تشمل الأرز والبطاطس. الدهون تشمل الزبدة والزيت.']][i]
 return '<section><small>سؤال مقالي · تصحيح ذاتي</small><h3>'+a[0]+'</h3><textarea rows="3" placeholder="اكتبي إجابتك هنا" oninput="state.notes['+i+']=this.value;save()">'+(state.notes[i]||'').replaceAll('&','&amp;').replaceAll('<','&lt;')+'</textarea><details><summary>قارني إجابتك بالنموذج</summary>'+a[1]+'</details></section>'
@@ -240,7 +240,7 @@ function tryCard(el,correct){
 el.className=correct?'right':'again'
 el.parentNode.nextElementSibling.textContent=correct?'أحسنتِ يا سكينة! ★':'حاولي مرة أخرى'
 }
-function review(i,m=0,n=0){
+function review(i,m=0,n=0){routeTo('review',i);
 const c=chap[i],offset=i?1:5,total=[offset+stories[i].length+(i?0:5),c.ids.length,1][m]
 shelf[i]??=[0,0,0];shelf[i][m]=n
 const jump=(j,t=m)=>'review('+i+','+t+','+j+')'
@@ -269,8 +269,8 @@ if(m===2)controls=btn('ابدئي التدريب',"start('p"+i+"')",'go')
 show('<div class="book" style="--ink:'+['#6241b7','#165f9a','#157153','#913c78','#a34717'][i]+';--tint:'+['#f2edff','#def3ff','#dff8e8','#ffe9f6','#ffefdc'][i]+'"><div class="top">'+btn('الفصول','chapters(0)')+'<b>'+c.title+'</b>'+btn('المختبر','home()')+'</div><nav>'+['اكتشفي','بطاقات','اكتبي'].map((s,j)=>btn(s,jump(shelf[i][j],j),m===j?'on':'')).join('')+'</nav><div class="sheet">'+(m===2?'':'<div class="track"><span>'+num(n+1)+' من '+num(total)+'</span><i><b style="width:'+100*(n+1)/total+'%"></b></i>★</div>')+h+'<div class="turn">'+controls+'</div></div>'+btn('أنهيتُ مراجعة الفصل ✓','state.read['+i+']=1;save();chapters(0)','finish')+'</div>')
 }
 let k,r,exam
-function exams(){show('<h2>اختاري نموذج الاختبار</h2><p>٢٥ سؤالًا لكل نموذج، بإمكانك تعديل اختياراتك قبل التسليم.</p><div class="grid">'+[0,1,2].map(i=>{let t='e'+i,z=state.runs[t];return tile('النموذج '+['الأول','الثاني','الثالث'][i],(z&&!z.done?'متابعة · '+num(count(z.ans))+' من ٢٥':'ابدئي الاختبار')+(t in state.grades?' · أفضل نتيجة '+num(state.grades[t])+' من ٢٥':''),"start('"+t+"')",i)}).join('')+'</div>'+[0,1,2].map(i=>state.runs['e'+i]?.done?btn('نتيجة '+num(i+1),"start('e"+i+"',false,true)"):'').join(' '))}
-function start(t,reset=false,old=false){
+function exams(){routeTo('exams');show('<h2>اختاري نموذج الاختبار</h2><p>٢٥ سؤالًا لكل نموذج، بإمكانك تعديل اختياراتك قبل التسليم.</p><div class="grid">'+[0,1,2].map(i=>{let t='e'+i,z=state.runs[t];return tile('النموذج '+['الأول','الثاني','الثالث'][i],(z&&!z.done?'متابعة · '+num(count(z.ans))+' من ٢٥':'ابدئي الاختبار')+(t in state.grades?' · أفضل نتيجة '+num(state.grades[t])+' من ٢٥':''),"start('"+t+"')",i)}).join('')+'</div>'+[0,1,2].map(i=>state.runs['e'+i]?.done?btn('نتيجة '+num(i+1),"start('e"+i+"',false,true)"):'').join(' '))}
+function start(t,reset=false,old=false){routeTo(t==='m'?'correction':t[0]==='e'?'exam':'lab',t);
 k=t;exam=k[0]=='e';r=state.runs[k];let i=+k[1]
 if(reset||!r||r.done&&!old){
 let ids=k=='m'?err():exam?mix(chap.flatMap(c=>c.ids.filter((_,j)=>j<15&&j%3==i))):chap[i].ids
@@ -295,6 +295,27 @@ function finish(){let missing=r.ids.length-count(r.ans);if(missing){if(!exam){go
 if(exam){r.ids.forEach(record);state.grades[k]=Math.max(state.grades[k]||0,score(r))}
 r.done=true;save();result()}
 function result(){let n=score(r);if(!exam)return labResult(n);show('<section><div class="badge">'+scene(2)+'</div><h2>نتيجتكِ '+num(n)+' من '+num(r.ids.length)+' · '+num(Math.round(100*n/r.ids.length))+'٪</h2>'+bar(n,r.ids.length)+chap.map((c,i)=>{let ids=r.ids.filter(j=>qs[j].ch==i);return ids.length?'<p>'+c.title+' · '+num(ids.filter(j=>r.ans[j]==qs[j].a).length)+' من '+num(ids.length)+'</p>':''}).join('')+btn('مراجعة الأخطاء','mistakes()','primary')+' '+(k!='m'?btn('محاولة جديدة','start(k,true)'):'')+'</section>'+r.ids.map(j=>'<section>'+qs[j].q+feedback(j,r.ans[j])+'</section>').join(''))}
-function mistakes(){let ids=err();show('<h2>مراجعة الأخطاء · '+num(ids.length)+'</h2>'+(ids.length?'<p>كل سؤال تحلّينه صح يخرج من القائمة.</p>'+btn('أعيدي حل الأخطاء',"start('m',true)",'primary')+ids.map(j=>'<section><small>'+chap[qs[j].ch].title+'</small><h3>'+qs[j].q+'</h3>'+feedback(j,state.errors[j])+'</section>').join(''):'<section>لا توجد أخطاء للمراجعة الآن.</section>')+btn('التدريب','chapters(1)'))}
+function mistakes(){routeTo('mistakes');let ids=err();show('<h2>مراجعة الأخطاء · '+num(ids.length)+'</h2>'+(ids.length?'<p>كل سؤال تحلّينه صح يخرج من القائمة.</p>'+btn('أعيدي حل الأخطاء',"start('m',true)",'primary')+ids.map(j=>'<section><small>'+chap[qs[j].ch].title+'</small><h3>'+qs[j].q+'</h3>'+feedback(j,state.errors[j])+'</section>').join(''):'<section>لا توجد أخطاء للمراجعة الآن.</section>')+btn('التدريب','chapters(1)'))}
+
+// Keep browser history aligned with section hierarchy, not individual questions.
+let scienceRoute=null, restoringRoute=false;
+function routeTo(name,arg){
+ const key=name+':'+(arg??'');
+ if(restoringRoute)return;
+ if(scienceRoute===key)return;
+ const parent={home:null,chapters:'home:',review:'chapters:0',stations:'home:',exams:'home:',lab:'stations:',exam:'exams:',mistakes:'home:',correction:'mistakes:'}[name];
+ if(scienceRoute===null){history.replaceState({scienceRoute:['home',null]},'');scienceRoute='home:'}
+ if(scienceRoute===key)return;
+ if(parent===scienceRoute){history.pushState({scienceRoute:[name,arg]},'')}
+ else if(key==='home:'||key===({review:'chapters:0',lab:'stations:',exam:'exams:',correction:'mistakes:'}[scienceRoute.split(':')[0]])){history.back()}
+ else {history.pushState({scienceRoute:[name,arg]},'')}
+ scienceRoute=key;
+}
+window.addEventListener('popstate',e=>{
+ const a=e.state?.scienceRoute;if(!a)return;
+ restoringRoute=true;scienceRoute=a[0]+':'+(a[1]??'');
+ try{switch(a[0]){case 'home':home();break;case 'chapters':chapters(0);break;case 'review':review(a[1]);break;case 'stations':stations();break;case 'exams':exams();break;case 'mistakes':mistakes();break;case 'lab':case 'exam':case 'correction':start(a[1],false,true);break}}
+ finally{restoringRoute=false}
+});
 if(location.hash==='#practice')stations();else if(location.hash==='#cell')review(0);else if(location.hash==='#review')chapters(0);else home()
 </script></html>
