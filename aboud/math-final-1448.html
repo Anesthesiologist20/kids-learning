@@ -68,7 +68,11 @@ header .counter{padding:1px 8px;border-radius:9px;background:#ffe2d9;color:#9d35
 .solution b{color:var(--shade)}
 svg{max-width:100%}
 .demo svg,.task svg[role=img],.detail svg{display:block;margin:10px auto 0;width:min(100%,310px);max-height:146px}
-.eq,.digits{direction:ltr;unicode-bidi:isolate;text-align:center;font:bold 23px/1.46 Arial,sans-serif;letter-spacing:.5px}
+.mathRow{display:flex;direction:rtl;justify-content:center;align-items:center;gap:.22em;white-space:nowrap;unicode-bidi:isolate}
+.mathRow bdi{flex:none}.mathRow bdi[data-blank]{color:#1451ce;font-weight:bold}
+@media(max-width:400px){.task .eq .mathRow,.detail .eq .mathRow,.demo .eq .mathRow{font-size:min(6vw,23px);gap:.15em}}
+.mathRow bdi{direction:ltr;unicode-bidi:isolate}
+.eq,.digits{direction:rtl;unicode-bidi:isolate;text-align:center;font:bold 23px/1.46 Arial,sans-serif;letter-spacing:.5px}
 .eq{font-size:clamp(24px,5vw,33px);border-radius:14px;background:#eff5ff;padding:10px 4px;margin:10px auto}
 .digits{display:inline-block}.demo .eq,.detail .eq{font-size:23px}
 .dock{position:sticky;bottom:8px;padding:9px;border-radius:20px;background:#fffffff5;box-shadow:0 2px 18px #10295020;margin-top:15px;justify-content:center}
@@ -140,7 +144,13 @@ main{padding:0 12px 16px}header{padding:9px 0}header>*{font-size:15px}
 <dialog id="ask" aria-labelledby="dialogtitle"></dialog>
 <script>
 
-const app=document.getElementById('app'),ar=v=>String(v).replace(/[0-9]/g,d=>'٠١٢٣٤٥٦٧٨٩'[d]),eq=t=>'<div class="eq" dir="ltr">'+ar(t)+'</div>',d=t=>'<bdi class="digits" dir="ltr">'+ar(t)+'</bdi>',B=(t,f,c='',off=false)=>'<button class="'+c+'" onclick="'+f+'" '+(off?'disabled':'')+'>'+t+'</button>',bar=(n,m)=>'<progress value="'+n+'" max="'+m+'"></progress>',digits=t=>String(t).replace(/[٠-٩]/g,x=>'٠١٢٣٤٥٦٧٨٩'.indexOf(x)).replace(/[۰-۹]/g,x=>'۰۱۲۳۴۵۶۷۸۹'.indexOf(x)).trim()
+const app=document.getElementById('app'),ar=v=>String(v).replace(/[0-9]/g,d=>'٠١٢٣٤٥٦٧٨٩'[d]),eq=t=>'<div class="eq" dir="rtl">'+String(t).split('<br>').map(mathRow).join('')+'</div>',d=t=>'<span class="digits" dir="rtl">'+mathRow(String(t))+'</span>',B=(t,f,c='',off=false)=>'<button class="'+c+'" onclick="'+f+'" '+(off?'disabled':'')+'>'+t+'</button>',bar=(n,m)=>'<progress value="'+n+'" max="'+m+'"></progress>',digits=t=>String(t).replace(/[٠-٩]/g,x=>'٠١٢٣٤٥٦٧٨٩'.indexOf(x)).replace(/[۰-۹]/g,x=>'۰۱۲۳۴۵۶۷۸۹'.indexOf(x)).trim()
+// Keep logical answers and saved attempts unchanged. Only the visual glyph faces the other way in RTL.
+function mathRow(t){
+ const symbols={'&lt;':'&gt;','&gt;':'&lt;',',':'،'}
+ const parts=t.replace(/،/g,' , ').trim().split(/\s+/)
+ return '<span class="mathRow" dir="rtl">'+parts.map(v=>'<bdi dir="ltr"'+(v==='□'?' data-blank':'')+'>'+(symbols[v]||ar(v))+'</bdi>').join('')+'</span>'
+}
 const C=['القيمة المنزلية حتى ١٠٠ والأنماط','طرائق الجمع','طرائق الطرح','جمع الأعداد من رقمين','طرح الأعداد من رقمين'],cn=[1,2,3,5,6],L=[],Q={}
 function blocks(a,b){return '<svg viewBox="0 0 270 113" width="310" role="img" aria-label="أعمدة عشرات ومربعات آحاد">'+Array.from({length:a},(_,i)=>Array.from({length:10},(_,j)=>'<rect x="'+(17+i*21)+'" y="'+(6+j*10)+'" width="14" height="9" rx="2" fill="#168979"/>').join('')).join('')+Array.from({length:b},(_,i)=>'<rect x="'+(210+17*(i%3))+'" y="'+(30+Math.floor(i/3)*17)+'" width="14" height="14" rx="3" fill="#ee9737"/>').join('')+'</svg>'}
 function dots(a,b=0){return '<svg width="310" viewBox="0 0 240 '+(Math.ceil((a+b)/10)*24+8)+'" role="img" aria-label="دوائر للعد">'+Array.from({length:a+b},(_,i)=>'<circle cx="'+(12+24*(i%10))+'" cy="'+(15+24*Math.floor(i/10))+'" r="9" fill="'+(i<a?'#117e82':'#f39b37')+'"/>').join('')+'</svg>'}
@@ -152,12 +162,13 @@ lesson('القيمة المنزلية حتى ١٠٠',13,'في العدد ٤٦ ق
 lesson('أستعمل الاستدلال المنطقي',15,'استبعد كل عدد لا يحقق الشرط الأول، ثم افحص الشرط الثاني.',z=>make('عدد عشراته '+ar(3+z)+' وآحاده أقل من عشراته بواحد. ما هو؟',11*(3+z)-1))
 lesson('قراءة الأعداد وكتابتها',17,'نقرأ ٣٥ خمسة وثلاثين، ونكتب العشرات يسار الآحاد.',z=>make('اكتب بالأرقام «'+['سبعة وعشرون','أربعة وخمسون','واحد وثمانون','تسعة وثلاثون','مئة'][z]+'».',[27,54,81,39,100][z]))
 lesson('تقدير الكميات',19,'قارن الكمية بمجموعة من عشرة. اختر العدد الأقرب.',z=>{let n=[18,32,27,12,39][z];return make('أي عدد أقرب إلى عدد الدوائر؟',round(n),[round(n)-10,round(n),round(n)+10],'عدد الدوائر '+ar(n)+'، وكل صف كامل فيه عشر دوائر.',dots(n))})
-lesson('ترتيب الأعداد',23,'قارن العشرات، وإذا تساوت فقارن الآحاد.',z=>{let n=21+10*z;return {...make('اضغط الأعداد من الأصغر إلى الأكبر.',[n,n+5,n+10].join('،'),[n+5,n+10,n]),order:true}})
-lesson('مقارنة الأعداد',25,'فتحة الإشارة الواسعة تكون عند العدد الأكبر.',z=>{let a=[43,67,55,29,81][z],b=[34,76,55,31,79][z];return make('اختر الإشارة المناسبة.',a>b?'&gt;':a<b?'&lt;':'=',['&gt;','=','&lt;'],'',eq(a+' □ '+b))})
-lesson('الأنماط',28,'اكتشف كم يزيد العدد أو ينقص في كل خطوة.',z=>{let k=[2,5,3,4,10][z];return calc([1,2,3,4].map(n=>k*n).join(' , ')+' , □',5*k,'نزيد '+ar(k)+' كل مرة.')})
+lesson('ترتيب الأعداد',23,'قارن العشرات، وإذا تساوت فقارن الآحاد.',z=>{let n=21+10*z;return {...make('اضغط الأعداد من الأصغر إلى الأكبر. سيظهر الأصغر على اليمين.',[n,n+5,n+10].join('،'),[n+5,n+10,n]),order:true}})
+lesson('مقارنة الأعداد',25,'فتحة الإشارة نحو العدد الأكبر، ورأسها نحو الأصغر.',z=>{let a=[43,67,55,29,81][z],b=[34,76,55,31,79][z];return make('ابدأ من اليمين واختر الإشارة المناسبة.',a>b?'&gt;':a<b?'&lt;':'=',['&gt;','=','&lt;'],'',eq(a+' □ '+b))})
+lesson('الأنماط',28,'ابدأ من اليمين واكتشف كم يزيد العدد أو ينقص في كل خطوة.',z=>{let k=[2,5,3,4,10][z];if(z===4)return calc('20 , 30 , 40 , 50 , □',60,'نزيد ١٠ كل مرة.')
+ return calc([1,2,3,4].map(n=>k*n).join(' , ')+' , □',5*k,'نزيد '+ar(k)+' كل مرة.')})
 lesson('الأنماط على لوحة المئة',30,'في لوحة المئة يزيد العدد ١٠ عند النزول صفًا واحدًا.',z=>make('على لوحة المئة، ما العدد أسفل '+ar(16+11*z)+' مباشرة؟',26+11*z))
 ch=1
-lesson('خصائص الجمع',38,'يمكن تبديل العددين في الجمع دون أن يتغيّر المجموع. إضافة صفر لا تغيّر العدد.',z=>z%2?tf((8+z)+' + 0 = 0',false,'جمع الصفر لا يغيّر العدد.'):calc((3+z)+' + 5 = 5 + □',3+z))
+lesson('خصائص الجمع',38,'يمكن تبديل العددين في الجمع دون أن يتغيّر المجموع. إضافة صفر لا تغيّر العدد.',z=>z%2?tf((8+z)+' + 0 = 0',false,'جمع الصفر لا يغيّر العدد.'):calc((3+z)+' + 5 = 5 + □',3+z,'نبدّل مكان العددين ويبقى المجموع نفسه.'))
 lesson('الجمع بالعد التصاعدي',40,'ابدأ بالعدد الأكبر ثم عدّ للأمام بعدد الخطوات المطلوبة.',z=>make('ابدأ من '+ar(8+z)+' وتقدّم ٣ خطوات. أين تصل؟',11+z,[],ar([9+z,10+z,11+z].join('، '))))
 lesson('أمثّل المسألة',42,'ارسم دائرة لكل شيء، ثم عدّ دوائر المجموعتين.',z=>make('معك كرات خضراء وبرتقالية. كم كرة لديك؟',7+z,[],'',dots(4+z,3)))
 lesson('جمع العدد ونفسه',44,'جمع عدد ونفسه يعطي ضعفه. مثلاً ٣ و٣ يساويان ٦.',z=>calc((5+z)+' + '+(5+z)+' = □',10+2*z))
@@ -245,13 +256,13 @@ const matches=[
 [0,'مع عبّود ٤ عشرات و١٢ آحادًا. ما العدد؟',52,'نحوّل ١٠ آحاد إلى عشرة. يصبح المجموع ٥ عشرات و٢ من الآحاد.'],
 [2,'استخدم ٢ و٥ و٨. كوّن أكبر عدد من رقمين مختلفين، ثم اطرح منه عشرة. ماذا بقي؟',75,'نضع ٨ في العشرات و٥ في الآحاد، ثم نطرح ١٠ من ٨٥.']],
 [11,15,
-[9,'ما العدد الذي يجعل الجملة صحيحة؟',6,'نبدّل ترتيب العددين ولا نغيّر المجموع.',null,'□ + 9 = 9 + 6'],
+[9,'ما العدد الذي يجعل الجملة صحيحة؟',6,'نبدّل ترتيب العددين ولا نغيّر المجموع.',null,'6 + 9 = 9 + □'],
 [14,'أكمل العشرة لتجد العدد المفقود.',5,'نأخذ ٢ من ٧ لتصبح ٨ عشرة، فيبقى ٥.',null,'8 + 7 = 10 + □'],
 [12,'أي مجموع يساوي ضعف ٩؟','10 + 8','ضعف ٩ هو ١٨. ننقل واحدًا من تسعة إلى الأخرى.',['10 + 8','9 + 8','10 + 9']],
 [16,'في الصف ٥ كرات حمراء ومثلها صفراء. الكرات الزرقاء أقل من الحمراء بكرتين. كم كرة في الصف؟',13,'هناك ٣ زرقاء. نجمع ٥ و٥ و٣.']],
 [21,18,
 [17,'من أي عدد بدأت إذا رجعت ٥ خطوات ووصلت إلى ٨؟',13,'نرجع بالعكس من ٨ ونتقدّم ٥ خطوات.'],
-[22,'أي عدد يجعل الجملة صحيحة؟',8,'المجموع يمينًا ٧. نطرح ٧ من ١٥.',[6,7,8],'15 − □ = 3 + 4'],
+[22,'أي عدد يجعل الجملة صحيحة؟',8,'مجموع ٣ و٤ يساوي ٧. نطرح ٧ من ١٥.',[6,7,8],'15 − □ = 3 + 4'],
 [23,'أي جملة تساعدك على التحقق من الطرح؟','9 + 8 = 17','نجمع الباقي والعدد المطروح.',['9 + 8 = 17','9 + 7 = 16','8 + 8 = 16'],'17 − 8 = 9'],
 [20,'مع مريم ١٨ بطاقة، أعطت أختها بعضًا منها ثم أعطت صديقتها ٤. بقيت معها ٧. كم بطاقة أعطت أختها؟',7,'قبل إعطاء صديقتها كان معها ١١. نطرح ١١ من ١٨.']],
 [29,33,
@@ -279,7 +290,7 @@ const matches=[
 [22,19,
 [21,'أي عدد يُكمل الجملتين؟',6,'١٤ ناقص ٨ يساوي ٦. نتحقق بجمع ٨ و٦.',[5,6,7],'8 + □ = 14<br>14 − □ = 8'],
 [17,'بدأ خالد عند ٢٠. رجع ٤ خطوات ثم خطوتين. أين وصل؟',14,'رجع أولًا إلى ١٦ ثم إلى ١٤.'],
-[18,'اكتب العدد الناقص.',0,'أي عدد نطرح منه نفسه يكون الناتج صفرًا.',null,'19 − 19 = 7 + □'],
+[18,'اكتب العدد الناقص.',0,'أي عدد نطرح منه نفسه يكون الناتج صفرًا.',null,'19 − 19 = □'],
 [20,'مجموع عددين متتاليين ١٧. إذا طرحت ٣ من العدد الأكبر، فكم يبقى؟',6,'٨ و٩ عددان متتاليان مجموعهما ١٧. نطرح ٣ من ٩.']],
 [25,30,
 [31,'قرّب إلى أقرب عشرة. أي مجموع تقديره ٧٠؟','38 + 32','٣٨ تصبح ٤٠، و٣٢ تصبح ٣٠.',['38 + 32','24 + 41','48 + 33']],
@@ -347,6 +358,13 @@ function shirt(i){
 let color=['#ffe580','#b2ffd9','#d3ecff'][i]
 return '<svg aria-hidden="true" class="jersey" viewBox="0 0 100 96"><g transform="rotate(-7 50 48)"><path d="M33 6 7 17 0 41l19 8 5-9v47q26 6 52 0V40l5 9 19-8-7-24L67 6Q50 17 33 6Z" fill="#132d57"/><path d="M24 71h52v8H24Z" fill="#214579"/><path d="M35 6q15 23 30 0M4 36l16 7M96 36l-16 7" fill="none" stroke="'+color+'" stroke-width="5"/><text x="50" y="63" font-family="Arial,sans-serif" font-size="43" font-weight="bold" text-anchor="middle" fill="'+color+'">'+ar(i+1)+'</text></g></svg>'
 }
+function answerLabel(x,v){
+ if(/^\d+$/.test(v)&&x.pic.includes('mathRow')&&x.pic.includes('□'))return x.pic.replaceAll(' data-blank','').replaceAll('□',ar(v))
+ if(x.opts.includes('&gt;')&&x.pic.includes('□')&&x.pic.includes('mathRow')){
+  return x.pic.replace('□',v==='&lt;'?'&gt;':v==='&gt;'?'&lt;':'=')
+ }
+ return label(v)
+}
 const label=x=>/^[0-9]|^(&gt;|&lt;|=)$/.test(x)?d(x):x
 const current=t=>S.runs[t]&&!S.runs[t].done
 function show(s,mode='inner'){
@@ -370,7 +388,7 @@ function unit(i){
  const ls=L.filter(l=>l.ch===i)
  show('<section class="chapterHead t'+i%3+'"><small>مراجعة الفصل '+ar(cn[i])+'</small><h1>'+C[i]+'</h1></section><div class="notes">'+ls.map((l,z)=>{
  const x=Q[[4,3,2].map(h=>l.id+'-'+h).find(j=>!matchNames.some((n,t)=>packs['e'+t].includes(j)))]
- return '<article class="t'+z%3+'"><h3>'+l.title+' <small>ص '+ar(l.page)+'</small></h3><p>'+l.tip+'</p><div class="demo">'+x.q+x.pic+(x.opts.length?'<div class="wrap" dir="ltr">'+x.opts.map(label).join('　')+'</div>':'')+'</div><div class="solution"><b>الحل　'+label(x.a)+'</b>'+(x.why?'<div>'+x.why+'</div>':'')+'</div></article>'
+ return '<article class="t'+z%3+'"><h3>'+l.title+' <small>ص '+ar(l.page)+'</small></h3><p>'+l.tip+'</p><div class="demo">'+x.q+x.pic+(x.opts.length?'<div class="wrap" dir="rtl">'+x.opts.map(label).join('　')+'</div>':'')+'</div><div class="solution"><b>الحل　'+answerLabel(x,x.a)+'</b>'+(x.why?'<div>'+x.why+'</div>':'')+'</div></article>'
  }).join('')+'</div><nav class="dock">'+B('أنهيت المراجعة ✓','markChapter('+i+');home()','mint')+B('تدرّب الآن ←',"start('p"+i+"')",'night')+'</nav>')
 }
 function markChapter(i){L.filter(l=>l.ch===i).forEach(l=>S.read[l.id]=1);save()}
@@ -479,7 +497,7 @@ function complete(){
 }
 function feedback(j,a){
  const x=Q[j],ok=a===x.a
- return '<div class="feedback '+(ok?'yes':'no')+'"><b>'+(ok?'✓ أحسنت يا عبّود!　'+label(a):(a?'إجابتك　'+label(a):'لم تُجب')+'<br>الإجابة الصحيحة　'+label(x.a))+'</b><p>'+(x.why||L[x.id].tip)+'</p></div>'
+ return '<div class="feedback '+(ok?'yes':'no')+'"><b>'+(ok?'✓ أحسنت يا عبّود!　'+answerLabel(x,a):(a?'إجابتك　'+answerLabel(x,a):'لم تُجب')+'<br>الإجابة الصحيحة　'+answerLabel(x,x.a))+'</b><p>'+(x.why||L[x.id].tip)+'</p></div>'
 }
 function detail(j,a){let x=Q[j];return '<article class="detail"><small>'+L[x.id].title+'</small><h3>'+x.q+'</h3>'+x.pic+(x.order?x.opts.map(label).join('　'):'')+feedback(j,a)+'</article>'}
 function result(){
