@@ -1,7 +1,60 @@
 <!doctype html><html lang="ar" dir="rtl"><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>سكينة | مختبر العلوم النهائي</title>
 <link rel="stylesheet" href="science-scenes-1448.css"><style>
 *{box-sizing:border-box}body{margin:0;background:#f2f5f3;color:#133d41;font:17px/1.8 Tahoma,Arial,sans-serif}main{max-width:850px;margin:auto;padding:16px}header,nav,.row{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}header{margin:0 0 15px}a,summary{color:#086961;font-weight:bold;cursor:pointer}button,textarea{font:inherit;border:1px solid #ccdcd8;background:white;border-radius:15px;padding:10px 16px;color:inherit;cursor:pointer}textarea{width:100%;cursor:text}button:active{transform:scale(.98)}button:hover{border-color:#16867b}button:disabled{opacity:.55;cursor:default}.primary,.sel{background:#08665f;color:white;border-color:#08665f}section,details,.tile{background:white;border-radius:22px;padding:20px;margin:12px 0;border:1px solid #dce6e3}details{padding:14px}h1,h2,h3,p{margin:5px 0 10px;line-height:1.6}h1{font-size:clamp(26px,5vw,40px)}h2{font-size:23px}small,.sub{font-size:15px;color:#536d70}.hero{background:#113f46;color:white;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:24px}.hero small{color:#adebd9}.hero svg{width:36%;max-width:230px}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(215px,100%),1fr));gap:10px;margin:12px 0}.tile{text-align:right;margin:0;display:block;width:100%}.tile strong{font-size:21px;display:block}.tile svg{height:103px;width:100%}.grid .tile:nth-child(2){background:#fff4dc}.grid .tile:nth-child(3){background:#e9e4fa}.grid .tile:first-child{background:#d9f4e9}progress{display:block;width:100%;height:12px;accent-color:#087c68;margin:9px 0}.option{width:100%;display:block;text-align:right;margin:9px 0;padding:13px}.good{background:#dbf6e6;color:#14563c;border-color:#55a484}.bad{background:#ffe9e3;color:#8e3325;border-color:#dd8d7b}.tag{display:inline-block;border-radius:20px;padding:3px 12px;background:#edf2f0;font-size:15px}.map{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0}.map button{padding:4px;min-width:39px;border-radius:10px}.now{outline:2px solid #dc9412}table{width:100%;text-align:center;border-collapse:collapse}td,th{padding:6px;border-bottom:1px solid #dfe7e4}svg{display:block;margin:auto;width:100%;max-width:350px}.chain{font-weight:bold;color:#08665f}.answer{padding:12px;border-radius:14px;margin:10px 0}footer{text-align:center;font-size:14px;color:#567;margin:20px 0} @media(max-width:540px){main{padding:11px}.hero,section,.tile{padding:15px}.tile svg{float:left;width:30%;height:70px}h2{font-size:21px}.hero svg{width:31%}button{padding:9px 12px}}
-body{background:linear-gradient(145deg,#e4f7fa,#f7f4ff 65%,#fff3df) fixed;color:#163353}.hero{background:linear-gradient(120deg,#164260,#48268b);padding:0 5% 0 0;overflow:hidden}.hero .scene{width:43%;border-radius:0;flex:none}.grid .tile{padding:9px 9px 15px;box-shadow:0 6px 16px #18436713;transition:.25s}.tile:hover{transform:translateY(-3px)}.tile strong,.tile .sub{padding-inline:7px}.tile .scene{margin-bottom:6px}.grid .tile:nth-child(2){background:#dbeeff}.observe{display:grid;grid-template-columns:1fr 1fr;gap:15px;align-items:center;background:#e9f7ff;padding:12px;border-radius:20px;margin-bottom:16px}.observe details{margin:0}.organism{width:100%;color:white;background:radial-gradient(ellipse at center,#214663,#101937);padding:10px;border-radius:22px;overflow:hidden}.organism svg{max-width:425px}.organism b{color:#a0ffee}.steps{display:flex;flex-wrap:wrap;gap:4px}.steps button{flex:auto;padding:5px;font-size:15px}.join{animation:join .85s ease-out both}.appear{animation:reveal .45s .7s both}.pulse{animation:beat 1s infinite}.badge{width:82px;float:left;margin-inline-start:8px}.badge .scene{border-radius:12px}.row+progress{clear:both}.parts{animation:vanish .25s .8s forwards}@keyframes vanish{to{opacity:0}}@keyframes join{from{transform:translate(var(--dx),var(--dy));opacity:.25}}@keyframes reveal{from{opacity:0;transform:scale(.5)}}@keyframes beat{35%{transform:scale(1.06)}}@media(max-width:540px){.hero{font-size:14px;padding-block:10px}.hero small{font-size:12px}.hero .scene{border-radius:0 14px 14px 0}.grid .tile{padding:8px;display:grid;grid-template-columns:42% 1fr;gap:0 7px;align-items:center}.tile .scene{grid-row:1/3;margin:0;width:100%}.tile strong{align-self:end;font-size:18px}.tile .sub{align-self:start;font-size:14px}.observe{display:block}.observe .scene{margin-bottom:10px}table{font-size:14px;overflow-wrap:anywhere}}@media(prefers-reduced-motion:reduce){.parts{display:none}*{animation:none!important;transition:none!important}}</style><main><header><a href="./">‹ ركن سكينة</a><button onclick="home()">علوم رابع</button></header><div id="app"></div><footer id="foot">يُحفظ تقدمك على هذا الجهاز في هذا المتصفح</footer></main>
+body{background:linear-gradient(145deg,#e4f7fa,#f7f4ff 65%,#fff3df) fixed;color:#163353}.hero{background:linear-gradient(120deg,#164260,#48268b);padding:0 5% 0 0;overflow:hidden}.hero .scene{width:43%;border-radius:0;flex:none}.grid .tile{padding:9px 9px 15px;box-shadow:0 6px 16px #18436713;transition:.25s}.tile:hover{transform:translateY(-3px)}.tile strong,.tile .sub{padding-inline:7px}.tile .scene{margin-bottom:6px}.grid .tile:nth-child(2){background:#dbeeff}.observe{display:grid;grid-template-columns:1fr 1fr;gap:15px;align-items:center;background:#e9f7ff;padding:12px;border-radius:20px;margin-bottom:16px}.observe details{margin:0}.organism{width:100%;color:white;background:radial-gradient(ellipse at center,#214663,#101937);padding:10px;border-radius:22px;overflow:hidden}.organism svg{max-width:425px}.organism b{color:#a0ffee}.steps{display:flex;flex-wrap:wrap;gap:4px}.steps button{flex:auto;padding:5px;font-size:15px}.join{animation:join .85s ease-out both}.appear{animation:reveal .45s .7s both}.pulse{animation:beat 1s infinite}.badge{width:82px;float:left;margin-inline-start:8px}.badge .scene{border-radius:12px}.row+progress{clear:both}.parts{animation:vanish .25s .8s forwards}@keyframes vanish{to{opacity:0}}@keyframes join{from{transform:translate(var(--dx),var(--dy));opacity:.25}}@keyframes reveal{from{opacity:0;transform:scale(.5)}}@keyframes beat{35%{transform:scale(1.06)}}@media(max-width:540px){.hero{font-size:14px;padding-block:10px}.hero small{font-size:12px}.hero .scene{border-radius:0 14px 14px 0}.grid .tile{padding:8px;display:grid;grid-template-columns:42% 1fr;gap:0 7px;align-items:center}.tile .scene{grid-row:1/3;margin:0;width:100%}.tile strong{align-self:end;font-size:18px}.tile .sub{align-self:start;font-size:14px}.observe{display:block}.observe .scene{margin-bottom:10px}table{font-size:14px;overflow-wrap:anywhere}}@media(prefers-reduced-motion:reduce){.parts{display:none}*{animation:none!important;transition:none!important}}body:has(.book){background:radial-gradient(circle,#fff9 1.5px,transparent 2px) 0 0/24px 24px,linear-gradient(150deg,#cbf3ff,#eee3ff 62%,#ffedcb) fixed}
+main:has(.book){max-width:640px}
+main:has(.book) header{display:none}
+.book{text-align:center;font-size:18px;line-height:1.55;color:#292957}
+.book button{font-weight:bold;border:0;padding:9px 12px;box-shadow:0 4px #34296c21;min-height:43px;line-height:1.4}
+.book button:active{transform:translateY(2px)}
+.book .top{display:flex;align-items:center;justify-content:space-between;gap:6px;font-size:16px}
+.book .top button{font-size:15px;white-space:nowrap}
+.book nav{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:14px 0}
+.book nav button{font-size:16px;padding:8px 0;background:#ffffffae}
+.book button.on,.book .go{background:var(--ink);color:white;box-shadow:0 4px #292957}
+.sheet{background:white;border-radius:30px;box-shadow:0 7px #c8bae8,0 20px 28px #41327618;padding:13px;animation:pop .3s ease-out}
+@keyframes pop{from{transform:translateY(9px);opacity:.6}}
+.sheet .scene{width:100%;max-width:405px;margin:auto;border-radius:20px}
+.track{display:flex;align-items:center;gap:10px;font-size:15px;margin:0 4px 9px;font-weight:bold}
+.track i{height:10px;flex:1;background:#efeafa;border-radius:10px;overflow:hidden}
+.track i b{display:block;background:var(--ink);height:100%;border-radius:10px}
+.book h2{font-size:clamp(21px,4vw,26px);line-height:1.4;margin:12px 0 6px;color:var(--ink)}
+.book p{margin:6px auto 10px;max-width:26em}
+.book .organism{padding:0;background:radial-gradient(ellipse,#345b94,#26215e);box-shadow:none}
+.book .organism svg{max-width:365px}
+.book .organism span{display:block;background:#ffffff14;color:#fff0ab;padding:7px;font-size:16px}
+.book .trail{display:flex;gap:4px;margin-top:6px}
+.trail button{flex:1;min-width:0;font-size:15px;padding:6px 0;background:var(--tint);border-radius:11px;box-shadow:none}
+.book .turn{display:flex;align-items:center;gap:10px;margin:14px 0 5px}
+.turn .go{flex:1}
+.turn .back{background:#edf0fc;font-size:16px}
+.book .gold{background:#ffda65;box-shadow:0 4px #edae36;margin:6px 0}
+.book .bubble{background:var(--tint);border-radius:21px;padding:12px;font-weight:bold;animation:pop .25s both}
+.book .bubble b{display:block;color:var(--ink);font-size:21px}
+.book .flash{background:var(--tint);padding:20px 12px;border-radius:22px;min-height:210px;display:grid;align-content:center}
+.book section{border:none;padding:0;margin:10px 0}
+.book details{background:#e2f9ef;text-align:right}
+.book textarea{background:#fff9e9;border:2px dashed #efbc54}
+.book .mascot{width:94px;transform:rotate(-9deg);animation:bob 3s infinite ease-in-out}
+@keyframes bob{50%{transform:translateY(-5px) rotate(4deg)}}
+.book .pair{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:10px auto}
+.pair b{padding:10px;border-radius:16px;background:#ffe8d2}
+.pair b+b{background:#d8f8e6}
+.book .story{background:var(--tint);border-radius:18px;padding:10px;margin:10px 0}
+.book .story strong{color:var(--ink);font-size:21px}
+.book .ribbon{font-size:15px;font-weight:bold;color:var(--ink);margin:5px}
+.book .finish{margin-top:20px;font-size:15px;background:#ffffffac}
+.book .sheet svg:not(.mascot){max-height:240px}
+@media(max-width:370px){.book nav button,.book .top,.book .trail button{font-size:14px}.sheet{padding:10px}.book{font-size:17px}}
+.book .organism{position:relative}
+.organism .mascot{position:absolute;left:4%;top:4%;width:13%}
+.book .options{display:flex;justify-content:center;gap:7px;flex-wrap:wrap;margin:12px 0}
+.book .options button{flex:auto;font-size:17px;background:#e5f6ff}
+.book .options button:nth-child(2){background:#ffefd5}
+.book .options button:nth-child(3){background:#f7e6ff}
+.book .options button.right{background:#b1f4d3;color:#134d37}
+.book .options button.again{background:#ffdedb;color:#803239}
+</style><main><header><a href="./">‹ ركن سكينة</a><button onclick="home()">علوم رابع</button></header><div id="app"></div><footer id="foot">يُحفظ تقدمك على هذا الجهاز في هذا المتصفح</footer></main>
 <script>
 const raw=`ممالك المخلوقات الحية|٢٥ كاملة • ٣٥ س٢، ٤، ٥ • ٤٢ أصغر مجموعة • ٥٠ س١، ٢، ٣، ٥ • ٥٢ س٣ • ٥٣ س٥، ٦
 أصغر وحدة بنائية في المخلوق الحي هي …|الخلية|النسيج|النواة
@@ -87,7 +140,7 @@ const raw=`ممالك المخلوقات الحية|٢٥ كاملة • ٣٥ س�
 صلي العنصر الذي يساعد على بناء عظام وأسنان قوية باسمه.|الكالسيوم|السكر|الزيت
 كيف تحافظين على صحتك يوميًا؟|أنام كفاية وأتحرك وأتناول طعامًا متوازنًا|أسهر وأترك الإفطار|أكتفي بالحلويات
 المشروبات الغازية المحلاة بديل مناسب للماء طوال اليوم.|خطأ|الماء يروي العطش دون إضافة السكر.
-كيف تحسّنين وجبة سريعة كثيرة الدهون؟|أختار المشوي وأضيف الخضار والماء|أضاعف المقليات|أستبدل الماء بمشروب محلى`,chap=[],qs=[],app=document.querySelector('#app'),key='sk.science.1448.v1',num=x=>x.toLocaleString('ar-SA'),btn=(s,f,c='',d=false)=>'<button class="'+c+'" onclick="'+f+'" '+(d?'disabled':'')+'>'+s+'</button>',bar=(a,b)=>'<progress value="'+a+'" max="'+b+'"></progress>',mix=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){let j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+كيف تحسّنين وجبة سريعة كثيرة الدهون؟|أختار المشوي وأضيف الخضار والماء|أضاعف المقليات|أستبدل الماء بمشروب محلى`,chap=[],qs=[],app=document.querySelector('#app'),key='sk.science.1448.v1',num=x=>String(x).replace(/\d/g,d=>'٠١٢٣٤٥٦٧٨٩'[d]),btn=(s,f,c='',d=false)=>'<button class="'+c+'" onclick="'+f+'" '+(d?'disabled':'')+'>'+s+'</button>',bar=(a,b)=>'<progress value="'+a+'" max="'+b+'"></progress>',mix=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){let j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
 for(let row of raw.split('\n')){
 let [q,a,b,c]=row.split('|')
 if(!b&&!a.includes('←')){chap.push({title:q,pages:a,ids:[]});continue}
@@ -105,7 +158,6 @@ const see=[
 ['من أين تحصل الجرادة على الطاقة؟ ومن قد يأكلها؟','تحصل عليها من العشب، وقد تأكلها السحلية ثم يأكل الصقر السحلية.'],
 ['ماذا تفعل الخلية البيضاء بالجسم الوردي؟','تحيط الخلية المناعية بالبكتيريا وتبتلعها. هذه إحدى طرق دفاع الجسم عن نفسه.'],
 ['أين تجدين مصدرًا للبروتين وآخر للكربوهيدرات؟','البيض والحليب مصدران للبروتين، والخبز مصدر للكربوهيدرات. ما الفاكهة التي ترينها؟']]
-function observe(i){return '<div class="observe">'+scene(i+3)+'<div><b>لاحظي وفسّري</b><h3>'+see[i][0]+'</h3><details><summary>اكشفي التفسير</summary>'+see[i][1]+'</details></div></div>'}
 const levels=[
 ['خلية عضلية قلبية','هذه خلية واحدة من عضلة القلب. لاحظي النواة في وسطها.','اضغطي على الخلية لجمع خلايا متشابهة'],
 ['نسيج عضلي قلبي','تعمل الخلايا العضلية القلبية معًا لتنقبض وتنبسط.','اضغطي لضمّ أنسجة أخرى'],
@@ -126,9 +178,6 @@ for(let d of [-1,1])a+=gather('<path stroke="'+(d>0?'#ff6874':'#67cfff')+'" stro
 if(n===4)a+=gather('<path fill="#f99ec1" d="M-2 -38Q-13 -42 -16 -13Q-2 -12 -2 -19ZM2 -38Q13 -42 16 -13Q2 -12 2 -19Z"/>',0,0,1,-100,-24)+gather('<path d="M0 -10Q18 -6 5 0H-7Q-15 4 -7 6H7Q15 10 7 12H-6" fill="none" stroke="#ffd16d" stroke-width="4"/>',0,0,1,100,24)
 a+=gather(heart,5,-20,.24,0,0)+'<g fill="#dcfaff" font-size="13" text-anchor="middle"><text x="-94" y="-25">'+(n===4?'الجهاز التنفسي':'أوعية دموية')+'</text><text x="94" y="14">'+(n===4?'الجهاز الهضمي':'القلب')+'</text></g>'}
 return '<svg aria-hidden="true" viewBox="-160 -100 320 200"><defs><linearGradient id="pink" x2="0" y2="1"><stop stop-color="#ffb5c2"/><stop offset=".5" stop-color="#ee6381"/><stop offset="1" stop-color="#922452"/></linearGradient><radialGradient id="red" cx=".3" cy=".3" r=".75"><stop stop-color="#ff9781"/><stop offset=".6" stop-color="#e74159"/><stop offset="1" stop-color="#9a173c"/></radialGradient></defs>'+a+'</svg>'}
-function build(n){let l=levels[n];return '<div aria-live="polite"><small>من الخلية إلى الإنسان · '+num(n+1)+' من ٥</small><h2>'+l[0]+'</h2>'+btn(model(n)+'<b>'+l[2]+'</b>','stepBody('+((n+1)%5)+')','organism')+'<p>'+l[1]+'</p><div class="steps">'+levels.map((v,j)=>btn(v[0].split(' ·')[0].split(' ')[0],'stepBody('+j+')',n===j?'sel':'').replace('>كائن<','>إنسان<')).join('')+'</div></div>'}
-function stepBody(n){let el=document.getElementById('builder');el.innerHTML=build(n);el.querySelector('.organism').focus({preventScroll:true})}
-
 const draw=i=>'<svg viewBox="0 0 250 138" role="img" aria-label="'+chap[i].title+'"><rect width="250" height="138" rx="24" fill="'+['#d4f3e2','#d8edf9','#fff0c8','#fce2de','#e8e2fa'][i]+'"/><g stroke="#194c50" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">'+[
 '<rect x="13" y="13" width="105" height="112" rx="14" fill="#85c887"/><rect x="20" y="20" width="91" height="98" rx="12" fill="#dff5ab"/><ellipse cx="61" cy="68" rx="25" ry="32" fill="#a6e5ed"/><path d="M139 48Q159 1 208 25T223 106Q198 132 158 111T139 48" fill="#ffccad"/><g fill="#a692dc"><circle cx="92" cy="88" r="13"/><circle cx="182" cy="65" r="21"/></g><g fill="#3ba764"><ellipse cx="50" cy="31" rx="13" ry="6"/><ellipse cx="94" cy="49" rx="6" ry="12"/><ellipse cx="49" cy="106" rx="12" ry="6"/></g><g fill="#fff5c5"><ellipse cx="205" cy="96" rx="10" ry="6"/><ellipse cx="154" cy="48" rx="7" ry="5"/></g>',
 '<path d="M22 69Q62 5 117 64L156 31L153 101L117 74Q64 129 22 69Z" fill="#ffaf61"/><path d="M55 40Q74 67 55 97M82 66L109 54L100 80Z" fill="#ffdd8e"/><circle cx="42" cy="62" r="4"/><g fill="none"><path d="M185 59L168 44M219 59L234 44M185 79H166M219 79H237M185 97L167 111M219 97L236 111"/></g><circle cx="202" cy="46" r="15" fill="#284b57"/><ellipse cx="202" cy="80" rx="25" ry="34" fill="#f47661"/><path d="M202 47V114"/><circle cx="190" cy="76" r="4"/><circle cx="214" cy="89" r="4"/>',
@@ -139,23 +188,67 @@ const draw=i=>'<svg viewBox="0 0 250 138" role="img" aria-label="'+chap[i].title
 const show=h=>{app.innerHTML=h;window.scrollTo(0,0)},tile=(t,s,f,i)=>btn((i==null?'':scene(i))+'<strong>'+t+'</strong><span class="sub">'+s+'</span>',f,'tile'),score=r=>r.ids.filter(i=>r.ans[i]===qs[i].a).length,err=()=>Object.keys(state.errors).map(Number),count=o=>Object.keys(o).length
 function home(){
 let n=count(state.practice),e=err().length
-show('<div class="hero section" style="border-radius:24px"><div><small>الصف الرابع • الفصل الدراسي الأول</small><h1>مختبر العلوم</h1>أهلًا سكينة، من أين نبدأ؟</div>'+scene(8)+'</div><section><div class="row"><b>تقدّم التدريب</b><span>'+num(n)+' من '+num(qs.length)+'</span></div>'+bar(n,qs.length)+'<small>راجعتِ '+num(count(state.read))+' من ٥ فصول · أنهيتِ '+num(count(state.grades))+' من ٣ نماذج</small></section><div class="grid">'+tile('المراجعة','ملخصات وأسئلة مصوّرة','chapters(0)',0)+tile('التدريب','تصحيح فوري لكل إجابة','chapters(1)',1)+tile('الاختبار','٣ نماذج • التصحيح بعد التسليم','exams()',2)+'</div>'+tile('مراجعة الأخطاء  ·  '+num(e),e?'اطّلعي على التصحيح ثم أعيدي المحاولة':'لا توجد أخطاء مسجّلة','mistakes()')+'<details><summary>تحديد المعلمة وصفحات الكتاب</summary>'+chap.map(c=>'<p><b>'+c.title+'</b><br>'+c.pages+'</p>').join('')+'هذه أسئلة تدريبية مبنية على التحديد، وبعضها معاد الصياغة. ارجعي إلى الكتاب لمذاكرة الصفحات كاملة.</details>')
+show('<div class="hero section" style="border-radius:24px"><div><small>الصف الرابع • الفصل الدراسي الأول</small><h1>مختبر العلوم</h1>أهلًا سكينة، من أين نبدأ؟</div>'+scene(8)+'</div><section><div class="row"><b>تقدّم التدريب</b><span>'+num(n)+' من '+num(qs.length)+'</span></div>'+bar(n,qs.length)+'<small>راجعتِ '+num(count(state.read))+' من ٥ فصول · أنهيتِ '+num(count(state.grades))+' من ٣ نماذج</small></section><div class="grid">'+tile('المراجعة','رحلات وبطاقات مصوّرة','chapters(0)',0)+tile('التدريب','تصحيح فوري لكل إجابة','chapters(1)',1)+tile('الاختبار','٣ نماذج • التصحيح بعد التسليم','exams()',2)+'</div>'+tile('مراجعة الأخطاء  ·  '+num(e),e?'اطّلعي على التصحيح ثم أعيدي المحاولة':'لا توجد أخطاء مسجّلة','mistakes()')+'<details><summary>تحديد المعلمة وصفحات الكتاب</summary>'+chap.map(c=>'<p><b>'+c.title+'</b><br>'+c.pages+'</p>').join('')+'هذه أسئلة تدريبية مبنية على التحديد، وبعضها معاد الصياغة. ارجعي إلى الكتاب لمذاكرة الصفحات كاملة.</details>')
 }
-function chapters(p){show('<h2>'+(p?'التدريب الفوري':'مراجعة الفصول')+'</h2><div class="grid">'+chap.map((c,i)=>tile(c.title,p?num(c.ids.filter(x=>x in state.practice).length)+' من '+num(c.ids.length)+' أسئلة':state.read[i]?'تمت المراجعة ✓':'افتحي الملخص',p?"start('p"+i+"')":'review('+i+')',i+3)).join('')+'</div>')}
-const summaries=[
-'تتدرج مستويات التنظيم من خلية إلى نسيج ثم عضو ثم جهاز حيوي. مثال ذلك خلايا عضلية تكوّن نسيجًا عضليًا يدخل في تكوين القلب، والقلب عضو في الجهاز الدوري. وقد تعيش خلية واحدة مستقلة، مثل البكتيريا.',
-'السمكة فقارية والخنفساء لافقارية. من اللافقاريات الإسفنجيات واللاسعات والرخويات وشوكيات الجلد والمفصليات والديدان. للمفصليات أرجل مفصلية وهيكل خارجي. للحشرات ست أرجل وللعنكبيات ثمانٍ. جلد البرمائيات رطب وجلد الزواحف جاف عليه حراشف. للطيور ريش وللثدييات شعر أو فرو وتغذي صغارها بالحليب.',
-'ابدئي بالمنتج الذي يصنع غذاءه، ثم اتبعي انتقال الطاقة إلى المستهلكات. تتداخل السلاسل لتكوّن شبكة غذائية. عند نقص الموارد يحدث تنافس، وإذا اختفى آخر فرد من نوع ما فقد انقرض.',
-'المرض اضطراب في عمل الجسم. قد تنتقل مسببات الأمراض المعدية بالرذاذ أو الطعام الملوث أو بعض الحشرات. البكتيريا والفيروسات والفطريات أمثلة للمسببات. يحمي الجلد الجسم، ويساعد التطعيم جهاز المناعة على التعرف إلى مسببات محددة.',
-'الصحة تشمل السلامة الجسدية والعقلية والنفسية. نوّعي طعامك واحرصي على الماء والنوم والحركة والنظافة. تمدّنا الكربوهيدرات والدهون بالطاقة، وتساعد البروتينات على بناء الأنسجة وإصلاحها.'
-]
-function table(s){return '<table>'+s.split(';').map((r,i)=>'<tr>'+r.split('|').map(x=>i?'<td>'+x+'</td>':'<th>'+x+'</th>').join('')+'</tr>').join('')+'</table>'}
-const extra=[table('التركيب|نباتية (يسار الرسم)|حيوانية;الجدار|نعم|لا;الغشاء|نعم|نعم;البلاستيدات|نعم|لا;النواة|نعم|نعم'),table('الجهاز|من مكوّناته|وظيفته;العصبي|دماغ وحبل شوكي وأعصاب|نقل الإشارات;الدوري|قلب ودم وأوعية|نقل المواد;التنفسي|رئتان أو خياشيم|تبادل الغازات;الهضمي|فم ومعدة وأمعاء|هضم الطعام;الإخراجي|الكليتان والمثانة في الإنسان|التخلص من الفضلات;الهيكلي والعضلي|عظام وعضلات|الدعم والحركة'),'<p class="chain">عشب ← جراد ← سحلية ← صقر<br>عشب ← يرقة ← عصفور ← قطة ← أفعى</p>حسب ترتيب ورقة المعلمة.',table('معدٍ|غير معدٍ;الإنفلونزا|السكري;الحصبة|الربو'),table('كربوهيدرات|دهون;الأرز والبطاطس|الزبدة والزيت')]
+function chapters(p){show('<h2>'+(p?'التدريب الفوري':'مراجعة الفصول')+'</h2><div class="grid">'+chap.map((c,i)=>tile(c.title,p?num(c.ids.filter(x=>x in state.practice).length)+' من '+num(c.ids.length)+' أسئلة':state.read[i]?'تمت المراجعة ✓':'ابدئي الرحلة',p?"start('p"+i+"')":'review('+i+')',i+3)).join('')+'</div>')}
 function written(i){
 let a=[['عللي استخدام العلماء للمجهر عند دراسة الخلايا.','يكبّر المجهر أكثر من العدسة اليدوية، فتظهر تفاصيل الخلية ويسهل تحديد نوعها بدقة.'],['صنفي السمكة والخنفساء مع التعليل.','السمكة فقارية لها عمود فقري، والخنفساء لافقارية ليس لها عمود فقري.'],['اذكري ثلاث طرق يغيّر بها الناس الأنظمة البيئية.','إزالة الغابات، والاكتظاظ السكاني، والتلوث.'],['اذكري ثلاث مجموعات من مسببات الأمراض.','البكتيريا والفيروسات والفطريات.'],['صنفي الأرز والزبدة والزيت والبطاطس إلى مجموعتين.','الكربوهيدرات تشمل الأرز والبطاطس. الدهون تشمل الزبدة والزيت.']][i]
 return '<section><small>سؤال مقالي · تصحيح ذاتي</small><h3>'+a[0]+'</h3><textarea rows="3" placeholder="اكتبي إجابتك هنا" oninput="state.notes['+i+']=this.value;save()">'+(state.notes[i]||'').replaceAll('&','&amp;').replaceAll('<','&lt;')+'</textarea><details><summary>قارني إجابتك بالنموذج</summary>'+a[1]+'</details></section>'
 }
-function review(i){let c=chap[i];show(btn('كل الفصول','chapters(0)')+(i===0?'<section id="builder">'+build(0)+'</section>':'')+'<section>'+observe(i)+'<h2>'+c.title+'</h2><small>ص '+c.pages+'</small><p>'+summaries[i]+draw(i)+'</p>'+extra[i]+'</section>'+written(i)+'<h3>جرّبي الإجابة ثم اكشفي الحل</h3>'+c.ids.map(id=>{let x=qs[id];return '<details><summary>'+x.q+'</summary><b>'+x.a+'</b> '+x.why+'</details>'}).join('')+btn('أنهيت المراجعة ✓','state.read['+i+']=1;save();chapters(0)')+' '+btn('تدرّبي الآن',"start('p"+i+"')",'primary'))}
+const star='<svg class="mascot" viewBox="0 0 100 94" aria-hidden="true"><path d="M42 10Q50 -4 58 10L69 28L90 31Q104 34 93 46L78 61L81 80Q82 95 68 88L50 79L30 89Q16 94 19 79L22 60L7 45Q-3 33 12 31L32 28Z" stroke="#e99131" stroke-width="3" fill="#ffdc55"/><path d="M38 29L49 12" stroke="#fff5ad" stroke-width="6" stroke-linecap="round"/><g fill="#322659"><ellipse cx="36" cy="46" rx="4" ry="6"/><ellipse cx="64" cy="46" rx="4" ry="6"/><path d="M42 53Q50 57 58 53Q50 70 42 53"/></g><path d="M24 55h7m38 0h7" stroke="#ff9286" stroke-width="6" stroke-linecap="round"/></svg>'
+const stories=[
+[['هل تعيش خلية وحدها؟','في قطرة ماء، قد تجدين مخلوقًا كاملًا مكوّنًا من خلية واحدة. ما مثاله؟','البكتيريا','وحيدة الخلية']],
+[['عدّي الأرجل','للمفصليات هيكل خارجي وأرجل مفصلية. تخيّلي عنكبوتًا يمشي بجوار نملة. من له أرجل أكثر؟','الحشرات · ٦ أرجل','العنكبيات · ٨ أرجل'],
+['نادي اللافقاريات','تخيّلي نزهة بحرية. قد تجدين إسفنجًا وقنديل بحر وحلزونًا ونجم بحر. لا يملك أيّ منها عمودًا فقريًا.','إسفنجيات ولاسعات','رخويات وشوكيات الجلد'],
+['من انضمّ إلى النادي؟','دودة الأرض والفراشة أيضًا من اللافقاريات.','الدودة من الديدان','الفراشة من المفصليات'],
+['من يلبس الحراشف؟','المسي جلد الضفدع في خيالك، ثم تخيّلي ملمس جلد السحلية.','البرمائيات جلدها رطب','الزواحف جلدها جاف عليه حراشف'],
+['ريش أم فرو؟','للقطة شعر، وهي ترضع صغارها الحليب. بماذا يختلف عنها العصفور؟','الطيور لها ريش','الثدييات لها شعر أو فرو'],
+...['العصبي|الدماغ والحبل الشوكي والأعصاب|نقل الإشارات','الدوري|القلب والدم والأوعية|نقل المواد','التنفسي|الرئتان أو الخياشيم|تبادل الغازات','الهضمي|الفم والمعدة والأمعاء|هضم الطعام','الإخراجي|الكليتان والمثانة عند الإنسان|التخلّص من الفضلات','الهيكلي والعضلي|العظام والعضلات|الدعم والحركة'].map((s,j)=>{let [a,b,c]=s.split('|');return [(j===5?'الجهازان ':'الجهاز ')+a,'من المكوّنات '+b+'.','المهمّة',c,j]})],
+[['من صنع الغداء؟','العشب يصنع غذاءه. تأكله الجرادة، فتنتقل إليها الطاقة.','العشب مُنتِج','الجرادة مستهلك'],
+['تتبّعي طريق الطاقة','ابدئي بالعشب واقرئي السلسلتين من اليمين. عندما تتداخل سلاسل الغذاء تتكوّن شبكة غذائية.','عشب ← جراد ← سحلية ← صقر','عشب ← يرقة ← عصفور ← قطة ← أفعى'],
+['آخر قطرة ماء','تخيّلي غزالين يريدان الشرب من بركة صغيرة كادت تجفّ. ماذا يحدث؟','الماء قليل','يتنافسان عليه'],
+['متى ينقرض النوع؟','إذا مات آخر فرد من نوع ما في العالم، يكون ذلك النوع قد انقرض.','بقي فرد واحد','لم ينقرض بعد']],
+[['ما الذي يسبّب المرض؟','المرض اضطراب في عمل الجسم. بعض البكتيريا والفيروسات والفطريات تسبّب أمراضًا معدية.','قد تنتقل بالرذاذ','أو بطعام ملوّث أو حشرة'],
+['هل ينتقل بالعطاس؟','يمكن أن تنتقل الإنفلونزا من شخص إلى آخر. أمّا السكري فلا ينتقل بالعدوى.','معدٍ مثل الإنفلونزا والحصبة','غير معدٍ مثل السكري والربو'],
+['حارسان لجسمكِ','يمنع الجلد دخول كثير من الميكروبات. ويساعد التطعيم جهاز المناعة على التعرّف إلى مسبّبات أمراض محدّدة.','الجلد حاجز','اللقاح يدرّب المناعة']],
+[['وقود اللعب','تحتاجين إلى الطاقة للجري. الكربوهيدرات والدهون تمدّان جسمكِ بالطاقة.','الأرز والبطاطس كربوهيدرات','الزبدة والزيت دهون'],
+['مَن يُصلح الأنسجة؟','تساعد البروتينات جسمكِ على بناء الأنسجة وإصلاحها. أين تجدينها في فطوركِ؟','في البيض','وفي الحليب'],
+['يومكِ الصحي','الصحة سلامة جسدية وعقلية ونفسية. اختاري عادة تجرّبينها اليوم.','أنوّع طعامي وأشرب الماء','أتحرّك وأنام كفاية وأهتم بنظافتي']]]
+const prompts=['ماذا تصنع الخلايا المتشابهة معًا؟','ماذا تصنع الأنسجة المختلفة معًا؟','مع من يعمل القلب لنقل الدم؟','ماذا تكوّن أجهزة الجسم معًا؟','هل كل مخلوق حيّ له أجهزة؟']
+const solutions=['نسيجًا يؤدي وظيفة مشتركة.','عضوًا مثل القلب.','مع الدم والأوعية الدموية في الجهاز الدوري.','جسم كائن حيّ مثل الإنسان.','لا، فالبكتيريا تعيش بخلية واحدة.']
+let shelf={}
+function tryCard(el,correct){
+el.className=correct?'right':'again'
+el.parentNode.nextElementSibling.textContent=correct?'أحسنتِ يا سكينة! ★':'حاولي مرة أخرى'
+}
+function review(i,m=0,n=0){
+const c=chap[i],offset=i?1:5,total=[offset+stories[i].length+(i?0:5),c.ids.length,1][m]
+shelf[i]??=[0,0,0];shelf[i][m]=n
+const jump=(j,t=m)=>'review('+i+','+t+','+j+')'
+const peek=(label,answer)=>'<div>'+btn(label,'this.hidden=true;this.nextElementSibling.hidden=false','gold')+'<div class="bubble" hidden aria-live="polite">'+answer+'</div></div>'
+let h='',next='التالي',art=scene(i+3)
+if(m===2)h=star+'<div class="ribbon">بقلم العالِمة سكينة</div>'+written(i)
+else if(m===1){
+const x=qs[c.ids[n]]
+h='<div class="flash">'+star+'<div class="ribbon">'+(x.order?'رتّبي':x.type==='صح أم خطأ'?x.type:'فكّري في الإجابة')+'</div><h2>'+x.q+'</h2></div>'+(x.order?'':'<div class="options">'+mix(x.opts).map(v=>btn(v,'tryCard(this,'+(v===x.a)+')')).join('')+'</div><div role="status"></div>')+peek('اقلبي البطاقة' ,'<b>'+x.a+'</b>'+x.why)
+next='البطاقة التالية'
+}else if(!i&&n<5){
+h=btn(star+model(n)+'<span>'+['اجمعي الخلايا','ضمّي الأنسجة','صِلي القلب بالأوعية','اجمعي الأجهزة','أعيدي الرحلة'][n]+' ✦</span>',jump((n+1)%5),'organism')+'<div class="trail">'+['خلية','نسيج','عضو','جهاز','إنسان'].map((s,j)=>btn(s,jump(j),n===j?'on':'')).join('')+'</div><h2>'+levels[n][0]+'</h2><p>'+levels[n][1]+'</p>'+peek(prompts[n],solutions[n])
+next=n===4?'تحت المجهر':'التالي'
+}else if(n===offset-1||(!i&&n===5)){
+h=art+'<h2>'+see[i][0]+'</h2>'+peek('اكتشفي السرّ ✦',see[i][1])
+}else if(!i&&n>=7){
+let j=n-7
+h=draw(0)+'<h2>'+['الجدار الخلوي','الغشاء الخلوي','البلاستيدات الخضراء','النواة'][j]+'</h2><p>أين تجدين هذا الجزء في النموذجين؟</p>'+peek('قارني الخليتين','<div class="pair"><b>حيوانية '+(j%2?'✓':'✕')+'</b><b>نباتية ✓</b></div>'+['يحيط الجدار بالخلية النباتية ويدعمها.','ينظّم الغشاء دخول المواد وخروجها في الخليتين.','تساعد البلاستيدات الخضراء خلايا الورقة على صنع الغذاء.','ابحثي عن الدائرة البنفسجية في كل خلية.'][j])
+}else{
+let [t,d,a,b,j]=stories[i][n-(i?1:6)]
+h=(j!=null?star:n%2?draw(i):art)+'<h2>'+t+'</h2><p>'+d+'</p>'+peek(j!=null?'ما المهمّة؟':'اكتشفي الإجابة',j!=null?b:'<div class="'+(i===2&&n===2?'story':'pair')+'"><b>'+a+'</b>'+(i===2&&n===2?'<br>':'')+'<b>'+b+'</b></div>')
+}
+let end=n===total-1
+let controls=btn('السابق',jump(n-1),'back',!n)+btn(end?(m===0?'جرّبي البطاقات':m===1?'اكتبي إجابتكِ':'ابدئي التدريب'):next,end?(m===2?"start('p"+i+"')":jump(0,m+1)):jump(n+1),'go')
+if(m===2)controls=btn('ابدئي التدريب',"start('p"+i+"')",'go')
+show('<div class="book" style="--ink:'+['#6241b7','#165f9a','#157153','#913c78','#a34717'][i]+';--tint:'+['#f2edff','#def3ff','#dff8e8','#ffe9f6','#ffefdc'][i]+'"><div class="top">'+btn('الفصول','chapters(0)')+'<b>'+c.title+'</b>'+btn('المختبر','home()')+'</div><nav>'+['اكتشفي','بطاقات','اكتبي'].map((s,j)=>btn(s,jump(shelf[i][j],j),m===j?'on':'')).join('')+'</nav><div class="sheet">'+(m===2?'':'<div class="track"><span>'+num(n+1)+' من '+num(total)+'</span><i><b style="width:'+100*(n+1)/total+'%"></b></i>★</div>')+h+'<div class="turn">'+controls+'</div></div>'+btn('أنهيتُ مراجعة الفصل ✓','state.read['+i+']=1;save();chapters(0)','finish')+'</div>')
+}
 let k,r,exam
 function exams(){show('<h2>اختاري نموذج الاختبار</h2><p>٢٥ سؤالًا لكل نموذج، بإمكانك تعديل اختياراتك قبل التسليم.</p><div class="grid">'+[0,1,2].map(i=>{let t='e'+i,z=state.runs[t];return tile('النموذج '+['الأول','الثاني','الثالث'][i],(z&&!z.done?'متابعة · '+num(count(z.ans))+' من ٢٥':'ابدئي الاختبار')+(t in state.grades?' · أفضل نتيجة '+num(state.grades[t])+' من ٢٥':''),"start('"+t+"')",i)}).join('')+'</div>'+[0,1,2].map(i=>state.runs['e'+i]?.done?btn('نتيجة '+num(i+1),"start('e"+i+"',false,true)"):'').join(' '))}
 function start(t,reset=false,old=false){
@@ -184,5 +277,5 @@ if(exam){r.ids.forEach(record);state.grades[k]=Math.max(state.grades[k]||0,score
 r.done=true;save();result()}
 function result(){let n=score(r);show('<section><div class="badge">'+scene(2)+'</div><h2>نتيجتكِ '+num(n)+' من '+num(r.ids.length)+' · '+num(Math.round(100*n/r.ids.length))+'٪</h2>'+bar(n,r.ids.length)+chap.map((c,i)=>{let ids=r.ids.filter(j=>qs[j].ch==i);return ids.length?'<p>'+c.title+' · '+num(ids.filter(j=>r.ans[j]==qs[j].a).length)+' من '+num(ids.length)+'</p>':''}).join('')+btn('مراجعة الأخطاء','mistakes()','primary')+' '+(k!='m'?btn('محاولة جديدة','start(k,true)'):'')+'</section>'+r.ids.map(j=>'<section>'+qs[j].q+feedback(j,r.ans[j])+'</section>').join(''))}
 function mistakes(){let ids=err();show('<h2>مراجعة الأخطاء · '+num(ids.length)+'</h2>'+(ids.length?'<p>كل سؤال تحلّينه صح يخرج من القائمة.</p>'+btn('أعيدي حل الأخطاء',"start('m',true)",'primary')+ids.map(j=>'<section><small>'+chap[qs[j].ch].title+'</small><h3>'+qs[j].q+'</h3>'+feedback(j,state.errors[j])+'</section>').join(''):'<section>لا توجد أخطاء للمراجعة الآن.</section>')+btn('التدريب','chapters(1)'))}
-if(location.hash==='#cell')review(0);else home()
+if(location.hash==='#cell')review(0);else if(location.hash==='#review')chapters(0);else home()
 </script></html>
