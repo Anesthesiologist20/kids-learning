@@ -150,10 +150,15 @@ main{padding:0 12px 16px}header{padding:9px 0}header>*{font-size:15px}
 .eq .mathRow{font-size:min(1em,8cqi);gap:.2em}
 .eq .mathRow.series{font-size:min(1em,7.6cqi);gap:.12em}
 .pick small{display:block;font-size:15px;color:inherit}
-.rose{background:#ffd5c9}.lilac{background:#e3d4ff}.aqua{background:#a4f4f4}
-.paperTitle{grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;font-weight:900;font-size:clamp(16px,4.6vw,22px);margin-top:12px}
-.paperTitle small{color:#126056;font-size:13px}
-.task>svg,.detail>svg{display:block;max-width:100%;margin:auto}
+.bigCup,.pbar{display:flex;align-items:center;justify-content:space-between;gap:8px;background:#11294a;color:white}
+.bigCup{width:100%;margin:16px 0 5px;text-align:right;padding:14px;border-radius:19px;background:linear-gradient(110deg,#105575,#16294e);font-size:clamp(16px,4.8vw,22px)}
+.bigCup span:first-child{font-size:33px}.bigCup span:nth-child(2){flex:1}.bigCup small{display:block;color:#aef6de;font-size:14px}.bigCup b{background:#ffd454;color:#132849;border-radius:12px;padding:7px 10px}
+.pbar{position:sticky;top:0;z-index:8;padding:7px;border-radius:14px;font-size:15px}.pbar button,.paperPage button{color:var(--ink);padding:4px 8px;font-size:14px}
+.guide,.hint{font-size:16px;line-height:1.7}.paperPage{padding:8px;background:white;border:1px solid #c6d6ea;border-radius:18px;margin:14px auto 26px;box-shadow:0 4px 0 #16294e12}
+.scan{position:relative;user-select:none;margin:8px -7px}.scan img{display:block;width:100%;height:auto}.scan svg{position:absolute;inset:0;width:100%;height:100%;fill:none;stroke:#1244cf;stroke-width:5;stroke-linecap:round;stroke-linejoin:round;pointer-events:none}
+.drawing .scan svg{pointer-events:all;touch-action:none;cursor:crosshair}.drawing #pen{background:#ffd454}
+.hint{padding:8px;color:#104669;font-weight:bold}.boxes{display:flex;flex-wrap:wrap;gap:6px}.pq{display:flex;align-items:center;flex-wrap:wrap;gap:5px;flex:auto;max-width:100%;padding:6px;background:#edf4ff;border-radius:12px}
+.pq b{border-radius:9px;background:#184778;color:white;text-align:center;min-width:30px;font-size:16px}.pq small{font-size:14px}.pq input,.pq select{background:white;color:#102950;border:1px solid #aac3dc;border-radius:9px;font:700 19px Arial;height:44px;text-align:center;width:53px;opacity:1}.pq select{width:auto;min-width:85px}.pq.yes{background:#d8fae6}.pq.no{background:#ffe3dd;color:#911d0a}
 </style>
 <main><header id="top"></header><div id="app"></div><footer id="foot">يُحفظ تقدّمك على هذا الجهاز</footer></main>
 <dialog id="ask" aria-labelledby="dialogtitle"></dialog>
@@ -347,44 +352,6 @@ matches.forEach((groups,z)=>{
  }))
  packs[key]=Array.from({length:6},(_,u)=>Array.from({length:5},(_,i)=>byChapter[(i*2+u+z)%5][u])).flat()
 })
-// Selected exercises in PDF page order within each chapter.
-{
- const item=(id,q,a,opts=[],why='',pic='')=>({...make(q,a,opts,why,pic),id})
- const sum=(id,...ns)=>item(id,'أوجد ناتج الجمع.',ns.reduce((a,b)=>a+b),[],'',eq(ns.join(' + ')+' = □'))
- const sub=(id,a,b)=>item(id,'أوجد ناتج الطرح.',a-b,[],'',eq(a+' − '+b+' = □'))
- const place=(n,v)=>item(1,'ما القيمة المنزلية للرقم '+ar(v)+' في العدد '+ar(n)+'؟',n%10===v?v:v*10,[v,v*10])
- const model=(a,b)=>item(0,'ما العدد الذي تمثّله العشرات والآحاد؟',10*a+b,[],'',blocks(a,b))
- const cmp=(a,b)=>item(6,'قارن بين العددين من اليمين.',a>b?'&gt;':a<b?'&lt;':'=',['&gt;','&lt;','='],'',eq(a+' □ '+b))
- const seq=(v,a,w)=>item(7,'أكمل النمط.',a,[],w,eq(v))
- const gap=(v,a)=>item(22,'أوجد العدد المفقود.',a,[],'',eq(v))
- const est=(a,b,minus=false)=>item(minus?42:31,'قرّب كل عدد إلى أقرب عشرة، ثم قدّر الناتج.',10*(Math.round(a/10)+(minus?-1:1)*Math.round(b/10)),[],'',eq(a+(minus?' − ':' + ')+b+' ≈ □'))
- const groups=[
- [model(4,7),place(76,7),place(24,4),place(39,3),item(3,'اكتب تسعة وثمانين بالأرقام.',89),item(2,'كتبت الهنوف عددًا عشراته ٧ وآحاده أقل من ٥ وأكبر من ٣. ما العدد؟',74,[],'الرقم الوحيد بين ٣ و٥ هو ٤.'),
- place(29,9),place(32,3),item(3,'اكتب ثلاثًا وتسعين بالأرقام.',93),item(3,'اكتب اثنين وخمسين بالأرقام.',52),model(2,9),model(1,7),
- model(4,3),seq('42 , □ , 44',43,'نزيد واحدًا.'),cmp(94,91),cmp(33,33),cmp(49,59),item(2,'رقم منزل فيصل فيه ٣ عشرات، ورقم العشرات أكبر من رقم الآحاد. أيّ منزل له؟',31,[23,29,31,33],'ابحث عن عدد عشراته ٣ وآحاده أقل من ٣.')],
- [sum(10,10,3),sum(9,7,0),sum(12,9,9),sum(12,5,5),sum(14,9,5),item(11,'غرست خديجة ٦ وردات، وغرست أختها ٨ وردات. كم وردة غرست الأختان؟',14),
- sum(14,8,2),sum(13,5,6),sum(10,7,4),sum(12,7,7),sum(12,6,6),sum(13,8,9),
- sum(14,8,7),sum(15,2,8,4),sum(15,5,1,5),sum(15,6,4,6),item(16,'حفظت سلمى ٣ سور في الشهر الأول و٤ سور أخرى في الثاني. كم سورة حفظت؟',7),item(16,'أعطى رائد كمالًا ٥ كرات وطلالًا ٥ كرات، وبقي معه ٦ كرات. كم كرة كانت معه في البداية؟',16,[],'اجمع ما أعطاه لصديقيه مع ما بقي معه.')],
- [sub(17,7,3),sub(17,12,3),sub(18,9,0),sub(18,8,8),sub(19,16,8),item(17,'مع منال ١٢ ريالًا، أعطت أختها ٦ ريالات. كم ريالًا بقي معها؟',6),
- sub(17,8,3),sub(17,5,2),sub(17,9,1),sub(17,10,2),sub(18,6,6),gap('10 − □ = 5',5),
- sub(19,8,4),gap('7 + □ = 14',7),gap('5 + □ = 11',6),gap('13 − 7 = □',6),item(21,'رسمت إلهام ١٤ وردة ولوّنت ٩ منها بالأصفر والباقي بالأحمر. كم وردة حمراء؟',5),item(21,'نبتت ٣ بذور من بذور محمد ولم تنبت ٦. كم بذرة غرس؟',9,[],'اجمع البذور التي نبتت والتي لم تنبت.')],
- [sum(24,40,20),sum(25,46,3),sum(27,34,25),sum(29,49,6),item(33,'قرأت زينب قصة في ٧ أيام، كل يوم ١٠ صفحات. كم صفحة في القصة؟',70,[],'عدّ بالعشرات سبع مرات.'),item(33,'يوفّر أحمد ريالين ثم ٤ ثم ٦ ثم ٨ ريالات. إذا استمرّ النمط فكم يوفّر في اليوم الخامس؟',10,[],'يزيد مقدار التوفير ريالين كل يوم.'),
- sum(25,27,3),sum(25,82,3),sum(24,60,30),sum(29,38,6),sum(30,18,36),sum(30,23,49),
- est(22,37),est(28,34),sum(32,22,18,30),sum(32,16,43,24),item(33,'مع كريمة ١٤ قلمًا، وأحضرت علياء ١٢ قلمًا، والمعلمة ٢٠ قلمًا. كم قلمًا في الصف؟',46),item(33,'مع مالك ٥٨ ملصقًا ومع سمير ٣٣ ملصقًا. كم ملصقًا معهما؟',91)],
- [sub(34,80,20),sub(35,88,30),sub(36,57,26),sub(39,25,7),item(38,'عدد طلاب الفصل ٢٥، غاب منهم ٥. كم طالبًا حضر؟',20),item(38,'مع المعلمة ٥٤ نجمة، وزّعت ٣٠ منها. كم نجمة بقيت؟',24),
- ...[15,17].map((a,i)=>item(41,'ما العدد الذي نطرحه؟',a-9+i,[],'تحقّق بجمع العدد الناقص مع الباقي.',eq(a+' − □ = '+(9-i)))),sub(34,90,20),sub(36,47,23),sub(39,30,7),sub(40,45,28),
- sub(40,65,47),sub(40,75,37),est(38,23,true),est(33,29,true),item(38,'خارج الحظيرة ١٨ بقرة. عادت ١٠ بقرات إلى الحظيرة. كم بقرة بقيت خارجها؟',8),item(38,'خبز الخبّاز ٢٤ رغيفًا وباع ١٥ منها. كم رغيفًا بقي؟',9)]
- ]
- ;['كأس النجوم','كأس الهدّاف','كأس القمّة'].forEach((name,i)=>{
- const t='e'+(i+3)
- matchNames.push(name);labels[t]=name;packs[t]=[]
- for(let j=0;j<6;j++)groups.forEach((g,c)=>{
- const key='paper-'+i+'-'+c+'-'+j
- Q[key]={...g[6*i+j],key};packs[t].push(key)
- })
- })
-}
-
 const cache='aboud-math-1448-1',size=o=>Object.keys(o).length
 let S={runs:{},wrong:{},best:{},practiced:{},read:{}},k,r,isTest
 try{Object.assign(S,JSON.parse(localStorage.getItem(cache)))}catch{}
@@ -425,7 +392,7 @@ const pitch=`<svg aria-hidden="true" viewBox="0 0 340 160" preserveAspectRatio="
 <path fill="#102b58" d="m0-20 19 14-7 22h-24l-7-22ZM-17-51-10-41 10-41 17-51 0-56ZM-54-7-43 2-32-13-38-29-50-24ZM54-7 43 2 32-13 38-29 50-24ZM-34 43-37 27-22 27-14 42-24 49ZM34 43 37 27 22 27 14 42 24 49Z"/>
 </g></svg>`
 function shirt(i){
-let color=['#ffe580','#b2ffd9','#d3ecff','#ffd5c9','#e3d4ff','#a4f4f4'][i]
+let color=['#ffe580','#b2ffd9','#d3ecff'][i]
 return '<svg aria-hidden="true" class="jersey" viewBox="0 0 100 96"><g transform="rotate(-7 50 48)"><path d="M33 6 7 17 0 41l19 8 5-9v47q26 6 52 0V40l5 9 19-8-7-24L67 6Q50 17 33 6Z" fill="#132d57"/><path d="M24 71h52v8H24Z" fill="#214579"/><path d="M35 6q15 23 30 0M4 36l16 7M96 36l-16 7" fill="none" stroke="'+color+'" stroke-width="5"/><text x="50" y="63" font-family="Arial,sans-serif" font-size="43" font-weight="bold" text-anchor="middle" fill="'+color+'">'+ar(i+1)+'</text></g></svg>'
 }
 function answerLabel(x,v){
@@ -439,20 +406,132 @@ const label=x=>/^[0-9]|^(&gt;|&lt;|=)$/.test(x)?d(x):x
 const current=t=>S.runs[t]&&!S.runs[t].done
 function show(s,mode='inner'){
  topbar.innerHTML=(mode==='home'?'<a href="./" class="back">'+icon('home')+' ركن عبّود</a>':B(icon('back')+(mode==='playing'?'حفظ وخروج':'ملعب الأعداد'),'home()','back'))+
- (mode==='playing'?'<small>'+ (isTest?'اختبار من ٣٠ درجة':k==='m'?'تصحيح الأخطاء':'تدريب')+'</small>':B(icon('error')+' أخطائي <span class="counter">'+ar(size(S.wrong))+'</span>','errors()'))
+ (mode==='playing'?'<small>'+ (isTest?'اختبار من ٣٠ درجة':k==='m'?'تصحيح الأخطاء':'تدريب')+'</small>':B(icon('error')+' أخطائي <span class="counter">'+ar(Object.keys(S.wrong).filter(j=>Q[j]).length)+'</span>','errors()'))
  app.innerHTML=s;window.scrollTo(0,0)
 }
+const papers=[
+[1,'20/2:آحاد،عشرات 47 70 4 30 89 خمسة_عشر 20 74'],
+[1,'9 30 4 93 52 عشرة 10/1:آحاد،عشرات 29 30 40'],
+[1,'43 17 90 93 عشرة 40 5 43 47/49 32'],
+[11,'أكبر يساوي أصغر 3:التالي 76/2:العدد،القفزة 40/50/5:العددان،القفزة 31'],
+[1,'6/6 7/7 13 4 3 2 18 10 14 10 16 11 12 14'],
+[1,'10 3 40 أصغر أكبر أصغر يساوي 70 49 11/11 11/11 59/3:العدد،القفزة 40/60/10:العددان،القفزة 10 12 5 13 11 14'],
+[1,'10/10 7/7 10/10 14 11 11 5 3 14 13 12 9 9 17 0'],
+[16,'13 15 12 14 11 16 18 13 11 13 17 16 7'],
+[1,'4 9 9 9 4 0 5 0 3 0 8 4 6'],
+[1,'12 10 19 18 5 3 8 1 79 34 20 أكبر يساوي أصغر أكبر 34'],
+[1,'8 6 0 0 5 6 4 3 5 4 14/8 16/7 14/9'],
+[14,'8:ناتج_الطرح 7/7 6/6 13/13/7/6:الجمع_ثم_الطرح_تنازليًا 5 9'],
+[1,'6/60:العشرات،العدد 8/80:العشرات،العدد 49 31 18 59 41 85 28/لا 55/نعم 59/لا 80/نعم 70'],
+[1,'5 1 17/17/9/8:الجمع_ثم_الطرح_تنازليًا 10'],
+[1,'30 64 85 60 9/90:العشرات،العدد 8/80:العشرات،العدد 44 86 30 63 53 20 71 80 54 66 72 37'],
+[19,'60 60 69 70 97 83 46 91'],
+[1,'10 60 50 58 72 26 62 48 14 31/لا 18/نعم 31/لا 58/نعم 20 24'],
+[1,'5 6 7 9 8 9 8 9 6 4 9 40 20 70 80'],
+[1,'70 70 20 64 73 35 24 27 41 19 31 10 23 14 10 17 40 69'],
+[19,'18 38 22 4 57:ناتج_التحقق 20 0 8 9']
+].map(([first,line],p)=>line.split(' ').map((s,j)=>{
+ let [v,h='']=s.split(':'),a=v.split('/')
+ return {n:first+j,id:p+'_'+j,a,h:h.replaceAll('_',' ')}
+}))
+const allPaper=papers.flat(),paperHeights=[1560,1500,1541,1528,1538,1483,1534,1519,1519,1506,1513,1523,1539,1529,1529,1531,1539,1496,1516,1500]
+const paperKey='aboud-paper20-v1'
+let sheet={answers:{},ink:{},pos:0},paperActive=false,pen=false
+try{Object.assign(sheet,JSON.parse(localStorage.getItem(paperKey)))}catch{}
+const byId=id=>document.getElementById(id)
+const responseFor=q=>q.a.map((_,j)=>sheet.answers[q.id+'_'+j]||'')
+const paperDone=()=>allPaper.filter(q=>responseFor(q).every(Boolean)).length
+const paperRight=q=>q.a.every((v,j)=>v.replace('_',' ')===responseFor(q)[j])
+function storePaper(){
+ try{localStorage.setItem(paperKey,JSON.stringify(sheet))}catch{if(byId('progressPaper'))byId('progressPaper').textContent='تعذّر الحفظ'}
+}
+function paperCard(){
+ return '<button class="bigCup" onclick="openPaper()"><span>🏆</span><span>كأس النموذج الكامل<small>٢٠ صفحة · تسليم واحد</small></span><b>'+(sheet.done?'نتيجتي':paperDone()||sheet.pos?'أكمل':'ابدأ')+' ←</b></button>'
+}
+function questionBox(q){
+ let a=responseFor(q),opts=['أكبر','أصغر','يساوي'],ok=paperRight(q)
+ return '<div class="pq '+(sheet.done?ok?'yes':'no':'')+'"><b>'+ar(q.n)+'</b>'+ (q.h?'<small>'+q.h+'</small>':'')+q.a.map((v,i)=>{
+ let id=q.id+'_'+i,attr=' aria-label="السؤال '+ar(q.n)+' الخانة '+ar(i+1)+'" data-answer="'+id+'" '+(sheet.done?'disabled':'')
+ let choices=opts.includes(v)?opts:v==='نعم'||v==='لا'?['نعم','لا']:v==='عشرة'||v==='خمسة_عشر'?['خمسة عشر','عشرة','خمسون','خمسة']:[]
+ return choices.length?'<select '+attr+'><option value="">اختر</option>'+choices.map(o=>'<option '+(a[i]===o?'selected':'')+'>'+o+'</option>').join('')+'</select>':'<input inputmode="numeric" autocomplete="off" maxlength="3" dir="ltr" '+attr+' value="'+ar(digits(a[i]).replace(/[^0-9]/g,''))+'">'
+ }).join('')+(sheet.done?ok?' ✓':'<small>الصحيح '+q.a.map(v=>'<bdi>'+ar(v.replace('_',' '))+'</bdi>').join('، ')+'</small>':'')+'</div>'
+}
+function paperProgress(){
+ let n=paperDone(),m=allPaper.length
+ byId('progressPaper').textContent=sheet.done?'النتيجة '+ar(allPaper.filter(paperRight).length)+' من '+ar(m):ar(n)+' من '+ar(m)
+}
+function drawLine(svg,points){
+ let l=document.createElementNS('http://www.w3.org/2000/svg','polyline')
+ l.setAttribute('points',points);svg.appendChild(l);return l
+}
+function bindInk(svg,i){
+ let strokes=sheet.ink[i]||=[],line,points,pointer
+ strokes.forEach(s=>drawLine(svg,s))
+ function move(e){
+ if(pointer!==e.pointerId||!line)return
+ let b=svg.getBoundingClientRect()
+ points+=' '+Math.round(1206*(e.clientX-b.left)/b.width)+','+Math.round(paperHeights[i]*(e.clientY-b.top)/b.height)
+ line.setAttribute('points',points)
+ }
+ svg.onpointerdown=e=>{
+ if(!pen||line||sheet.done)return
+ pointer=e.pointerId;svg.setPointerCapture(pointer);points='';line=drawLine(svg,'');move(e);move(e)
+ }
+ svg.onpointermove=move
+ svg.onlostpointercapture=e=>{if(pointer===e.pointerId&&line){strokes.push(points);line=null;storePaper()}}
+}
+function undoPaper(i){
+ if(sheet.done)return
+ sheet.ink[i].pop();byId('ink'+i).lastElementChild?.remove();storePaper()
+}
+function togglePen(){
+ pen=!pen;app.classList.toggle('drawing',pen)
+ byId('pen').textContent=pen?'✋ تمرير':'✎ قلم'
+}
+function leavePaper(){
+ if(paperActive){sheet.pos=scrollY;storePaper()}
+ paperActive=false;pen=false;app.classList.remove('drawing')
+}
+function openPaper(){
+ paperActive=true;pen=false;app.classList.remove('drawing')
+ show('<div class="pbar">'+B('حفظ وخروج','home()')+'<b id="progressPaper"></b>'+(sheet.done?B('إعادة','restartPaper()'):'<button id="pen" onclick="togglePen()">✎ قلم</button>')+'</div><h2>🏆 كأس النموذج الكامل</h2><p class="guide">'+(sheet.done?'راجع الإجابات الملوّنة بالأحمر. الدرجة تخص الخانات فقط.':'يا عبّود، حلّ بالقلم على الورقة ثم سجّل النواتج تحتها للتصحيح. ابدأ من اليمين. للرسم اختر القلم، وللانتقال اختر تمرير. التحويط والرسم للمراجعة اليدوية.')+'</p>'+papers.map((qs,i)=>
+ '<section class="paperPage"><div class="line"><b>صفحة '+ar(i+1)+' من ٢٠</b>'+(sheet.done?'':B('تراجع عن خط','undoPaper('+i+')'))+'</div><div class="scan"><img loading="'+(i?'lazy':'eager')+'" width="1206" height="'+paperHeights[i]+'" src="paper/p-'+String(i).padStart(3,'0')+'.jpg" alt="ورقة الرياضيات '+ar(i+1)+'"><svg id="ink'+i+'" viewBox="0 0 1206 '+paperHeights[i]+'"></svg></div><div class="hint">سجّل الناتج بجانب رقم السؤال'+([12,16].includes(i)?'، ثم اختر هل تحتاج إلى إعادة التجميع.':i===3||i===5||i===9?'، وقارن العدد الأيمن بالأيسر.':'')+'</div><div class="boxes">'+qs.map(questionBox).join('')+'</div></section>').join('')+'<nav>'+B('حفظ وخروج','home()')+(sheet.done?B('محاولة جديدة','restartPaper()'):B('تسليم النموذج كاملًا','submitPaper()','primary'))+'</nav>')
+ topbar.innerHTML='';paperProgress()
+ papers.forEach((_,i)=>bindInk(byId('ink'+i),i))
+ app.querySelectorAll('[data-answer]').forEach(el=>el.oninput=()=>{
+ if(sheet.done)return
+ let v=el.value
+ if(el.tagName==='INPUT'){v=digits(v).replace(/[^0-9]/g,'');el.value=ar(v)}
+ sheet.answers[el.dataset.answer]=v;paperProgress();storePaper()
+ })
+ window.scrollTo(0,sheet.pos)
+}
+function submitPaper(){
+ const missing=allPaper.length-paperDone()
+ ask.innerHTML='<h2 id="dialogtitle">تسليم الكأس كاملًا؟</h2><p>'+(missing?'باقي '+ar(missing)+' سؤالًا غير مكتمل. الخانات الفارغة تُحسب خطأ.':'أكملت جميع الخانات.')+' التصحيح لخانات الإجابة فقط.</p><nav>'+B('أراجع','ask.close()')+B('تأكيد التسليم','finishPaper()','primary')+'</nav>'
+ ask.showModal()
+}
+function finishPaper(){
+ ask.close();sheet.done=true;sheet.pos=0;storePaper();openPaper()
+}
+function restartPaper(){
+ if(!confirm('تبدأ من جديد وتمسح إجابات هذا النموذج ورسوماته؟'))return
+ sheet={answers:{},ink:{},pos:0};storePaper();openPaper()
+}
+window.addEventListener('pagehide',()=>{if(paperActive){sheet.pos=scrollY;storePaper()}})
 function home(){
+ leavePaper()
+
  let recent=current(S.last)&&S.last!=='m'&&labels[S.last]?B('كمّل من مكانك · '+labels[S.last]+' <span>'+ar(size(S.runs[S.last].ans))+' من '+ar(S.runs[S.last].ids.length)+' ←</span>',"start('"+S.last+"')",'resume night'):''
  let exams=matchNames.map((name,i)=>{
  const t='e'+i,u=S.runs[t]
- return (i===3?'<div class="paperTitle">كؤوس أوراق المراجعة <small>٣ اختبارات جديدة</small></div>':'')+'<div class="cup '+['yellow','mint','sky','rose','lilac','aqua'][i]+'">'+B(shirt(i)+'<b>'+name+'</b><span class="action">'+(current(t)?'كمّل '+ar(size(u.ans))+' من ٣٠':u?'أعد الاختبار':'ابدأ الاختبار')+' ←</span>',"start('"+t+"')")+(u?.done?B('آخر نتيجة · '+ar(tally(u))+' من ٣٠',"start('"+t+"',false,true)",'past'):'')+'</div>'
+ return '<div class="cup '+['yellow','mint','sky'][i]+'">'+B(shirt(i)+'<b>'+name+'</b><span class="action">'+(current(t)?'كمّل '+ar(size(u.ans))+' من ٣٠':u?'أعد الاختبار':'ابدأ الاختبار')+' ←</span>',"start('"+t+"')")+(u?.done?B('آخر نتيجة · '+ar(tally(u))+' من ٣٠',"start('"+t+"',false,true)",'past'):'')+'</div>'
  }).join('')
  let chapters=C.map((c,i)=>{
  const t='p'+i,ids=packs[t],lessons=L.filter(l=>l.ch===i),done=lessons.every(l=>S.read[l.id]),m=ids.filter(j=>j in S.practiced).length
  return '<section class="chapter t'+(i%3)+'"><span class="num">'+ar(cn[i])+'</span><div><h3>'+c+'</h3><p class="sub">'+(done?'✓ تمت المراجعة':ar(lessons.length)+' دروس')+'　·　'+(m?'حللت '+ar(m)+' من '+ar(ids.length):ar(ids.length)+' سؤالًا')+'</p></div>'+B(icon('book')+' راجع','unit('+i+')','reviewBtn')+B(icon('pen')+' '+(current(t)?'كمّل':m===ids.length?'تدرّب مجددًا':'تدرّب'),"start('"+t+"')",'night')+'</section>'
  }).join('')
- show('<div class="hero"><div><strong>رياضيات الصف الثاني</strong><h1>ملعب <em>الأعداد</em></h1><p>أيّ كأس تختار يا عبّود؟</p></div>'+pitch+'</div>'+recent+'<div class="panel-title"><h2>اختر اختبارك</h2><small>٣٠ سؤالًا · ٣٠ درجة</small></div><div class="cups">'+exams+'</div><div class="panel-title"><h2>المراجعة والتدريب</h2><small>حللت '+ar(size(S.practiced))+' من ٨٦</small></div>'+chapters,'home')
+ show('<div class="hero"><div><strong>رياضيات الصف الثاني</strong><h1>ملعب <em>الأعداد</em></h1><p>أيّ كأس تختار يا عبّود؟</p></div>'+pitch+'</div>'+recent+'<div class="panel-title"><h2>اختر اختبارك</h2><small>٣٠ سؤالًا · ٣٠ درجة</small></div><div class="cups">'+exams+'</div>'+paperCard()+'<div class="panel-title"><h2>المراجعة والتدريب</h2><small>حللت '+ar(size(S.practiced))+' من ٨٦</small></div>'+chapters,'home')
 }
 function unit(i){
  const ls=L.filter(l=>l.ch===i)
@@ -463,7 +542,7 @@ function unit(i){
 }
 function markChapter(i){L.filter(l=>l.ch===i).forEach(l=>S.read[l.id]=1);save()}
 function errors(){
- let ids=Object.keys(S.wrong)
+ let ids=Object.keys(S.wrong).filter(j=>Q[j])
  show('<h2>دفتر أخطائي</h2>'+(ids.length?'<div class="box line"><b>باقي '+ar(ids.length)+'</b>'+B('أعد حلّها ←',"start('m',true)",'primary')+'</div>'+ids.map(j=>detail(j,S.wrong[j])).join(''):'<div class="box yes">ما عندك أخطاء مسجّلة يا عبّود.</div>'))
 }
 let expanded=false
@@ -471,7 +550,7 @@ const tally=u=>u.ids.filter(j=>u.ans[j]===Q[j].a).length
 function start(t,fresh=false,view=false,reviewIds=null){
  k=t;isTest=t[0]==='e';r=S.runs[k];expanded=false
  if(!r||fresh||r.done&&!view){
- const ids=t==='m'?(reviewIds||Object.keys(S.wrong)):packs[t]
+ const ids=t==='m'?(reviewIds||Object.keys(S.wrong).filter(j=>Q[j])):packs[t]
  if(!ids.length)return errors()
  r=S.runs[k]={ids,ans:{},seq:{},draft:{},opts:{},pos:0}
  for(const j of ids){
@@ -551,7 +630,7 @@ function render(){
  if(x.opts.length)body+='<div class="choices '+(x.opts.some(v=>v.length>6)?'long':'')+'">'+r.opts[j].map((v,i)=>B(choiceLabel(x,v),'choose('+i+')','pick '+(a===v||s.includes(v)?'selected':''),lock||s.includes(v))).join('')+'</div>'
  else body+='<div class="answer"><input id="num" aria-label="إجابتك" dir="ltr" inputmode="none" autocomplete="off" maxlength="3" placeholder="؟" value="'+ar(r.draft[j]??a??'')+'" oninput="draft(this.value)" onkeydown="if(event.key===\'Enter\')next()" '+(lock?'disabled':'')+'>'+(lock?'':B(icon('eraser')+' مسح','keyNum(-1)'))+'</div>'+(lock?'':'<div class="pad">'+[1,2,3,4,5,6,7,8,9,0].map(v=>B(ar(v),'keyNum('+v+')')).join('')+'</div>')
  let forward=!isTest&&!lock?'تحقّق':p===n-1?isTest?'تسليم الاختبار':'عرض النتيجة':'التالي ←'
- show('<section class="task t'+(isTest?Number(k[1])%3:L[x.id].ch%3)+'"><div class="taskhead"><span>'+title+'</span><span class="chip">'+ar(p+1)+' من '+ar(n)+'</span></div><progress id="meter" max="'+n+'" value="'+size(r.ans)+'"></progress><h2>'+promptText(x)+'</h2>'+x.pic+body+'<div id="msg" role="status"></div>'+(lock?feedback(j,a):'')+'<nav>'+B('السابق','go('+(p-1)+')','',!p)+B(forward,'next()',!isTest&&!lock?'mint':'primary')+'</nav></section><div class="tools"><button id="track" onclick="toggle()" aria-controls="steps" aria-expanded="'+expanded+'">'+trackText()+'</button>'+(isTest?B(icon('flag')+(r.flags[j]?' معلّم':' للمراجعة'),'flag()',r.flags[j]?'marked':'')+(p<n-1?B('تسليم','finish()'):''):'')+'</div><div id="steps" class="map" '+(expanded?'':'hidden')+'>'+grid()+'</div>','playing')
+ show('<section class="task t'+(isTest?Number(k[1]):L[x.id].ch%3)+'"><div class="taskhead"><span>'+title+'</span><span class="chip">'+ar(p+1)+' من '+ar(n)+'</span></div><progress id="meter" max="'+n+'" value="'+size(r.ans)+'"></progress><h2>'+promptText(x)+'</h2>'+x.pic+body+'<div id="msg" role="status"></div>'+(lock?feedback(j,a):'')+'<nav>'+B('السابق','go('+(p-1)+')','',!p)+B(forward,'next()',!isTest&&!lock?'mint':'primary')+'</nav></section><div class="tools"><button id="track" onclick="toggle()" aria-controls="steps" aria-expanded="'+expanded+'">'+trackText()+'</button>'+(isTest?B(icon('flag')+(r.flags[j]?' معلّم':' للمراجعة'),'flag()',r.flags[j]?'marked':'')+(p<n-1?B('تسليم','finish()'):''):'')+'</div><div id="steps" class="map" '+(expanded?'':'hidden')+'>'+grid()+'</div>','playing')
  if(!x.order){
   const v=r.draft[j]??a
   if(!v)fillSlots('')
