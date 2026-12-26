@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Aboud • Listening Club</title>
+<style>
+*{box-sizing:border-box}body{margin:auto;padding:18px 14px 48px;max-width:690px;background:#fff9ed;color:#192e50;font:17px/1.5 Arial,sans-serif}header,.line{display:flex;align-items:center;justify-content:space-between;gap:8px}a,button{color:inherit;font:inherit;font-weight:bold;text-decoration:none;cursor:pointer}button{border:2px solid #dae3ef;background:white;padding:11px;border-radius:17px}button:active{transform:scale(.97)}h1,h2,p{margin:8px 0}h1{font-size:clamp(25px,6vw,35px);letter-spacing:-1px}small,header{font-weight:bold;color:#436282}header{font-size:15px;margin-bottom:18px}.tag{background:#ffe296;border-radius:24px;padding:6px 12px}article,.card,section{display:block;border-radius:23px;background:white;box-shadow:0 5px 0 #162c5011;overflow:hidden;margin:14px 0;border:1px solid #e4e2db}.pic{background:url(scenes.webp) center var(--y)/100% auto;aspect-ratio:3.05}.pad,section{padding:16px}.card .pic{aspect-ratio:4.2}.card strong{font-size:21px}.go{background:#155d69;color:white;padding:10px 17px;border-radius:15px;border:none;display:inline-block}.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:7px}.grid button{padding:10px 2px;font-size:clamp(14px,3.85vw,17px);overflow-wrap:anywhere}.grid b{display:block;font-size:32px}.grid button[aria-pressed=true]{background:#e0f0ff;border-color:#2174ce;color:#05448a}button:disabled{cursor:default;opacity:.55}audio{width:100%;display:block;margin:8px auto}.center{text-align:center}.dot{flex:1;height:8px;border-radius:10px;background:#dfe6ed}.filled{background:#16998a}.here{outline:2px solid #314774;outline-offset:2px}h2{font-size:21px}.ok{color:#087459}.bad{color:#ae3926}summary{cursor:pointer;font-weight:bold}details{margin:15px 0}.score{font-size:40px;font-weight:bold}button:focus-visible,a:focus-visible{outline:3px solid #2266da}.controls button{font-size:15px;padding:8px 12px}
+</style>
+<header><a href="../">‹ ركن عبود</a><span class="tag">🎧 GRADE 2</span><a href="#">القصص</a></header>
+<main id="root"></main>
+<script>
+const stories=[["Mindy invites her friends to a costume party.","She wears a purple dress and a pink hat.","Ava wears colorful pants.","Mom turns off the lights, so the room is dark.","Mindy puts her ring on the cake and makes a wish.","When the lights come on, the ring is gone!","Adam looks under the table because the ring is missing.","He sees an ant carrying the ring!"],["Dad and I go to the supermarket.","We buy four bananas.","I put them in my blue bag.","At home, Dad makes a sandwich.","I drink milk with my lunch."],["At night, I sleep in a tent.","My sister is with me.","We hear a noise and I feel scared.","I turn on my flashlight.","A little cat is in my shoe!"]];
+const names=['The Party','Lunch Time','A Little Noise'];
+const tests=[
+[['Who does Mindy invite?',1,'👩‍🏫 Teachers','🧒 Friends','👩‍⚕️ Doctors'],['What colour is her dress?',2,'🔵 Blue','🟢 Green','🟣 Purple'],['Who turns off the lights?',0,'👩 Mom','👨 Dad','👦 Adam'],['Where does Mindy put her ring?',2,'🪑 On a chair','🎒 In a bag','🎂 On a cake'],['What carries the ring?',1,'🐝 A bee','🐜 An ant','🐦 A bird']],
+[['Where do they go?',2,'🏥 Hospital','🏫 School','🛒 Supermarket'],['How many bananas do they buy?',1,'2️⃣ Two','4️⃣ Four','5️⃣ Five'],['What colour is the bag?',0,'🔵 Blue','🟡 Yellow','🔴 Red'],['What does Dad make?',1,'🍕 Pizza','🥪 A sandwich','🍲 Soup'],['What does the child drink?',0,'🥛 Milk','🧃 Juice','💧 Water']],
+[['Where does the child sleep?',0,'⛺ In a tent','🏠 At home','🚗 In a car'],['Who is there too?',2,'👴 Grandpa','👦 Brother','👧 Sister'],['How does the child feel after the noise?',1,'🥱 Bored','😨 Scared','😊 Happy'],['What does the child turn on?',2,'📺 TV','📻 Radio','🔦 Flashlight'],['Where is the cat?',0,'👟 In a shoe','📦 In a box','🧺 In a basket']]];
+const root=document.querySelector('main'),key='aboud.listening.dec26.v1';
+let scores={},i,q,answers,player;
+try{scores=JSON.parse(localStorage.getItem(key))||{}}catch{}
+function pic(n){return '<div class="pic" style="--y:'+n*50+'%"></div>'}
+function route(){
+ player?.pause();window.scrollTo(0,0);i=['#1','#2','#3'].indexOf(location.hash);
+ if(i<0){root.innerHTML='<h1>Aboud’s Listening Club</h1><p dir="rtl">يا عبود، اختر قصة واسمعها زين، وبعدين جاوب عن خمسة أسئلة.</p>'+names.map((title,n)=>'<a class="card" href="#'+(n+1)+'">'+pic(n)+'<div class="line pad"><div><small>STORY 0'+(n+1)+' · '+(scores[n]===undefined?'5 questions':'Best '+scores[n]+' / 5')+'</small><br><strong>'+title+'</strong></div><span class="go">Listen ▶</span></div></a>').join('');return}
+ answers=[];q=0;root.innerHTML='<article>'+pic(i)+'<div class="pad"><div class="line"><h2>'+names[i]+'</h2><small>0'+(i+1)+' / 03</small></div><audio controls preload="auto" src="'+i+'.mp3"></audio><div class="line controls"><button onclick="player.currentTime=0;player.play()">↻ من البداية</button><button id="rate" onclick="slow(this)">🐢 أبطأ</button></div></div></article><div id="quiz"></div>';
+ player=root.querySelector('audio');show()
+}
+function slow(b){let normal=player.playbackRate===1;player.playbackRate=normal ? 0.82 : 1;b.textContent=normal?'1× عادي':'🐢 أبطأ'}
+function show(){
+ const t=tests[i][q];document.querySelector('#quiz').innerHTML='<section><div class="line">'+tests[i].map((_,n)=>'<span class="dot '+(answers[n]!=null?'filled ':'')+(q===n?'here':'')+'"></span>').join('')+'</div><br><small>QUESTION '+(q+1)+' OF 5</small><h2>'+t[0]+'</h2><div class="grid">'+t.slice(2).map((s,n)=>'<button aria-pressed="'+(answers[q]===n)+'" onclick="answers[q]='+n+';show()"><b>'+s.split(' ')[0]+'</b>'+s.slice(s.indexOf(' ')+1)+'</button>').join('')+'</div><br><div class="line"><button '+(!q?'disabled':'')+' onclick="q--;show()">‹ Back</button><button class="go" '+(answers[q]==null?'disabled':'')+' onclick="advance()">'+(q===4?'Finish ✓':'Next ›')+'</button></div></section>'
+}
+function advance(){if(q<4){q++;show();return}
+ const total=tests[i].filter((t,n)=>answers[n]===t[1]).length;scores[i]=Math.max(scores[i]||0,total);try{localStorage.setItem(key,JSON.stringify(scores))}catch{}
+ document.querySelector('#quiz').innerHTML='<section><div class="center"><div class="score">'+total+' / 5</div><b>'+(total===5?'Excellent, Aboud!':'Listen again and check your answers.')+'</b></div><details><summary>📖 Read along · نص القصة</summary>'+stories[i].map(s=>'<p>'+s+'</p>').join('')+'</details>'+tests[i].map((t,n)=>'<hr><strong>'+t[0]+'</strong>'+(t[1]===answers[n]?'':'<div class="bad">Your answer: '+t[2+answers[n]]+'</div>')+'<div class="ok">✓ '+t[2+t[1]]+'</div>').join('')+'<br><div class="line"><button onclick="route()">Try again</button><a class="go" href="#'+(i<2?i+2:'')+'">'+(i<2?'Next story ›':'All stories')+'</a></div></section>'
+}
+onhashchange=route;route()
+</script></html>
