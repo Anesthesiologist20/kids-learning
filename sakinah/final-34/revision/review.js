@@ -68,9 +68,9 @@ const finalRevision = (() => {
     }).join('');
     const done=sheets.reduce((sum,_,n)=>sum+(state.sessions[n]?count(state.sessions[n]):0),0);
     return `<section class="hero fr-hero"><div><div class="kicker">FINAL EXAM REVISION</div>
-       <h1>أوراق المعلمة</h1><p>اختاري ورقة يا سكينة. بعد الحل، استمعي للجملة وردّديها.</p></div>
-       <div class="fr-total"><bdi>${done} / ${all.length}</bdi><small>فقرة مكتملة</small></div></section>
-       <div class="row section"><h2>أقسام المراجعة</h2>${retryButton(-1)}</div>
+       <h1>أوراق المعلمة</h1><p>ابدئي بتصريف الأفعال يا سكينة، ثم راجعي بقية الأوراق.</p></div>
+       <div class="fr-total"><bdi>${done} / ${all.length}</bdi><small>من فقرات الأوراق الأربع</small></div></section>
+       <verb-pages></verb-pages><div class="row section"><h2>أوراق المراجعة الأربع</h2>${retryButton(-1)}</div>
        <div class="fr-grid">${cards}</div>
        <div class="layer"><span class="sm">لكل ورقة تقدّم مستقل. تقدرين ترجعين لأي سؤال من الخريطة.</span></div>`;
   }
@@ -346,3 +346,27 @@ const finalRevision = (() => {
   return {dashboard,ready,start,resume,reset,question,check,jump,select,type,map,flag,
     autoplay,play,submit,finish,result,reader,retry};
 })();
+
+customElements.define('verb-pages',class extends HTMLElement{
+ connectedCallback(){
+ const pages=[
+ ['Student',56,3,'fly eat be stay','flown eaten been stayed'],
+ ['Activity',46,1,'be have make drive','been had made driven'],
+ ['Activity',66,1,'eat swim drink be chat use','eaten swum drunk been chatted used']];
+ const key='sb4-verbs-v1';
+ let saved={};try{saved=JSON.parse(localStorage.getItem(key))||{}}catch{}
+ this.innerHTML=`<style>verb-pages{display:block;margin:18px 0}verb-pages details{padding:12px;background:white;border:1px solid #b4dcd6;border-radius:14px;margin:9px 0}verb-pages summary{cursor:pointer;color:#115452;font-weight:bold;padding:6px}verb-pages img{width:100%;display:block;margin:10px auto}verb-pages label{display:grid;grid-template-columns:5em minmax(0,1fr) 5em;align-items:center;gap:5px;margin:8px 0}verb-pages input{min-width:0;width:100%;box-sizing:border-box;padding:10px;border:1px solid #799aaf;border-radius:9px;font:inherit}verb-pages output{font-weight:bold;color:#116354}verb-pages small{font-size:14px}</style>
+ <section class="panel"><h2>تصريف الأفعال · التصريف الثالث</h2><p>افتحي الصفحة، وحلّي فراغات التصريف تحت الصورة. اضغطي على الصورة لتكبيرها.</p>
+ ${pages.map(([book,num,q,verbs])=>`<details><summary><bdi>${book} Book · ${num}</bdi> — ${num===56?'الشرح والتطبيق':'تدريب'}</summary>
+ <a href="revision/${book}-${num}.png" target="_blank" rel="noopener"><img loading="lazy" alt="${book} Book page ${num}" src="revision/${book}-${num}.png"></a>
+ <form><b>تصريف الأفعال · تمرين ${q}</b><div dir="ltr" lang="en">${verbs.split(' ').map((v,j)=>`<label><b>${'abcdef'[j]}. ${v}</b><input autocomplete="off" autocapitalize="none" spellcheck="false" maxlength="30"><output></output></label>`).join('')}</div>
+ <div class="fr-actions"><button class="btn primary">تحققي من الإجابات</button><button type="reset" class="btn soft">محاولة جديدة</button></div><p role="status"></p></form></details>`).join('')}</section>`;
+ this.querySelectorAll('form').forEach((form,i)=>{
+ const answers=pages[i][4].split(' '),fields=[...form.querySelectorAll('input')],status=form.querySelector('p');
+ const save=()=>{saved[i]=fields.map(x=>x.value);try{localStorage.setItem(key,JSON.stringify(saved))}catch{}};
+ fields.forEach((x,j)=>{x.value=saved[i]?.[j]||'';x.oninput=()=>{x.nextElementSibling.textContent='';status.textContent='';save()}});
+ form.onsubmit=e=>{e.preventDefault();let correct=0;fields.forEach((x,j)=>{let ok=x.value.trim().toLowerCase()===answers[j];correct+=+ok;let o=x.nextElementSibling;o.textContent=ok?'✓':x.value.trim()?'✗ '+answers[j]:'—';o.style.color=ok?'#116354':'#ac3823'});status.textContent='الصحيح '+correct+' من '+answers.length;save()};
+ form.onreset=()=>{fields.forEach(x=>{x.value='';x.nextElementSibling.textContent=''});status.textContent='';save()};
+ });
+ }
+});
