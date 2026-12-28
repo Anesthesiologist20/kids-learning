@@ -103,11 +103,39 @@ const finalRevision = (() => {
   function reset(n){
     modal('محاولة جديدة','<p>ستبدئين هذه الورقة من جديد. تبقى أفضل نتيجة وأخطاؤك للمراجعة.</p>'+modes(n));
   }
+  // One shared A–E key per Fiction attempt. Answers are stored as text.
+  const fiction = sheets.findIndex(s => s.file === 'unit-3b');
+  const originalMatches = sheets[fiction].items.filter(q => q.kind === 'match');
+  const matches = ids(fiction).filter(i => items[i].kind === 'match');
+  function arrangeFiction(previous){
+    if (!matches.some(i => run.ids.includes(i))) return;
+    if (!run.fictionOrder) {
+      // Sattolo's shuffle moves every meaning off its original letter.
+      let order;
+      do {
+        order = matches.map((_,j) => j);
+        for (let j = order.length - 1; j > 0; j--) {
+          const k = Math.floor(Math.random() * j);
+          [order[j], order[k]] = [order[k], order[j]];
+        }
+      } while (order.join() === previous?.join());
+      run.fictionOrder = order;
+      persist();
+    }
+    matches.forEach((i,j) => {
+      const original = originalMatches[j];
+      items[i].choices = run.fictionOrder.map(k => original.choices[k]);
+      items[i].optionsAudio = run.fictionOrder.map(k => original.optionsAudio[k]);
+    });
+  }
   function start(n,m,redo=false){
     const list = redo?missed(n):ids(n);
     if(!list.length)return study(3);
     run={n,mode:m,ids:list,at:0,a:{},draft:{},flags:{},retry:redo,done:false};
-    state.sessions[redo?'retry'+n:n]=run;
+    const slot = redo?'retry'+n:n;
+    const previous = state.sessions[slot]?.fictionOrder;
+    state.sessions[slot]=run;
+    arrangeFiction(previous);
     persist();question();
   }
   function retry(n){
@@ -115,13 +143,14 @@ const finalRevision = (() => {
     if(old&&!old.done){
       const left=old.ids.filter(i=>!right(i,old.a[i]));
       if(left.join()===missed(n).join()&&left.some(i=>!filled(old.a,i))){
-        run=old;return jump(run.ids.findIndex(i=>!filled(run.a,i)));
+        run=old;arrangeFiction();return jump(run.ids.findIndex(i=>!filled(run.a,i)));
       }
     }
     start(n,'train',true);
   }
   function resume(n){
     run=state.sessions[n];
+    arrangeFiction();
     if(run.done) result(); else question();
   }
   const passageIds=n=>ids(n).filter(i=>items[i].para!==undefined);
