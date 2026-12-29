@@ -103,54 +103,60 @@ const finalRevision = (() => {
   function reset(n){
     modal('محاولة جديدة','<p>ستبدئين هذه الورقة من جديد. تبقى أفضل نتيجة وأخطاؤك للمراجعة.</p>'+modes(n));
   }
-  // One shared A–E key per Fiction attempt. Answers are stored as text.
-  const fiction = sheets.findIndex(s => s.file === 'unit-3b');
-  const originalMatches = sheets[fiction].items.filter(q => q.kind === 'match');
-  const matches = ids(fiction).filter(i => items[i].kind === 'match');
-  function arrangeFiction(previous){
-    if (!matches.some(i => run.ids.includes(i))) return;
-    if (!run.fictionOrder) {
-      // Sattolo's shuffle moves every meaning off its original letter.
-      let order;
-      do {
-        order = matches.map((_,j) => j);
-        for (let j = order.length - 1; j > 0; j--) {
-          const k = Math.floor(Math.random() * j);
-          [order[j], order[k]] = [order[k], order[j]];
-        }
-      } while (order.join() === previous?.join());
-      run.fictionOrder = order;
-      persist();
+  // Keep a single word/recording order across the whole exercise, even on retries.
+  function arrangeGroup(file,kind,orderKey,previous){
+    const n = sheets.findIndex(s => s.file === file);
+    if (n < 0) return;
+    const group = ids(n).filter(i => items[i].kind === kind);
+    if (!group.some(i => run.ids.includes(i))) return;
+    const originals = sheets[n].items.filter(q => q.kind === kind);
+    if (!run[orderKey]) {
+      // Sattolo's shuffle moves every option away from its answer position.
+      let order = originals[0].choices.map((_,j) => j);
+      for (let j = order.length - 1; j > 0; j--) {
+        const k = Math.floor(Math.random() * j);
+        [order[j], order[k]] = [order[k], order[j]];
+      }
+      // The inverse of a cycle of length > 2 is a different cycle.
+      if (order.join() === previous?.[orderKey]?.join()) {
+        order = order.map((_,j) => order.indexOf(j));
+      }
+      run[orderKey] = order;
     }
-    matches.forEach((i,j) => {
-      const original = originalMatches[j];
-      items[i].choices = run.fictionOrder.map(k => original.choices[k]);
-      items[i].optionsAudio = run.fictionOrder.map(k => original.optionsAudio[k]);
+    const order = run[orderKey];
+    group.forEach((i,j) => {
+      items[i].choices = order.map(k => originals[j].choices[k]);
+      items[i].optionsAudio = order.map(k => originals[j].optionsAudio[k]);
     });
+  }
+  function arrangeChoices(previous){
+    arrangeGroup('unit-3b','match','fictionOrder',previous);
+    arrangeGroup('have-you-ever','bank','everOrder',previous);
+    persist();
   }
   function start(n,m,redo=false){
     const list = redo?missed(n):ids(n);
     if(!list.length)return study(3);
     run={n,mode:m,ids:list,at:0,a:{},draft:{},flags:{},retry:redo,done:false};
     const slot = redo?'retry'+n:n;
-    const previous = state.sessions[slot]?.fictionOrder;
+    const previous = state.sessions[slot];
     state.sessions[slot]=run;
-    arrangeFiction(previous);
-    persist();question();
+    arrangeChoices(previous);
+    question();
   }
   function retry(n){
     const old=state.sessions['retry'+n];
     if(old&&!old.done){
       const left=old.ids.filter(i=>!right(i,old.a[i]));
       if(left.join()===missed(n).join()&&left.some(i=>!filled(old.a,i))){
-        run=old;arrangeFiction();return jump(run.ids.findIndex(i=>!filled(run.a,i)));
+        run=old;arrangeChoices();return jump(run.ids.findIndex(i=>!filled(run.a,i)));
       }
     }
     start(n,'train',true);
   }
   function resume(n){
     run=state.sessions[n];
-    arrangeFiction();
+    arrangeChoices();
     if(run.done) result(); else question();
   }
   const passageIds=n=>ids(n).filter(i=>items[i].para!==undefined);
