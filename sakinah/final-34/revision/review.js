@@ -93,6 +93,7 @@ const finalRevision = (() => {
       <section class="panel fr-ready"><small dir="ltr" lang="en">${esc(s.short)}</small>
       <h2 lang="en" dir="ltr">${esc(s.title)}</h2>
       <p>في التدريب تثبت إجابتك بعد التحقق، وفي الاختبار تقدرين تغيّرينها قبل التسليم.</p>
+      ${n===fiction?'<p class="sm">يتغيّر ترتيب الأسئلة والخيارات في كل محاولة جديدة. عند المتابعة يبقى ترتيبك محفوظًا.</p>':''}
       ${resume}
       <div class="layer">${retryButton(n)}${state.best[n]!=null?'<span class="chip">أفضل نتيجة <bdi>'+state.best[n]+' / '+s.items.filter(q=>!personal(q)).length+'</bdi></span>':''}</div>
       ${s.quick?quick(s):''}
@@ -114,24 +115,30 @@ const finalRevision = (() => {
     return order;
   }
   const page82 = sheets.findIndex(s => s.file === 'page-82');
+  const fiction = sheets.findIndex(s => s.file === 'unit-3b');
   function questionOrder(list,previous){
-    // Shuffle only at the start. Stored IDs keep each answer, picture and recording together.
-    if (!list.some(i => items[i].sheet === page82)) return list;
+    // Move questions within their section, keeping stable IDs for grading and audio.
     const order = list.slice();
-    sheets[page82].sections.forEach((_,sec) => {
-      const group = list.filter(i => items[i].sheet === page82 && items[i].sec === sec);
-      if (group.length < 2) return;
-      const prior = previous?.ids.filter(i => group.includes(i)) || [];
-      const shuffled = shuffleCycle(prior.length === group.length ? prior : group);
-      group.forEach((id,j) => { order[list.indexOf(id)] = shuffled[j]; });
-    });
+    for (const n of [page82, fiction]) {
+      if (!list.some(i => items[i].sheet === n)) continue;
+      sheets[n].sections.forEach((_,sec) => {
+        const group = list.filter(i => items[i].sheet === n && items[i].sec === sec);
+        if (group.length < 2) return;
+        const prior = (previous || state.sessions[n])?.ids.filter(i => group.includes(i)) || [];
+        const shuffled = shuffleCycle(prior.length === group.length ? prior : group);
+        group.forEach((id,j) => { order[list.indexOf(id)] = shuffled[j]; });
+      });
+    }
     return order;
   }
   function questionNumber(i){
-    if (items[i].sheet !== page82) return items[i].n;
+    const {sheet,sec,n} = items[i];
+    if (sheet !== page82 && sheet !== fiction) return n;
     // Mistake reviews refer back to the numbers in the full attempt.
-    const full = run.retry ? state.sessions[page82] : run;
-    return full ? full.ids.indexOf(i) + 1 : items[i].n;
+    const full = run.retry ? state.sessions[sheet] : run;
+    if (!full) return n;
+    const list = sheet === fiction ? full.ids.filter(id => items[id].sec === sec) : full.ids;
+    return list.indexOf(i) + 1;
   }
   function applyOrder(i,order){
     items[i].choices = order.map(k => originals[i].choices[k]);
@@ -157,25 +164,38 @@ const finalRevision = (() => {
       applyOrder(i,orders[i]);
     });
   }
-  // Keep a single word/recording order across the whole exercise, even on retries.
-  function arrangeGroup(file,kind,orderKey,previous){
-    const n = sheets.findIndex(s => s.file === file);
-    if (n < 0) return;
-    const group = ids(n).filter(i => items[i].kind === kind);
-    if (!group.some(i => run.ids.includes(i))) return;
-    if (!run[orderKey]) {
-      let order = shuffleCycle(originals[group[0]].choices.map((_,j) => j));
-      // The inverse of a cycle of length > 2 is a different cycle.
-      if (order.join() === previous?.[orderKey]?.join()) {
+  // Share one order across each section and move the corresponding audio with it.
+  function arrangeGroup(n,kind,key,previous,fresh){
+    const group = run.ids.filter(i => items[i].sheet === n && items[i].kind === kind);
+    if (!group.length) return;
+    const choices = originals[group[0]].choices;
+    const original = choices.map((_,j) => j);
+    if (n === fiction && fresh) {
+      const base = previous?.[key] || original;
+      let order = shuffleCycle(base);
+      // Invert the cycle if the two shuffles would line up all the answers A–E.
+      if (choices.length > 2 && group.length === choices.length &&
+          group.every((i,j) => originals[i].answer === choices[order[j]])) {
+        order = base.map(k => base[order.indexOf(k)]);
+      }
+      run[key] = order;
+    } else if (n !== fiction && !run[key]) {
+      let order = shuffleCycle(original);
+      if (order.join() === previous?.[key]?.join()) {
         order = order.map((_,j) => order.indexOf(j));
       }
-      run[orderKey] = order;
+      run[key] = order;
     }
-    group.forEach(i => applyOrder(i,run[orderKey]));
+    // Older Fiction attempts saved only the matching order.
+    group.forEach(i => applyOrder(i,run[key] || original));
   }
-  function arrangeChoices(previous){
-    arrangeGroup('unit-3b','match','fictionOrder',previous);
-    arrangeGroup('have-you-ever','bank','everOrder',previous);
+  const ever = sheets.findIndex(s => s.file === 'have-you-ever');
+  function arrangeChoices(previous,fresh=false){
+    const prior = previous || (run.retry && state.sessions[fiction]);
+    arrangeGroup(fiction,'match','fictionOrder',prior,fresh);
+    arrangeGroup(fiction,'tf','truthOrder',prior,fresh);
+    arrangeGroup(fiction,'bank','bankOrder',prior,fresh);
+    arrangeGroup(ever,'bank','everOrder',previous,fresh);
     arrangePictures(previous);
     persist();
   }
@@ -186,7 +206,7 @@ const finalRevision = (() => {
     const previous = state.sessions[slot];
     run={n,mode:m,ids:questionOrder(list,previous),at:0,a:{},draft:{},flags:{},retry:redo,done:false};
     state.sessions[slot]=run;
-    arrangeChoices(previous);
+    arrangeChoices(previous,true);
     question();
   }
   function retry(n){
