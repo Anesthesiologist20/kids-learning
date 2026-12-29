@@ -3,6 +3,7 @@
 // IDs stay in worksheet order, including the three numbered sections of Unit 3B.
 const finalRevision = (() => {
   const sheets = finalWorksheets;
+  const originals = sheets.flatMap(sheet => sheet.items);
   const items = sheets.flatMap((sheet, index) => sheet.items.map(q => ({...q, sheet:index})));
   const key = "sakinah-final-34-teacher-v1";
   const all = items.map((_,i) => i);
@@ -103,43 +104,87 @@ const finalRevision = (() => {
   function reset(n){
     modal('محاولة جديدة','<p>ستبدئين هذه الورقة من جديد. تبقى أفضل نتيجة وأخطاؤك للمراجعة.</p>'+modes(n));
   }
+  // Sattolo's shuffle moves every item when there are at least two.
+  function shuffleCycle(source){
+    const order = source.slice();
+    for (let j = order.length - 1; j > 0; j--) {
+      const k = Math.floor(Math.random() * j);
+      [order[j], order[k]] = [order[k], order[j]];
+    }
+    return order;
+  }
+  const page82 = sheets.findIndex(s => s.file === 'page-82');
+  function questionOrder(list,previous){
+    // Shuffle only at the start. Stored IDs keep each answer, picture and recording together.
+    if (!list.some(i => items[i].sheet === page82)) return list;
+    const order = list.slice();
+    sheets[page82].sections.forEach((_,sec) => {
+      const group = list.filter(i => items[i].sheet === page82 && items[i].sec === sec);
+      if (group.length < 2) return;
+      const prior = previous?.ids.filter(i => group.includes(i)) || [];
+      const shuffled = shuffleCycle(prior.length === group.length ? prior : group);
+      group.forEach((id,j) => { order[list.indexOf(id)] = shuffled[j]; });
+    });
+    return order;
+  }
+  function questionNumber(i){
+    if (items[i].sheet !== page82) return items[i].n;
+    // Mistake reviews refer back to the numbers in the full attempt.
+    const full = run.retry ? state.sessions[page82] : run;
+    return full ? full.ids.indexOf(i) + 1 : items[i].n;
+  }
+  function applyOrder(i,order){
+    items[i].choices = order.map(k => originals[i].choices[k]);
+    items[i].optionsAudio = order.map(k => originals[i].optionsAudio[k]);
+  }
+  function arrangePictures(previous){
+    const pictures = run.ids.filter(i => items[i].sheet === page82 && items[i].kind === 'picture');
+    if (!pictures.length) return;
+    const orders = run.pictureOrders ??= {};
+    // All non-original arrangements of the three words. The picture's position
+    // must not give away its answer, even after the pictures have moved.
+    const permutations = [[0,2,1],[1,0,2],[1,2,0],[2,0,1],[2,1,0]];
+    pictures.forEach((i,j) => {
+      if (!orders[i]) {
+        const q = originals[i];
+        const correct = q.choices.indexOf(q.answer);
+        const last = previous?.pictureOrders?.[i];
+        const neighbor = orders[pictures[j-1]];
+        const pool = permutations.filter(p => p[j] !== correct &&
+          p.join() !== last?.join() && p.join() !== neighbor?.join());
+        orders[i] = pool[Math.floor(Math.random() * pool.length)];
+      }
+      applyOrder(i,orders[i]);
+    });
+  }
   // Keep a single word/recording order across the whole exercise, even on retries.
   function arrangeGroup(file,kind,orderKey,previous){
     const n = sheets.findIndex(s => s.file === file);
     if (n < 0) return;
     const group = ids(n).filter(i => items[i].kind === kind);
     if (!group.some(i => run.ids.includes(i))) return;
-    const originals = sheets[n].items.filter(q => q.kind === kind);
     if (!run[orderKey]) {
-      // Sattolo's shuffle moves every option away from its answer position.
-      let order = originals[0].choices.map((_,j) => j);
-      for (let j = order.length - 1; j > 0; j--) {
-        const k = Math.floor(Math.random() * j);
-        [order[j], order[k]] = [order[k], order[j]];
-      }
+      let order = shuffleCycle(originals[group[0]].choices.map((_,j) => j));
       // The inverse of a cycle of length > 2 is a different cycle.
       if (order.join() === previous?.[orderKey]?.join()) {
         order = order.map((_,j) => order.indexOf(j));
       }
       run[orderKey] = order;
     }
-    const order = run[orderKey];
-    group.forEach((i,j) => {
-      items[i].choices = order.map(k => originals[j].choices[k]);
-      items[i].optionsAudio = order.map(k => originals[j].optionsAudio[k]);
-    });
+    group.forEach(i => applyOrder(i,run[orderKey]));
   }
   function arrangeChoices(previous){
     arrangeGroup('unit-3b','match','fictionOrder',previous);
     arrangeGroup('have-you-ever','bank','everOrder',previous);
+    arrangePictures(previous);
     persist();
   }
   function start(n,m,redo=false){
     const list = redo?missed(n):ids(n);
     if(!list.length)return study(3);
-    run={n,mode:m,ids:list,at:0,a:{},draft:{},flags:{},retry:redo,done:false};
     const slot = redo?'retry'+n:n;
     const previous = state.sessions[slot];
+    run={n,mode:m,ids:questionOrder(list,previous),at:0,a:{},draft:{},flags:{},retry:redo,done:false};
     state.sessions[slot]=run;
     arrangeChoices(previous);
     question();
@@ -148,7 +193,8 @@ const finalRevision = (() => {
     const old=state.sessions['retry'+n];
     if(old&&!old.done){
       const left=old.ids.filter(i=>!right(i,old.a[i]));
-      if(left.join()===missed(n).join()&&left.some(i=>!filled(old.a,i))){
+      const pending = new Set(missed(n));
+      if(left.length===pending.size && left.every(i=>pending.has(i)) && left.some(i=>!filled(old.a,i))){
         run=old;arrangeChoices();return jump(run.ids.findIndex(i=>!filled(run.a,i)));
       }
     }
@@ -246,8 +292,9 @@ const finalRevision = (() => {
     const title=s.sections[q.sec].split('\n').map(esc).join('<br>');
     const canCheck=run.mode==='train'&&!show;
     const flag=run.done?'':button('flag()',icon('flag')+(run.flags[i]?' معلّمة':' علّميها'),run.flags[i]?'gold mini':'ghost mini','id="fr-flag"');
-    const prompt=q.kind==='picture'?`<div dir="ltr" lang="en"><b>${q.n}.</b></div><img class="fr-picture" src="revision/${q.img}" width="200" height="200" alt="Picture ${q.n}">`:
-      `<div class="fr-prompt" dir="ltr" lang="en">${q.para===undefined?q.n+'. ':''}${gap(q,filledBlank)}</div>`;
+    const number=questionNumber(i);
+    const prompt=q.kind==='picture'?`<div dir="ltr" lang="en"><b>${number}.</b></div><img class="fr-picture" src="revision/${q.img}" width="200" height="200" alt="Picture ${number}">`:
+      `<div class="fr-prompt" dir="ltr" lang="en">${q.para===undefined?number+'. ':''}${gap(q,filledBlank)}</div>`;
     const previous=q.kind==='personal'?(run.a[i-1]||run.draft[i-1]):'';
     const prior=previous?`<div class="fr-own" dir="ltr" lang="en">${esc(previous)}</div>`:'';
     const task=smallBank(q)?'اختاري الكلمة من الصندوق أو اكتبيها.':q.kind==='match'?'اختاري الحرف مع المعنى المناسب.':'';
@@ -334,13 +381,16 @@ const finalRevision = (() => {
         const answered=filled(run.a,i);
         const color=(hidden||personal(q))?(answered?'fr-saved':''):answered||run.done?(right(i,run.a[i])?'yes':'no'):'';
         return `<button class="tile ${color} ${i===current()?'current':''} ${run.flags[i]?'flag':''}"
-          onclick="finalRevision.jump(${j})">${ref(q)}</button>`;
+          onclick="finalRevision.jump(${j})">${ref(i)}</button>`;
       }).join('');
       return `<h3 lang="en" dir="ltr">${esc(sheets[n].short)}</h3><div class="map fr-map" dir="ltr">${cells}</div>`;
     }).join('');
     modal('خريطة الأسئلة',`<p class="sm">${hidden?'البنفسجي للإجابات المحفوظة.':'الأخضر صحيح، والوردي للمراجعة، والبنفسجي لإجابتك الشخصية.'} النجمة للسؤال المعلّم.</p>${grid}`);
   }
-  function ref(q){ return (q.sheet===2?letter(q.sec)+' · ':'')+q.n; }
+  function ref(i){
+    const q=items[i];
+    return (q.sheet===2?letter(q.sec)+' · ':'')+questionNumber(i);
+  }
   function submit(){
     const first=run.ids.findIndex(i=>!filled(run.a,i)),missing=run.ids.length-count(run);
     const unverified=run.mode==='train'&&run.ids.some(i=>filled(run.draft,i)&&!filled(run.a,i));
@@ -365,7 +415,7 @@ const finalRevision = (() => {
       const q=items[i],good=right(i,run.a[i]);
       if(!personal(q)&&good&&!run.flags[i])return '';
       const tag=!filled(run.a,i)?'متروك':personal(q)?'إجابة شخصية':good?'معلّم':'للمراجعة';
-      return `<div class="fr-line"><span><bdi>${esc(sheets[q.sheet].short)} · ${ref(q)}</bdi><br><small>${tag}</small></span>
+      return `<div class="fr-line"><span><bdi>${esc(sheets[q.sheet].short)} · ${ref(i)}</bdi><br><small>${tag}</small></span>
         ${button('jump('+j+')','راجعي السؤال','ghost mini')}</div>`;
     }).join('');
     paint('revision',head('نتيجة '+mode(run))+`<section class="panel score">
