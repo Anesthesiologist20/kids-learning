@@ -1,0 +1,247 @@
+<!doctype html>
+<html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>تجميعات كتبي | علوم رابع | سكينة</title>
+<link rel="manifest" href="/kids-learning/manifest.webmanifest">
+<style>
+:root{--ink:#20354e;--green:#087b70;--blue:#375da3;--paper:#fff;--bg:#f5f8fc;--line:#dbe4ec}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:clamp(16px,1.5vw,23px)/1.75 system-ui,"Segoe UI",sans-serif}main{max-width:970px;margin:auto;padding:16px}
+a{color:var(--blue)}header{padding:24px;background:linear-gradient(110deg,#dbf4ec,#e9eaff,#fff1cf);border:2px solid #a4d9c9;border-radius:22px;margin:16px 0}
+h1{font-size:clamp(26px,4vw,40px);margin:0;color:#195b56}h2{font-size:1.35em}p{margin:.4em 0}.small{font-size:.85em;color:#5d6c80}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(235px,1fr));gap:13px}
+.card,.panel{background:white;border:2px solid var(--line);padding:19px;border-radius:17px}.card{cursor:pointer;text-align:right;color:var(--ink);font:inherit}.card:hover,.card:focus-visible{border-color:var(--green)}
+button,.button{font:inherit;font-weight:750;border:2px solid #bed3df;border-radius:13px;padding:11px 15px;background:#fff;color:var(--ink);cursor:pointer;min-height:48px}
+button.primary{background:var(--green);border-color:var(--green);color:#fff}button:disabled{opacity:.48;cursor:default}
+button.selected{background:#d6eee7;border-color:var(--green)}button.good{background:#ddf6e8;border-color:#2e905f}button.bad{background:#fff0eb;border-color:#cf4a39}
+.choice{display:block;text-align:right;width:100%;margin:9px 0}.opts{margin:14px 0}#quiz{display:none}
+.toolbar,.actions{display:flex;gap:9px;flex-wrap:wrap;align-items:center;justify-content:space-between}.actions{margin-top:16px}
+progress{width:100%;height:16px;accent-color:var(--green)}.status{background:#eaf3f8;padding:10px;border-radius:10px;font-weight:750}
+input[type=text],select{width:100%;font:inherit;border:2px solid #bed1dc;border-radius:12px;padding:13px;margin:8px 0;background:white;color:#20354e}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:8px;align-items:center;margin:8px 0}.chip{margin:4px;background:#f0f4fa}.out{min-height:46px;background:#eef8f5;padding:9px;border:1px dashed #8bc4b1;border-radius:12px}
+#feedback{margin-top:12px;padding:13px;border-radius:12px;background:#eff5fd}#feedback[hidden]{display:none}
+#overview{display:none}#summary{display:none}.muted{color:#596a7c}.nav{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+@media(max-width:500px){main{padding:10px}.pair{grid-template-columns:1fr}header{padding:18px}.card,.panel{padding:14px}}
+</style></head><body><main>
+<div class="nav"><a href="../">↩ قسم سكينة</a><a href="../science-final-1448.html">مراجعة العلوم السابقة (مستقلة)</a></div>
+<header><h1>🔬 تجميعات الاختبار النهائي – كتبي</h1><p>علوم رابع ابتدائي · الفصل الأول ١٤٤٨هـ</p><p class="small">تدريب مستقل على نماذج التجميعات؛ لا يتغيّر أي درس قديم. الأسئلة موزّعة إلى نماذج قصيرة، بأنواعها الأصلية.</p></header>
+<section id="home"><h2>اختاري نموذج الاختبار</h2><div id="cards" class="grid"></div><p class="small">تُحفظ إجابات كل نموذج في هذا الجهاز. بعد التصحيح تظهر النتيجة والأخطاء، وتتغير أماكن الأسئلة والاختيارات في المحاولة الجديدة.</p></section>
+<section id="quiz"><div class="panel"><div class="toolbar"><b id="modelTitle"></b><span id="count"></span></div><progress id="bar" max="100" value="0"></progress><p id="kind" class="small"></p><h2 id="question"></h2><div id="answer"></div><p id="feedback" role="status" hidden></p><div class="actions"><button id="back">السابق</button><button id="check" class="primary">تثبيت الإجابة</button><button id="next">التالي</button></div><div class="actions"><button id="exit">العودة للنماذج</button><button id="finish">إنهاء النموذج وإظهار النتيجة</button></div></div></section>
+<section id="summary" class="panel"></section></main>
+<script>
+"use strict";
+const mc=(q,ans,...wrong)=>({type:"mc",q:q,ans:ans,opts:[ans,...wrong]});
+const tf=(q,ans)=>({type:"tf",q:q,ans:ans?"صح":"خطأ",opts:["صح","خطأ"]});
+const fill=(q,ans)=>({type:"fill",q:q,ans:ans});
+const match=(q,pairs)=>({type:"match",q:q,pairs:pairs});
+const order=(q,items)=>({type:"order",q:q,items:items});
+const classify=(q,item,ans)=>mc(q+" «"+item+"»",ans,"معدٍ","غير معدٍ");
+const models=[
+{name:"النموذج الأول",source:"الأسئلة الأصلية: الصفحات ٧–٩",q:[
+mc("تتكون الأعضاء من ....","الأنسجة","الخلايا","الأجهزة","العظام"),
+mc("المجموعة الكبرى التي تضم أكبر عدد من المخلوقات الحية هي ....","المملكة","النوع","الطائفة","الرتبة"),
+mc("تشارك سلسلتان غذائيتان أو أكثر لتكوّن ....","شبكة غذائية","نظامًا بيئيًا","هرمًا","محللات"),
+mc("من الثدييات ....","الجمل","النعامة","الضفدع","الفراشة"),
+mc("يتكون الجهاز العصبي من عضو أساسي هو ....","الدماغ","القلب","الكبد","المعدة"),
+mc("من الأنظمة البيئية المائية ....","البحيرة","الصحراء","الجبل","الغابة"),
+mc("صراع بين المخلوقات الحية على الطعام والماء هو ....","التنافس","التكاثر","التكيف","الانقراض"),
+mc("اختفاء أو عدم وجود أفراد النوع كلها يسمى ....","الانقراض","التنافس","التلوث","التكاثر"),
+mc("مخلوقات حية تقوم بتحليل بقايا المخلوقات بعد موتها ....","المحللات","المنتجات","المستهلكات","المفترسات"),
+mc("يتم إخراج الفضلات في الجسم عن طريق الجهاز ....","الإخراجي","الهضمي","العصبي","العضلي"),
+mc("تنتقل الخلايا من الجسم المصاب إلى الجسم السليم بواسطة ....","البعوض","العضلات","الدماغ","العظام"),
+mc("تساعد الجسم على النمو وتعويض الخلايا التالفة فيه ....","البروتينات","الدهون","الأملاح المعدنية","الماء"),
+mc("التركيب الذي يسمح بنقل المواد عبر الخلية النباتية والحيوانية هو ....","الغشاء الخلوي","الجدار الخلوي","الفجوة","البلاستيدات"),
+mc("الخلايا التي تساعد الجسم في الدفاع عن نفسه ....","خلايا الدم البيضاء","خلايا الدم الحمراء","الخلايا العصبية","الصفائح الدموية"),
+mc("ما أصغر وحدة بنائية في جسم المخلوق الحي؟","الخلية","العضو","النسيج","الجهاز"),
+tf("الوراثة انتقال الصفات الوراثية من الآباء إلى الأبناء.",true),
+tf("الموطن المكان الذي تعيش فيه الأحياء في البيئة.",true),
+tf("المرض حالة غير طبيعية تؤثر في جسم المخلوق الحي.",true),
+tf("يشكل الماء ثلثي جسم الإنسان تقريبًا.",true),
+tf("المستهلكات هي التي تستطيع صنع غذائها بنفسها.",false),
+tf("الخلية أصغر تركيب في جسم المخلوق الحي.",true),
+tf("جميع المخلوقات الحية تنتج أفرادًا جديدة بالتكاثر.",true),
+tf("الجهاز الهضمي هو الذي ينقل رسائل الجسم.",false),
+tf("درجة حرارة الجسم الطبيعي ٢٩ درجة مئوية.",false),
+tf("ممارسة الرياضة من العادات غير الصحية.",false),
+match("صلي الأجهزة بوظائفها:",[["الجهاز العصبي","ينظم ويتحكم في الجسم والإحساس"],["الجهاز التنفسي","يساعد على نقل الأكسجين إلى الدم"],["الجهاز الهضمي","يساعد على تفكيك الطعام وتحليله"],["الجهاز الإخراجي","يخلّص الجسم من الفضلات"],["الجهاز الهيكلي","يدعم الجسم ويحمي الأعضاء الداخلية"]]),
+fill("لها هيكل داعم خارجي يحمي أجسامها: ____","المفصليات"),
+fill("استجابة المخلوق الحي للتغيرات في نظامه البيئي: ____","المواءمة"),
+fill("المكان الذي يعيش فيه المخلوق الحي ويحصل على غذائه فيه: ____","الموطن"),
+fill("يساعد على حركة الجسم ويتكون من العضلات: ____","الجهاز العضلي"),
+fill("حالة غير طبيعية تؤثر في جسم المخلوق الحي: ____","العدوى"),
+order("رتّبي مستويات التنظيم في المخلوقات الحية:",["الخلية","النسيج","العضو","الجهاز"])
+]},
+{name:"النموذج الثاني",source:"الأسئلة الأصلية: الصفحات ١٥–١٧",q:[
+mc("تنتقل الخلايا من الجسم المصاب إلى الجسم السليم عن طريق ....","البعوض","النفط","الخلايا","الخشب"),
+mc("المجموعة الكبرى التي تضم أكبر عدد من المخلوقات الحية ....","المملكة","النوع","الطائفة","الرتبة"),
+mc("تتشابك سلسلتان غذائيتان أو أكثر لتكون ....","شبكة غذائية","نظامًا بيئيًا","هرمًا","محلات"),
+mc("من الثدييات رغم أنه يطير ....","الخفاش","الأسد","الغزال","الضفدع"),
+mc("يتكون الجهاز العصبي من عضو أساسي هو ....","الدماغ","القلب","الكبد","المعدة"),
+mc("عند تناول كمية متنوعة ومناسبة من الأطعمة يصبح الغذاء ....","متوازنًا","ناقصًا","محدّدًا","قليلًا"),
+mc("صراع بين المخلوقات الحية على الطعام والماء ....","التنافس","الموطن","البيئة","الإنتاج"),
+mc("اختفاء أو عدم وجود أفراد النوع يسمى ....","الانقراض","التنافس","مفترسات","عوامل حيوية"),
+mc("الرشح والحصبة والزكام وكورونا المستجد أمراض تسببها ....","الفيروسات","الفطريات","البكتيريا","الطلائعيات"),
+mc("يتم إخراج الفضلات في الجسم عن طريق الجهاز ....","الإخراجي","العصبي","التنفسي","العضلي"),
+tf("قسم العلماء المخلوقات الحية إلى خمس ممالك.",false),
+tf("الثدييات والطيور من الحيوانات متغيرة درجة الحرارة.",false),
+tf("من العادات الصحية السليمة الإكثار من تناول السكريات.",false),
+tf("جذع الشجرة يعتبر نظامًا بيئيًا.",true),
+tf("القلب هو العضو الرئيسي في الجهاز الدوراني.",true),
+tf("الحشرات تنتمي إلى المفصليات.",true),
+tf("تجد السلسلة الغذائية عادة بالمنتجات.",true),
+tf("تعتبر الكربوهيدرات هي مصدر الطاقة الرئيسي في الجسم.",true),
+tf("مجموعة الأعضاء تكون الجهاز الحيوي.",true),
+tf("الصفة المكتسبة هي سلوك أو مهارة قد يكتسبها الإنسان بالتعلم والتدريب.",true),
+classify("صنفي المرض إلى معدٍ أو غير معدٍ:","الإنفلونزا","معدٍ"),
+classify("صنفي المرض إلى معدٍ أو غير معدٍ:","السمنة","غير معدٍ"),
+classify("صنفي المرض إلى معدٍ أو غير معدٍ:","كوفيد-١٩","معدٍ"),
+classify("صنفي المرض إلى معدٍ أو غير معدٍ:","السكري","غير معدٍ"),
+match("صلي المصطلح بتعريفه:",[["الصفات","خصائص المخلوقات الحية"],["التطور","تغير المخلوقات الحية عبر الزمن"],["الخلية","أصغر وحدة بنائية للمخلوق الحي"],["التلوث","إضافة أشياء ضارة إلى البيئة"],["المستهلك","مخلوق يعتمد على غيره في الغذاء"]]),
+order("رتبي السلسلة الغذائية من المنتج إلى المستهلك الأخير:",["نبات شوكي","يرقة","سرعوف","سحلية","بومة"])
+]},
+{name:"النموذج الثالث",source:"الأسئلة الأصلية: الصفحات ٢٦–٢٨",q:[
+mc("أي مما يأتي يوجد في خلايا جسمك؟","سيتوبلازم","جدار خلوي","كلوروفيل","بلاستيدات خضراء"),
+mc("أي مما يلي هو اسم أصغر مجموعة يمكن أن يصنف ضمنها المخلوق الحي؟","النوع","الجنس","الفصيلة","الرتبة"),
+mc("أي الحيوانات التالية من اللافقاريات؟","الروبيان","النسر","السمكة","الثعبان"),
+mc("العضو المسؤول عن عملية التنفس لدى الضفدع أو الإنسان ....","الجلد","العظام","القلب","العضلات"),
+mc("من الجماعات التي تعيش في النظام البيئي تكون ....","المجتمع الحيوي","الموطن","العوامل اللاحيوية","العلاقات"),
+mc("ما الخلايا التي تساعد الجسم في مقاومة مسببات الأمراض؟","خلايا الدم البيضاء","خلايا الدم الحمراء","الصفائح الدموية","الخلايا العصبية"),
+mc("يعد الحيوان الذي يظهر في الصورة ....","مستهلكًا","منتجًا","محللًا","نباتًا"),
+mc("المشروب الذي تنصح بتناوله ليمد الجسم بالكالسيوم هو ....","الحليب","القهوة","المشروب الغازي","الشاي"),
+mc("تنتمي الرخويات والمفصليات إلى مملكة الحيوانات الخاصة التي تشترك في أنها ....","ليس لها عمود فقري","لها عمود فقري","لها هيكل عظمي داخلي","تطير دائمًا"),
+mc("حالة غير طبيعية تؤثر على جسم المخلوق الحي وتؤدي إلى ضرر في وظائفه ....","المرض","النوم","النمو","التكاثر"),
+fill("ينقل الرسائل والإشارات إلى أجهزة الجسم الأخرى: ____","الجهاز العصبي"),
+fill("عند تناول كمية متنوعة ومناسبة من الأطعمة يوميًا، فإن الغذاء يصبح: ____","متوازنًا"),
+fill("بينما تتركب خلايا من خلايا متشابهة غذاء أو أكثر تسمى: ____","الشبكة الغذائية"),
+fill("هي العلاقة التي يستفيد فيها مخلوق حي بينما يتضرر الآخر: ____","التطفل"),
+fill("إذا كان أحد الحيوانات له عمود فقري فإنه يصنف ضمن: ____","الفقاريات"),
+fill("تنتقل معظم الأمراض المعدية عن طريق مخلوقات حية: ____","نعم"),
+fill("هو المصطلح المناسب لوصف الصحراء بالنسبة للجمل: ____","الموطن"),
+fill("يتحرك المخلوق الحي للتكيف والتسبب في المرض: ____","الفيروسات"),
+tf("في السلسلة الغذائية عشب ← أرنب ← ثعلب، يعد الأرنب من المنتجات.",false),
+tf("بناء على خريطة المناطق الحيوية، فإن الصحراء تتميز بندرة الأمطار وقلة النباتات.",true),
+tf("الجهاز الهضمي مسؤول عن تزويد الجسم بالأكسجين.",false),
+tf("الوجبة التي تحتوي على خضروات وفواكه متنوعة هي الأكثر صحة وتوازنًا.",true),
+tf("عندما يتجمع مجموعة من الخلايا المتشابهة تؤدي وظيفة معينة فإنها تكون نسيجًا.",true),
+tf("من فوائد المشروبات الغازية المحافظة على ثبات درجة حرارة الجسم.",false),
+tf("حماية نوع مهدد بالانقراض تسهم في الحفاظ على التنوع الحيوي والتوازن البيئي.",true),
+tf("يعد العديد من المعدات التي تدخل في تركيب الجسم وينتمي إلى مجموعة الأملاح المعدنية.",true),
+match("صلي الوصف المناسب بالصورة الدالة عليه:",[["الجهاز الهضمي","طعام"],["طرق انتقال العدوى","طعام ملوث"],["ثدييات تضع البيض","خلد الماء"],["نظام بيئي","بركة فيها مخلوقات حية"],["من اللافقاريات","سرطان البحر"]])
+]},
+{name:"النموذج الرابع",source:"الأسئلة الأصلية: الصفحات ٣٤–٣٦",q:[
+tf("قسم العلماء المخلوقات الحية إلى ست ممالك.",true),
+tf("الثدييات والطيور من الحيوانات ثابتة درجة الحرارة.",true),
+tf("جذع الشجرة يعتبر نظامًا بيئيًا.",true),
+tf("القلب هو العضو الرئيسي في الجهاز الدوراني.",true),
+tf("الحراشف تغطي أجسام الطيور.",false),
+tf("تبدأ السلسلة الغذائية عادة بالمستهلكات.",false),
+tf("يعمل الجهاز الهضمي على تفكيك الطعام وتحليله.",true),
+tf("الحشرات لها هيكل خارجي صلب يحمي أجسامها.",true),
+tf("مجموعة الأعضاء تكون الجهاز الحيوي.",true),
+tf("الصفة الموروثة هي سلوك أو مهارة يكتسبها الإنسان بالتعلم والتدريب.",false),
+fill("قدرة المخلوق الحي على الاستجابة للتغيرات في بيئته: ____","المواءمة"),
+fill("انتقال الصفات الوراثية من الآباء إلى الأبناء: ____","الوراثة"),
+fill("مكان يعيش فيه المخلوق الحي: ____","الموطن"),
+fill("إضافة أشياء ضارة للبيئة: ____","التلوث"),
+match("صلي المصطلحات بما يناسبها:",[["الجهاز العصبي","يتحكم في أنشطة الجسم"],["البرمائيات","تقضي معظم حياتها بين الماء واليابسة"],["الصفة","خصائص المخلوقات الحية"],["المستهلكات","مخلوقات تحصل على الغذاء من غيرها"],["الفطريات","تتكاثر بطرق منها الأبواغ"]]),
+mc("تتكون الأعضاء من ....","الأنسجة","الخلايا","الأجهزة","العظام"),
+mc("المجموعة الكبرى التي تضم أكبر عدد من المخلوقات الحية ....","المملكة","النوع","الطائفة","الرتبة"),
+mc("تتشابك سلسلتان غذائيتان أو أكثر فتكون ....","شبكة غذائية","نظامًا بيئيًا","هرمًا","محلات"),
+mc("من الثدييات رغم أنه يطير ....","الخفاش","الأسد","الغزال","الضفدع"),
+mc("يتكون الجهاز العصبي من عضو أساسي هو ....","الدماغ","القلب","الكبد","المعدة"),
+mc("من الأنظمة البيئية المائية ....","البحيرة","الصحراء","الجبل","الغابة"),
+mc("صراع بين المخلوقات الحية على الطعام والماء ....","التنافس","الموطن","البيئة","الإنتاج"),
+mc("اختفاء أو عدم وجود أفراد النوع يسمى ....","الانقراض","التنافس","مفترسات","عوامل حيوية"),
+mc("مخلوقات حية تقوم بتحليل بقايا المخلوقات بعد موتها ....","المحللات","المنتجات","المستهلكات","المفترسات"),
+mc("يتم إخراج الفضلات في الجسم عن طريق الجهاز ....","الإخراجي","العصبي","التنفسي","العضلي"),
+order("اكتبي مستويات التنظيم في المخلوقات الحية بالترتيب:",["خلية","نسيج","عضو","جهاز"])
+]},
+{name:"النموذج الخامس",source:"الأسئلة الأصلية: الصفحات ٤٢–٤٧",q:[
+fill("اكتبي المصطلح العلمي: جماعة مخلوقات من النوع نفسه تعيش في مكان محدد: ____","الجماعة الحيوية"),
+fill("اكتبي المصطلح العلمي: مخلوقات حية تقوم بتحليل بقايا المخلوقات بعد موتها: ____","المحللات"),
+fill("اكتبي المصطلح العلمي: ينقل الأوامر والرسائل إلى الجسم: ____","الجهاز العصبي"),
+fill("اكتبي المصطلح العلمي: تموت جميع أفراد أحد الأنواع: ____","الانقراض"),
+fill("اكتبي المصطلح العلمي: سلسلة غذائية تتشابك مع أخرى: ____","شبكة غذائية"),
+tf("الخلية أصغر تركيب يمكن أن تبنى منه المخلوقات الحية.",true),
+tf("توجد الكروموسومات والخلايا الحيوانية في أغلب المخلوقات الحية.",true),
+tf("المملكة أصغر مجموعات التصنيف.",false),
+tf("وجود شبكة من الأعصاب والعضلات ينتج عنه استجابة.",true),
+tf("تحصل النباتات على الطاقة من ضوء الشمس.",true),
+tf("الحشرات لها هيكل خارجي يحمي أجسامها.",true),
+tf("الحيوانات ثابتة درجة الحرارة تحافظ على ثبات حرارة أجسامها.",true),
+tf("الحفاظ على الموطن يساعد في الحفاظ على التنوع الحيوي.",true),
+tf("المستهلكات تصنع غذاءها بنفسها.",false),
+tf("بعض العلاقات بين الكائنات الحية تفيد أحدها وتضر الآخر.",true),
+mc("لا تحتوي على الكلوروفيل ....","الخلية الحيوانية","الخلية النباتية","البلاستيدات الخضراء","نبات أخضر"),
+mc("الذي ينقل الصفات الوراثية من الآباء للأبناء يسمى ....","الوراثة","الانقراض","الموطن","العدوى"),
+mc("أي المجموعات تضم كائنات تصنع غذاءها بنفسها؟","المنتجات","المستهلكات","المحللات","الفقاريات"),
+mc("ما أكبر مجموعات التصنيف؟","المملكة","النوع","الجنس","الفصيلة"),
+mc("الجهاز الذي ينقل الرسائل والإشارات من الدماغ ....","العصبي","الهضمي","الدوراني","الإخراجي"),
+mc("أي المجموعات التالية من الفقاريات؟","الطيور","الحشرات","الرخويات","الديدان"),
+mc("ماذا نسمّي عملية اختفاء نوع من الكائنات الحية؟","الانقراض","التكاثر","التنفس","النمو"),
+mc("أي مما يلي يحدث عند تداخل سلسلتين غذائيتين؟","شبكة غذائية","خلية","عضو","جهاز"),
+mc("أي من التالي يمد الجسم بالطاقة ويساعده على أداء أنشطته؟","الغذاء","الضوء فقط","الهواء فقط","الوراثة"),
+mc("ما وظيفة الجهاز الإخراجي؟","إخراج الفضلات","هضم الطعام","نقل الأوامر","تنظيم ضربات القلب"),
+order("رتبي مستويات التنظيم:",["الخلية","النسيج","العضو","الجهاز"]),
+match("صلي مصطلح كل مستوى بتعريفه:",[["الخلية","أصغر وحدة بنائية"],["النسيج","خلايا متشابهة"],["العضو","مجموعة أنسجة"],["الجهاز","مجموعة أعضاء"]])
+]},
+{name:"النموذج السادس",source:"الأسئلة الأصلية: الصفحات ٤٩–٦٣",q:[
+mc("العضو الذي يتحكم في الجسم هو ....","الدماغ","القلب","الرئة","المعدة"),
+mc("أي مجموعات التصنيف أكبر؟","المملكة","النوع","الجنس","العائلة"),
+mc("أصغر مستوى في مستويات التنظيم هو ....","الخلية","النسيج","الجهاز","العضو"),
+mc("مرض معدٍ تسببه الفيروسات ....","الإنفلونزا","السكري","السمنة","ارتفاع ضغط الدم"),
+mc("تنتقل الصفات من الآباء إلى الأبناء بواسطة ....","الوراثة","الموطن","الانقراض","التكيّف"),
+mc("حالة غير طبيعية تؤثر على جسم المخلوق الحي هي ....","المرض","النمو","الموطن","الغذاء"),
+mc("من الحيوانات التي لها عمود فقري ....","السمكة","العنكبوت","الديدان","الروبيان"),
+mc("مخلوقات تصنع غذاءها بنفسها ....","المنتجات","المستهلكات","المحللات","المفترسات"),
+mc("أي جهاز يساعد على نقل الأكسجين إلى الدم؟","الجهاز التنفسي","الجهاز العصبي","الجهاز الإخراجي","الجهاز الهضمي"),
+mc("ما الذي يساعد على التخلص من الفضلات؟","الجهاز الإخراجي","الجهاز الهضمي","الجهاز العصبي","الجهاز الهيكلي"),
+tf("جسم المخلوق الحي يتكون من خلايا.",true),
+tf("العظام جزء من الجهاز الهيكلي.",true),
+tf("كل الحيوانات تضع البيض.",false),
+tf("الموطن هو المكان الذي يعيش فيه المخلوق الحي.",true),
+tf("الخلايا تقوم بوظائف محددة داخل الجسم.",true),
+tf("حماية المخلوقات من الانقراض تساعد في حفظ التوازن البيئي.",true),
+tf("الأمراض المعدية تنتقل من مخلوق حي إلى آخر.",true),
+tf("الأسماك من الحيوانات اللافقارية.",false),
+tf("جميع الكائنات الحية تعتمد على ضوء الشمس بشكل مباشر في الغذاء.",false),
+tf("المحللات تساعد على تفكيك بقايا المخلوقات الميتة.",true),
+fill("أكملي: يتكون الجهاز العصبي من الدماغ والحبل الشوكي و____","الأعصاب"),
+fill("أكملي: تتكون الأعضاء من مجموعة من ____","الأنسجة"),
+fill("أكملي: أصغر مجموعة في التصنيف هي ____","النوع"),
+fill("أكملي: المرض الذي ينتقل من مخلوق حي إلى آخر يسمى ____","المرض المعدي"),
+fill("أكملي: الحيوانات التي لها عمود فقري تسمى ____","الفقاريات"),
+match("صلي المجموعات بما يناسبها:",[["المفصليات","حيوانات لها هيكل خارجي"],["الفقاريات","حيوانات لها عمود فقري"],["المنتجات","تصنع غذاءها بنفسها"],["المستهلكات","تتغذى على غيرها"],["المحللات","تفكك بقايا المخلوقات الميتة"]]),
+order("رتبي السلسلة الغذائية:",["العشب","الجراد","السحلية","الصقر"])
+]}];
+const $=id=>document.getElementById(id);
+const key="sakinah-kotbi-1448-v1";
+const safe=(s)=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const shuffled=(a)=>{let v=a.slice();for(let i=v.length-1;i>0;i--){let j=Math.floor(Math.random()*(i+1));[v[i],v[j]]=[v[j],v[i]]}return v};
+const norm=s=>String(s||"").trim().replace(/[\u064B-\u065F\u0670]/g,"").replace(/[أإآ]/g,"ا").replace(/ة/g,"ه").replace(/ى/g,"ي").replace(/ـ/g,"").replace(/\s+/g," ").replace(/[.,،]/g,"");
+let all={};try{all=JSON.parse(localStorage.getItem(key)||"{}")}catch{}
+let model=-1,state=null;
+function persist(){if(model>=0){all[model]=state;try{localStorage.setItem(key,JSON.stringify(all))}catch{}}}
+function show(section){["home","quiz","summary"].forEach(id=>$(id).style.display=id===section?"block":"none")}
+function cards(){$("cards").innerHTML=models.map((m,i)=>{let s=all[i],done=s&&s.done;let n=m.q.length;return '<button class="card" onclick="start('+i+')"><b>🧪 '+m.name+'</b><p class="small">'+safe(m.source)+'</p><p>'+n+' مهمة تفاعلية · '+(done?'النتيجة محفوظة: '+s.correct+'/'+n:s?'متابعة المحاولة':'لم يبدأ')+'</p><span style="color:#087b70;font-weight:850">ابدئي ←</span></button>'}).join("")}
+function start(i,newAttempt=false){model=i;state=(!newAttempt&&all[i])?all[i]:{ids:shuffled(models[i].q.map((_,ix)=>ix)),at:0,answers:{},locks:{},choices:{},done:false,correct:0};persist();if(state.done)showSummary();else{show("quiz");render()}}
+function current(){return models[model].q[state.ids[state.at]]}
+function qid(){return String(state.ids[state.at])}
+function chosenOptions(q,id){if(!state.choices[id]){state.choices[id]=shuffled(q.opts||q.pairs.map(p=>p[1]));persist()}return state.choices[id]}
+function valid(q,v){if(v==null||v==="")return false;if(q.type==="order")return Array.isArray(v)&&v.length===q.items.length;if(q.type==="match")return typeof v==="object"&&q.pairs.every((_,j)=>Boolean(v[j]));return true}
+function right(q,v){if(q.type==="mc"||q.type==="tf")return v===q.ans;if(q.type==="fill")return norm(v)===norm(q.ans);if(q.type==="order")return q.items.every((x,j)=>x===v[j]);if(q.type==="match")return q.pairs.every((x,j)=>x[1]===v[j]);return false}
+function expected(q){if(q.type==="order")return q.items.join(" ← ");if(q.type==="match")return q.pairs.map(p=>p.join(" ← ")).join("؛ ");return q.ans}
+function render(){let q=current(),id=qid(),answer=state.answers[id],locked=!!state.locks[id];$("modelTitle").textContent=models[model].name;$("count").textContent=(state.at+1)+" / "+state.ids.length;$("bar").value=(state.at+1)/state.ids.length*100;
+$("kind").textContent={mc:"اختاري الإجابة الصحيحة",tf:"صح أم خطأ",fill:"أكملي الفراغ",match:"صلي بين العمودين",order:"رتّبي العناصر"}[q.type];$("question").textContent=q.q;
+let el=$("answer");el.innerHTML="";
+if(q.type==="mc"||q.type==="tf"){chosenOptions(q,id).forEach(choice=>{let b=document.createElement("button");b.className="choice"+(answer===choice?" selected":"");b.textContent=choice;b.disabled=locked;b.onclick=()=>{state.answers[id]=choice;persist();render()};el.append(b)})}
+if(q.type==="fill"){let input=document.createElement("input");input.type="text";input.placeholder="اكتبي الإجابة هنا";input.value=answer||"";input.disabled=locked;input.oninput=()=>{state.answers[id]=input.value;persist()};el.append(input)}
+if(q.type==="match"){let opts=chosenOptions(q,id);q.pairs.forEach((pair,j)=>{let row=document.createElement("div");row.className="pair";let label=document.createElement("strong");label.textContent=pair[0];let sel=document.createElement("select");sel.disabled=locked;sel.innerHTML='<option value="">اختاري المطابقة</option>'+opts.map(x=>'<option value="'+safe(x)+'">'+safe(x)+'</option>').join("");sel.value=(answer||{})[j]||"";sel.onchange=()=>{state.answers[id]=Object.assign({},state.answers[id]||{},{[j]:sel.value});persist()};row.append(label,sel);el.append(row)})}
+if(q.type==="order"){if(!state.choices[id])state.choices[id]=shuffled(q.items);let cur=Array.isArray(answer)?answer:[];let p=document.createElement("p");p.className="out";p.textContent=cur.length?cur.join(" ← "):"اضغطي العناصر بالترتيب الصحيح";el.append(p);shuffled(state.choices[id].filter(x=>!cur.includes(x))).forEach(t=>{let b=document.createElement("button");b.className="chip";b.textContent=t;b.disabled=locked;b.onclick=()=>{state.answers[id]=[...cur,t];persist();render()};el.append(b)});if(!locked){let reset=document.createElement("button");reset.textContent="إعادة ترتيب";reset.onclick=()=>{state.answers[id]=[];persist();render()};el.append(reset)}}
+$("feedback").hidden=!locked;if(locked){let ok=right(q,state.answers[id]);$("feedback").textContent=ok?"✓ إجابة صحيحة":"✕ الإجابة الصحيحة: "+expected(q);$("feedback").style.background=ok?"#ddf5e9":"#fff0ea"}
+$("check").disabled=locked;$("next").disabled=state.at===state.ids.length-1;$("back").disabled=state.at===0;
+$("finish").disabled=Object.keys(state.locks).length!==state.ids.length}
+function check(){let q=current(),id=qid();if(!valid(q,state.answers[id])){alert("أجيبي عن السؤال أولًا");return}state.locks[id]=true;persist();render()}
+function next(n){state.at=Math.max(0,Math.min(state.ids.length-1,state.at+n));persist();render();window.scrollTo({top:0,behavior:"smooth"})}
+function finish(){if(Object.keys(state.locks).length!==state.ids.length){alert("ثبّتي جميع الإجابات أولًا");return}state.correct=state.ids.reduce((n,j)=>n+(right(models[model].q[j],state.answers[j])?1:0),0);state.done=true;persist();showSummary()}
+function showSummary(){show("summary");let m=models[model],bad=state.ids.filter(j=>!right(m.q[j],state.answers[j]));$("summary").innerHTML='<h2>'+safe(m.name)+' — النتيجة</h2><h1>'+state.correct+' / '+state.ids.length+'</h1><p>النسبة: '+Math.round(100*state.correct/state.ids.length)+'٪</p><h2>مراجعة الأخطاء ('+bad.length+')</h2>'+(bad.length?bad.map(j=>'<div class="panel" style="margin:9px 0"><b>'+safe(m.q[j].q)+'</b><p class="small">الصحيح: '+safe(expected(m.q[j]))+'</p></div>').join(""):'<p>أحسنتِ، لا توجد أخطاء.</p>')+'<div class="actions"><button id="retry" class="primary">محاولة جديدة بترتيب مختلف</button><button id="goHome">العودة إلى النماذج</button></div>';$("retry").onclick=()=>start(model,true);$("goHome").onclick=home}
+function home(){model=-1;cards();show("home")}
+$("check").onclick=check;$("back").onclick=()=>next(-1);$("next").onclick=()=>next(1);$("finish").onclick=finish;$("exit").onclick=home;cards();show("home");
+</script></body></html>
