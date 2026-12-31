@@ -364,7 +364,7 @@ function renderInputs(i){
   return art+'<div class="alts '+cls+'">'+r.order[i].map((x,j)=>{
    let selected=x===value,show=fixed&&!isTest(current)
    let color=show&&x===a?'success':show&&selected?'fail':selected?'picked':''
-   return '<button class="choice '+color+'" onclick="choose('+j+')" aria-pressed="'+selected+'" '+(fixed?'disabled':'')+'><span class="letter">'+(show&&x===a?I('ok'):selected?(show?I('x'):I('ok')):'أبجده'[j])+'</span><span class="answer">'+answer(x)+'</span></button>'
+   return '<button class="choice '+color+'" onclick="choose('+j+')" aria-pressed="'+selected+'" '+(fixed?'disabled':'')+'><span class="letter">'+(show&&x===a?I('ok'):selected?(show?I('x'):I('ok')):'أبجدهوز'[j])+'</span><span class="answer">'+answer(x)+'</span></button>'
   }).join('')+'</div>'
  }
  if(v?.[0]==='rank'){
