@@ -4,7 +4,8 @@ const app=$('app'),modal=$('modal')
 const ar=x=>String(x).replace(/[0-9]/g,c=>'٠١٢٣٤٥٦٧٨٩'[Number(c)])
 const digits=x=>String(x).replace(/[٠-٩۰-۹]/g,d=>d.charCodeAt(0)&15).replace(/\D/g,'').slice(0,12)
 const esc=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;')
-const math=s=>'<bdi class="expr '+(String(s).length<11?'compact':'')+'" dir="ltr">'+ar(esc(s)).replace(/_(.)_/g,'<u>$1</u>')+'</bdi>'
+const expression=s=>'<bdi class="expr '+(String(s).length<11?'compact':'')+'" dir="ltr">'+ar(esc(s)).replace(/_(.)_/g,'<u>$1</u>')+'</bdi>'
+const math=s=>/^\d+(?:\s*،\s*\d+)+$/.test(s)?orderedNumbers(s.split(/\s*،\s*/)):expression(s)
 const fmt=x=>String(x).split(/(\[[^\]]+\])/).map((s,i)=>i%2?math(s.slice(1,-1)):ar(esc(s))).join('')
 const icons={
  back:'M4 12H20M13 5L20 12L13 19',next:'M20 12H4M11 5L4 12L11 19',
@@ -30,6 +31,47 @@ function flower(k,bloom=true){
  for(let j=0;j<ang;j++) petals+='<ellipse cx="50" cy="17" rx="'+[11.8,15,7.7][id]+'" ry="19" transform="rotate('+(j*360/ang)+' 50 33)" fill="url(#'+u+')" stroke="var(--rim)" stroke-width=".65"/>'
  return '<svg class="flower '+colors[id]+'" viewBox="0 0 100 105" aria-hidden="true"><defs><linearGradient id="'+u+'" x1=".1" y1="0" x2=".7" y2=".9"><stop stop-color="var(--rim)"/><stop offset=".54" stop-color="var(--petal)"/><stop offset="1" stop-color="var(--shade)"/></linearGradient><linearGradient id="'+u+'g" x1="0" x2="1" y1="0" y2="1"><stop stop-color="#a4dc94"/><stop offset="1" stop-color="#228971"/></linearGradient><radialGradient id="'+u+'y" cx=".34" cy=".22" r=".8"><stop stop-color="#fff8b0"/><stop offset=".52" stop-color="#ffcf53"/><stop offset="1" stop-color="#f69728"/></radialGradient></defs><ellipse cx="50" cy="99" rx="31" ry="4" fill="#805470" opacity=".12"/><path d="M50 92Q46 70 50 42" fill="none" stroke="#429574" stroke-width="6"/><path d="M48 80Q21 80 16 55Q40 54 48 80M51 87Q53 63 84 61Q79 87 51 87" fill="url(#'+u+'g)"/><path d="M23 61L44 77M57 81L76 68" stroke="#428b68" stroke-linecap="round" stroke-width="1.7" opacity=".7"/><path d="M30 77H70L65 96Q50 102 35 96Z" fill="url(#'+u+')"/><rect x="27" y="73" width="46" height="9" rx="4.5" fill="var(--rim)"/><g '+(bloom?'':'transform="translate(25 23) scale(.5)"')+'>'+petals+'<circle cx="50" cy="33" r="14" fill="url(#'+u+'y)"/><ellipse cx="46" cy="27" rx="4" ry="2.4" fill="#fff7c6" opacity=".8"/></g></svg>'
 }
+// A position is always a row. Only digits and mathematical expressions run LTR.
+const positions=['الأول','الثاني','الثالث','الرابع','الخامس','السادس']
+const reviewOrder=[367,173,477]
+const numericCell=x=>'<bdi class="numberValue" dir="ltr">'+ar(esc(x))+'</bdi>'
+const isRank=q=>q[6]?.[0]==='rank'
+const isSequence=q=>isRank(q)||(!q[5].length&&!q[6]&&/^\d+( \d+)+$/.test(q[3]))
+function orderedNumbers(values){
+ return '<span class="series" role="list" aria-label="الترتيب من الأعلى إلى الأسفل">'+values.map((v,i)=>
+  '<span class="seriesItem" role="listitem"><span>'+positions[i]+'</span>'+numericCell(v)+'</span>'
+ ).join('')+'</span>'
+}
+function sequencePrompt(q){
+ if(isRank(q))return fmt(q[2])
+ const match=q[2].match(/\[(\d+(?:\s*،\s*\d+)+)\]/)
+ if(!match)return fmt(q[2])
+ const phrase=q[2].replace(match[0],'').replace(/ هي \./,' هي').trim()
+ return fmt(phrase)+'<span class="readOrder">اقرئي الأعداد من الأعلى إلى الأسفل.</span>'+orderedNumbers(match[1].split(/\s*،\s*/))
+}
+function sequenceReview(q,actual){
+ const correct=q[3].split(' '),chosen=String(actual||'').split(' '),ok=actual===q[3]
+ let rows=correct.map((v,j)=>{
+  const x=chosen[j]||'—',same=x===v
+  return '<tr><th scope="row">'+positions[j]+'</th><td class="'+(same?'match':'mismatch')+'">'+numericCell(x)+' '+I(same?'ok':'x')+'</td>'+
+   (ok?'':'<td class="expected">'+numericCell(v)+'</td>')+'</tr>'
+ }).join('')
+ return '<table class="sequenceReview" aria-label="مقارنة الترتيب من الأعلى إلى الأسفل"><thead><tr><th scope="col">الموقع</th><th scope="col">إجابتكِ</th>'+(ok?'':'<th scope="col">الصواب</th>')+'</tr></thead><tbody>'+rows+'</tbody></table>'
+}
+function rankEditor(i,parts,fixed){
+ const values=parts.filter(Boolean),n=Q[i][6][1].length
+ const slots=Array.from({length:n},(_,j)=>{
+  const x=values[j],next=!fixed&&values.length===j
+  const text=x?numericCell(x):next?'اختاري عددًا':'—'
+  const title='العدد '+positions[j]+(x?' '+ar(x)+(fixed?'':'، اضغطي لإزالته'):'')
+  return '<li class="'+(next?'nextSlot':'')+'"><span class="slotLabel">'+positions[j]+'</span>'+
+   (x&&!fixed?'<button type="button" class="filled" aria-label="'+title+'" onclick="reorder('+j+',true)">'+text+I('x')+'</button>':'<span class="slotValue">'+text+'</span>')+'</li>'
+ }).join('')
+ const hint=fixed?'ترتيبكِ من الأعلى إلى الأسفل':'اختاري الأعداد بالترتيب. يُملأ الصف الأول ثم الذي يليه.'
+ return '<div class="orderEditor"><p class="readOrder">'+hint+'</p><ol class="rankZone">'+slots+'</ol>'+
+ (fixed?'':'<div class="tiles">'+r.order[i].map(x=>'<button type="button" onclick="reorder('+x+')" '+(values.includes(String(x))?'disabled':'')+'>'+numericCell(x)+'</button>').join('')+'</div><p class="subline">للتعديل، اضغطي على العدد المختار لإزالته.</p>')+'</div>'
+}
+
 const topics=['القيمة المنزلية وصيغ الأعداد','المقارنة والترتيب والتقريب','الجمع والطرح وحلّ المسائل','الجداول والتمثيل البياني','الاحتمالات','القواسم والمضاعفات والقسمة','الضرب والتقدير']
 const glyphs=['١٢٣','>','±','▥','◔','÷','×']
 const challenges=['الورد','البنفسج','الأقحوان']
@@ -38,8 +80,8 @@ const notes=[
  ['الدورات','ضعي فاصلًا بعد كل ثلاثة أرقام من اليمين، ثم اقرئي من اليسار. دورة الملايين، ثم الألوف، ثم الآحاد.','[2٬034٬005] مليونان وأربعة وثلاثون ألفًا وخمسة.'],
  ['القياسية واللفظية','نستخدم الأرقام في الصيغة القياسية، والكلمات في الصيغة اللفظية. اكتبي صفرًا مكان المنزلة الخالية.','خمسة آلاف وثلاثة تكتب [5003].'],
  ['الصيغة التحليلية','اكتبي قيمة كل رقم غير صفري، ثم اربطي القيم بعلامات الجمع.','[63042 = 60000 + 3000 + 40 + 2]']],
- [['المقارنة','قارني عدد المنازل أولًا. إذا تساوى، ابدئي من اليسار حتى تجدي أول اختلاف. فتحة إشارة المقارنة تتجه إلى العدد الأكبر.','[5621 > 5612] لأن عشرتين أكبر من عشرة واحدة.'],
- ['الترتيب','التصاعدي يبدأ بالأصغر، والتنازلي يبدأ بالأكبر. اشطبي كل عدد بعد اختياره.','تصاعديًا [304 ، 340 ، 403 ، 430].'],
+ [['المقارنة','قارني عدد المنازل أولًا. إذا تساوى، ابدئي من اليسار حتى تجدي أول اختلاف. فتحة إشارة المقارنة تتجه إلى العدد الأكبر.','[5621 > 5612] لأن رقم العشرات 2 أكبر من 1.'],
+ ['الترتيب','التصاعدي يبدأ بالأصغر، والتنازلي يبدأ بالأكبر. اقرئي القائمة من الأعلى إلى الأسفل.','مثال على الترتيب التصاعدي [304 ، 340 ، 403 ، 430]'],
  ['التقريب','انظري إلى الرقم يمين المنزلة المطلوبة. إن كان 5 أو أكبر فزيدي المنزلة واحدًا. ضعي أصفارًا مكان الأرقام على يمينها.','إلى أقرب مئة، [2468 ≈ 2500].'],
  ['التقدير','قرّبي كل عدد إلى المنزلة المطلوبة قبل إجراء العملية. قارني الناتج بما تتوقعينه.','لأقرب عشرة، [67 + 24 ≈ 70 + 20 = 90].']],
  [['العبارة والجملة','العبارة فيها أعداد وعمليات. إذا أضفنا علامة مساواة أو مقارنة وطرفًا آخر تصبح جملة عددية.','عبارة [9 − 3] وجملة [9 − 3 = 6].'],
@@ -84,8 +126,8 @@ const live=k=>S.runs[k]&&!done(k)
 const score=t=>t.ids.filter(i=>t.a[i]===Q[i][3]).length
 const missed=t=>t.ids.filter(i=>t.a[i]!==Q[i][3])
 const isTest=k=>/^[em]/.test(k)
-const nameOf=k=>k==='quick'?'جولة الإحماء':k==='fix'?'تدريب الأخطاء':k[0]==='m'?'النموذج '+ar(+k.slice(1)+1):k[0]==='e'?'تحدّي '+challenges[+k.slice(1)]:topics[+k.slice(1)]
-const sizeOf=k=>k==='quick'?5:k[0]==='e'?30:k[0]==='m'?MODELS[+k.slice(1)].length:12
+const nameOf=k=>k==='order'?'تدريب ترتيب الأعداد':k==='quick'?'جولة الإحماء':k==='fix'?'تدريب الأخطاء':k[0]==='m'?'النموذج '+ar(+k.slice(1)+1):k[0]==='e'?'تحدّي '+challenges[+k.slice(1)]:topics[+k.slice(1)]
+const sizeOf=k=>k==='order'?reviewOrder.length:k==='quick'?5:k[0]==='e'?30:k[0]==='m'?MODELS[+k.slice(1)].length:12
 const more=k=>live(k)?'متابعة · '+ar(count(S.runs[k].a))+' من '+ar(S.runs[k].ids.length):done(k)?'نتيجتي · '+ar(score(S.runs[k]))+' من '+ar(S.runs[k].ids.length):ar(sizeOf(k))+' سؤالًا'
 const goBtn=(title,k,cls='')=>B(title,"start('"+k+"')",cls)
 function header(to='',label='الحديقة'){
@@ -111,7 +153,8 @@ function view(dest=''){
  else if(dest==='errors')errors()
  else if(dest==='results')results()
  else if(/^topic[0-6]$/.test(dest))lesson(+dest[5])
- else if(/^run-(quick|fix|e[0-2]|p[0-6]|m\d{1,2})$/.test(dest)&&S.runs[dest.slice(4)]){
+ else if(dest==='run-order'&&!S.runs.order)return start('order')
+ else if(/^run-(quick|order|fix|e[0-2]|p[0-6]|m\d{1,2})$/.test(dest)&&S.runs[dest.slice(4)]){
   current=dest.slice(4);r=S.runs[current]
   if(r.end)result()
   else{S.last=current;save();question()}
@@ -143,7 +186,7 @@ function models(){
 }
 function lesson(i){
  render(header()+title(topics[i],'راجعي الفكرة وجرّبي المثال، ثم ابدئي التدريب.')+
- '<div class="notes">'+notes[i].map(([t,x,e])=>'<article class="note"><h3>'+t+'</h3><p>'+fmt(x)+'</p><div class="demo">'+fmt(e)+'</div></article>').join('')+'</div><div class="rowStart">'+B(I('edit')+'تدرّبي الآن','readTopic('+i+',true)','violet')+B('أنهيت المراجعة '+I('ok'),'readTopic('+i+',false)')+'</div>')
+ '<div class="notes">'+notes[i].map(([t,x,e])=>'<article class="note"><h3>'+t+'</h3><p>'+fmt(x)+'</p><div class="demo">'+fmt(e)+'</div>'+(i===1&&t==='الترتيب'?goBtn(live('order')?'كمّلي تدريب الترتيب':'تدريب الترتيب · ٣ أسئلة','order','soft orderPractice'):'')+'</article>').join('')+'</div><div class="rowStart">'+B(I('edit')+'تدرّبي الآن','readTopic('+i+',true)','violet')+B('أنهيت المراجعة '+I('ok'),'readTopic('+i+',false)')+'</div>')
 }
 function readTopic(i,play){S.read[i]=1;save();if(play)practice(i);else nav('')}
 function practice(i){start('p'+i,!!done('p'+i))}
@@ -155,7 +198,8 @@ function start(k,fresh=false,ids=null){
  if(!S.runs[k]||fresh){
   const i=+k.slice(1)
   if(!ids){
-   if(k==='quick')ids=S.runs.quick?fy(PRACTICE).slice(0,5).map(pool=>pickPool(pool,1)[0]):[47,255,26,32,104]
+   if(k==='order')ids=reviewOrder.slice()
+   else if(k==='quick')ids=S.runs.quick?fy(PRACTICE).slice(0,5).map(pool=>pickPool(pool,1)[0]):[47,255,26,32,104]
    else if(k==='fix')ids=Object.keys(S.wrong).map(Number)
    else if(k[0]==='m')ids=MODELS[i].slice()
    else if(k[0]==='e')ids=TESTS[i].slice()
@@ -217,7 +261,7 @@ function tally(n){
 }
 function answer(a){
  const s=String(a)
- return s[0]==='@'?tally(+s.slice(1)):/^\d+( \d+)+$/.test(s)?math(s.replaceAll(' ',' ، ')):/^[0-9<>=+×÷−]+$/.test(s)?math(s):fmt(s)
+ return s[0]==='@'?tally(+s.slice(1)):/^\d+( \d+)+$/.test(s)?expression(s.replaceAll(' ',' ، ')):/^[0-9<>=+×÷−]+$/.test(s)?math(s):fmt(s)
 }
 function wheel(nums){
  let n=nums.length,svg=''
@@ -274,7 +318,7 @@ function questionInfo(i){
 }
 function detail(i,a){
  const q=Q[i],ok=a===q[3],empty=!a
- return '<div class="slab">'+questionInfo(i)+' <small>ص '+ar(q[0])+'</small><div class="reviewText">'+fmt(q[2])+'</div><div class="visual">'+graphic(q[6])+'</div>'+(!ok?'<div class="bad">'+(empty?'بدون إجابة':'إجابتكِ &nbsp; '+answer(a))+'</div>':'')+'<p class="ok"><b>'+(ok?'إجابتكِ الصحيحة':'الصواب')+' &nbsp; '+answer(q[3])+'</b></p><p>'+fmt(q[4])+'</p></div>'
+ return '<div class="slab">'+questionInfo(i)+' <small>ص '+ar(q[0])+'</small><div class="reviewText">'+sequencePrompt(q)+'</div><div class="visual">'+graphic(q[6])+'</div>'+(isSequence(q)?sequenceReview(q,a):(!ok?'<div class="bad">'+(empty?'بدون إجابة':'إجابتكِ &nbsp; '+answer(a))+'</div>':'')+'<p class="ok"><b>'+(ok?'إجابتكِ الصحيحة':'الصواب')+' &nbsp; '+answer(q[3])+'</b></p>')+'<p>'+fmt(q[4])+'</p></div>'
 }
 function errors(){
  let ids=Object.keys(S.wrong).map(Number)
@@ -294,7 +338,7 @@ function result(){
  const blooms=Math.floor(count(r.a)/5)
  const retry=bad.length?B('تدرّبي على أخطاء الجولة '+I('next'),'retryMissed()','violet'):''
  render(header(k[0]==='m'?'models':'',k[0]==='m'?'النماذج':'الحديقة')+
- '<div class="scoreBox"><div class="eyebrow">'+nameOf(k)+'</div><div class="bouquet">'+Array.from({length:Math.min(8,blooms)},(_,j)=>'<span class="bloom" style="animation-delay:'+j*.055+'s">'+flower(color+j)+'</span>').join('')+'</div><h1>'+(all?'أبدعتِ يا سكينة!':points/n>.7?'أحسنتِ يا سكينة!':'نراجعها معًا يا سكينة')+'</h1><div class="big">'+ar(points)+' من '+ar(n)+'</div><p>'+ar(Math.round(100*points/n))+'٪'+(isTest(k)?' · أفضل نتيجة '+ar(S.best[k])+' من '+ar(n):'')+'</p><div class="rowStart">'+retry+(k!=='fix'?B(k[0]==='p'||k==='quick'?'جولة جديدة':'إعادة الاختبار','askRestart()'):'')+B('الحديقة',"nav('')")+'</div></div>'+
+ '<div class="scoreBox"><div class="eyebrow">'+nameOf(k)+'</div><div class="bouquet">'+Array.from({length:Math.min(8,blooms)},(_,j)=>'<span class="bloom" style="animation-delay:'+j*.055+'s">'+flower(color+j)+'</span>').join('')+'</div><h1>'+(all?'أبدعتِ يا سكينة!':points/n>.7?'أحسنتِ يا سكينة!':'نراجعها معًا يا سكينة')+'</h1><div class="big">'+ar(points)+' من '+ar(n)+'</div><p>'+ar(Math.round(100*points/n))+'٪'+(isTest(k)?' · أفضل نتيجة '+ar(S.best[k])+' من '+ar(n):'')+'</p><div class="rowStart">'+retry+(k!=='fix'?B(k[0]==='p'||k==='quick'||k==='order'?'جولة جديدة':'إعادة الاختبار','askRestart()'):'')+B('الحديقة',"nav('')")+'</div></div>'+
  '<div class="panel"><h2>نتيجتكِ حسب المهارة</h2>'+topicsHtml+'</div>'+
  (bad.length?'<div class="hgroup"><h2>نراجع هذه الأسئلة</h2><small>'+ar(bad.length)+' من '+ar(n)+'</small></div>'+bad.map(i=>detail(i,r.a[i])).join(''):'')+
  (points?'<details><summary>إجاباتي الصحيحة · '+ar(points)+'</summary>'+r.ids.filter(i=>r.a[i]===Q[i][3]).map(i=>detail(i,r.a[i])).join('')+'</details>':''))
@@ -351,7 +395,7 @@ function reorder(n,remove=false){
  if(!editable(i))return
  const values=(r.draft[i]||'').split(' ').filter(Boolean)
  if(remove)values.splice(n,1)
- else if(!values.includes(String(n)))values.push(String(n))
+ else if(r.order[i].includes(n)&&!values.includes(String(n)))values.push(String(n))
  r.draft[i]=values.join(' ')
  save();question(false)
 }
@@ -360,16 +404,20 @@ function renderInputs(i){
  const field=j=>'<input inputmode="numeric" type="text" pattern="[0-9٠-٩۰-۹]*" autocomplete="off" class="digit" aria-label="الإجابة '+ar(j+1)+'" dir="ltr" placeholder="؟" maxlength="12" value="'+ar(digits(parts[j]??''))+'" oninput="inputChanged(this)" onkeydown="keyMove(event,'+j+')" '+(fixed?'disabled':'')+'>'
  const art='<div class="visual">'+graphic(v,table?field:null)+'</div>'
  if(o.length){
-  const cls=o.every(x=>x.length===1&&/[<>=+×÷−]/.test(x))?'symbols':o.some(x=>x.length>13)||o.length===5||o.some(x=>x==='@12'||x==='@13'||x==='@14')?'long':''
+  const cls=o.every(x=>x.length===1&&/[<>=+×÷−]/.test(x))?'symbols':o.some(x=>x.length>13||x.includes(' ، '))||o.length===5||o.some(x=>x==='@12'||x==='@13'||x==='@14')?'long':''
   return art+'<div class="alts '+cls+'">'+r.order[i].map((x,j)=>{
    let selected=x===value,show=fixed&&!isTest(current)
    let color=show&&x===a?'success':show&&selected?'fail':selected?'picked':''
    return '<button class="choice '+color+'" onclick="choose('+j+')" aria-pressed="'+selected+'" '+(fixed?'disabled':'')+'><span class="letter">'+(show&&x===a?I('ok'):selected?(show?I('x'):I('ok')):'أبجدهوز'[j])+'</span><span class="answer">'+answer(x)+'</span></button>'
   }).join('')+'</div>'
  }
- if(v?.[0]==='rank'){
-  return art+'<div class="rankZone">'+Array.from({length:n},(_,j)=>'<button class="filled '+(!parts[j]?'empty':'')+'" onclick="reorder('+j+',true)" '+(fixed||!parts[j]?'disabled':'')+'>'+ar(parts[j]||'…')+'</button>').join('')+'</div>'+
-   (fixed?'':'<div class="tiles">'+r.order[i].map(x=>'<button onclick="reorder('+x+')" '+(parts.includes(String(x))?'disabled':'')+'>'+ar(x)+'</button>').join('')+'</div><p class="subline">ابدئي من اليسار. اضغطي على العدد في الصف العلوي لإزالته.</p>')
+ if(isRank(Q[i])){
+  if(fixed&&!isTest(current))return art+sequenceReview(Q[i],value)
+  return art+rankEditor(i,parts,fixed)
+ }
+ if(isSequence(Q[i])){
+  if(fixed&&!isTest(current))return art+sequenceReview(Q[i],value)
+  return '<p class="readOrder">اكتبي القيم من الأعلى إلى الأسفل.</p><div class="orderedFields">'+Array.from({length:n},(_,j)=>'<label><span>'+positions[j]+'</span>'+field(j)+'</label>').join('')+'</div>'
  }
  return art+(table?'':'<div class="numInputs">'+Array.from({length:n},(_,j)=>field(j)).join('')+'</div>')+(n>1&&!fixed?'<p class="subline">اكتبي القيم من اليسار إلى اليمين.</p>':'')
 }
@@ -378,14 +426,14 @@ function question(reset=true,bloom=false){
  let n=r.ids.length,m=count(r.a),left=n-m,last=r.pos===n-1
  let feedback=''
  if(fixed)feedback=test?'<div class="notice">'+I('ok')+' اعتُمدت إجابتكِ. يظهر التصحيح بعد التسليم.</div>':
- '<div class="notice '+(ok?'yes':'no')+'" role="status"><strong>'+(ok?'إجابة صحيحة يا سكينة!':'الصواب &nbsp; '+answer(q[3]))+'</strong><p>'+fmt(q[4])+'</p></div>'
+ '<div class="notice '+(ok?'yes':'no')+'" role="status"><strong>'+(ok?'إجابة صحيحة يا سكينة!':isSequence(q)?'راجعي الأعداد بجانب علامة ✕.':'الصواب &nbsp; '+answer(q[3]))+'</strong><p>'+fmt(q[4])+'</p></div>'
  let action=fixed?(left===0?B(test?'تسليم الاختبار':'عرض النتيجة',test?'submitAsk()':'finish()','rose mainAction'):B((last?'سؤال متبقٍّ':'التالي')+I('next'),'nextQuestion()','violet mainAction')):
   B('اعتماد الإجابة '+I('ok'),'approve()','rose mainAction','id="confirm" '+(canCheck(i)?'':'disabled'))
  let label= nameOf(current)
  let controls='<nav class="quizNav row"><button class="link" onclick="leave()">'+I('back')+(current[0]==='m'?'النماذج':'الحديقة')+'</button><div class="rowStart">'+B(I('pad')+'مسوّدة','openPad()')+B(I('grid')+'الأسئلة','mapQuestions()')+'</div></nav>'
  render(controls+'<div class="progressBar"><div class="grow"><div class="row status"><strong>'+label+'</strong><span>السؤال '+ar(r.pos+1)+' من '+ar(n)+'</span></div>'+bar(m,n)+'</div><div class="'+(bloom?'bloom':'')+'">'+flower(Math.floor(Math.max(0,m-1)/5),m>0&&m%5===0)+'</div></div>'+
  '<section class="panel quiz"><div class="row">'+questionInfo(i)+'<button aria-pressed="'+!!flagged+'" class="mark '+(flagged?'active':'')+'" onclick="flag()">'+I('flag')+(flagged?'للمراجعة':'علّمي السؤال')+'</button></div>'+
- '<h1>'+fmt(q[2])+'</h1>'+renderInputs(i)+feedback+'</section>'+
+ '<h1>'+sequencePrompt(q)+'</h1>'+renderInputs(i)+feedback+'</section>'+
  '<div class="actions">'+B(I('back')+'السابق','moveTo('+(r.pos-1)+')','',r.pos===0?'disabled':'')+action+(!fixed&&left>1?B('تخطّي','nextQuestion()','ghost'):'')+'</div>'+
  '<div class="row subline"><span>'+ar(m)+' من '+ar(n)+' معتمدة · '+(test?'اختبار':'تدريب')+'</span>'+(test?B('تسليم الاختبار','submitAsk()','ghost'):'<small>ص '+ar(q[0])+'</small>')+'</div>'+
  '<p class="subline">'+(storageOK?'يُحفظ تقدّمك تلقائيًا، ولا تتغيّر الإجابة بعد اعتمادها.':'تعذّر الحفظ، اتركي الصفحة مفتوحة.')+'</p>',true,reset)
@@ -434,7 +482,7 @@ function submitAsk(){
 function openPad(){
  const i=idNow()
  let lines=r.ink[i]||=[]
- showModal('مسوّدة الحل','<div class="reviewText">'+fmt(Q[i][2])+'</div>'+(Q[i][6]?.[0]==='sum'?'<div class="visual">'+graphic(Q[i][6])+'</div>':'')+
+ showModal('مسوّدة الحل','<div class="reviewText">'+sequencePrompt(Q[i])+'</div>'+(Q[i][6]?.[0]==='sum'?'<div class="visual">'+graphic(Q[i][6])+'</div>':'')+
  '<canvas class="pad" id="pad" width="1080" height="720" aria-label="اكتبي بإصبعك هنا"></canvas><div class="rowStart">'+B('تراجع','undoStroke()')+B('مسح','undoStroke(true)')+B('تمّ','modal.close()','violet')+'</div><p class="muted">للحساب فقط. اكتبي جوابكِ في خانة السؤال.</p>')
  let canvas=$('pad'),pen=canvas.getContext('2d'),activePointer=null,stroke
  function repaint(){

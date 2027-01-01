@@ -128,8 +128,8 @@ footer{text-align:center;margin:24px 0 0;font-size:.78rem}
 .choice.success{border-color:#54ae92;background:#eaffe9;color:var(--good);box-shadow:none}
 .choice.fail{border-color:#dc6587;background:#fff1f4;color:var(--bad);box-shadow:none}
 .choice.success .letter{background:var(--good);color:white}
-.numInputs,.rankZone,.tiles,.letters,.tokens,.dots,.wheelbox,.visual,.numbers{display:flex;align-items:center;justify-content:center;gap:9px;flex-wrap:wrap}
-.numInputs,.rankZone{direction:ltr}
+.numInputs,.tiles,.letters,.tokens,.dots,.wheelbox,.visual,.numbers{display:flex;align-items:center;justify-content:center;gap:9px;flex-wrap:wrap}
+.numInputs{direction:ltr}
 .numInputs{margin-top:13px}
 .digit,.filled{direction:ltr;font-size:1.43rem;font-weight:bold;color:#62338d;width:clamp(60px,12vw,85px);min-width:0;min-height:60px;text-align:center;border:2px solid #d8c5e6;background:#fefbff;border-radius:15px;padding:6px 2px;line-height:1.45;caret-color:var(--berry);font-family:Tahoma,"Noto Sans Arabic",sans-serif}
 .digit:focus{outline:none;border-color:var(--berry);box-shadow:0 0 0 4px #ffe2ee}
@@ -244,13 +244,59 @@ main{padding:0 14px 16px}.nav{min-height:68px;padding:10px 0}.nav .btn,.nav .lin
 .actions{gap:7px}.actions .btn{padding:9px 12px;font-size:.94rem;gap:6px;min-height:48px}
 .tag,.mark{font-size:.8rem}.tag{padding:5px 9px}.quiz .row{gap:4px}
 .numInputs{gap:6px}.digit{width:clamp(38px,12vw,67px);min-height:51px;font-size:1.24rem;border-radius:11px}
-.rankZone,.tiles{gap:6px}.tiles button,.filled{font-size:1.03rem;padding:5px 7px;min-width:48px;min-height:43px}
+.tiles{gap:6px}.tiles button,.filled{font-size:1.03rem;padding:5px 7px;min-width:48px;min-height:43px}
 .pie{width:clamp(108px,36vw,155px);height:auto;aspect-ratio:1}.piewrap{gap:14px}.key{font-size:.84rem;gap:2px}.key span{gap:5px}
 .key i{width:11px;height:11px}.visual{padding:5px 0}.func th{width:23%;font-size:.78rem;padding:5px 1px}td{font-size:1rem}
 .plot{gap:7px 10px}.plot b{font-size:.82rem}.plot i{height:18px}
 .spinner{width:145px;height:145px}dialog{padding:16px}.slab{padding:13px}
 }
 @media(max-width:380px){:root{font-size:15px}main{padding-inline:10px}.nav .btn{padding:7px}.nav .btn .ico,.lesson .glyph,.quizNav .btn .ico{display:none}.lesson{grid-template-columns:1fr auto auto}.hero p{font-size:.9rem}.hero .btn{padding:8px 10px}.catalog{padding:12px 10px}.choice{padding:8px 6px}.quiz{padding:12px 10px}.tag{font-size:.73rem}.actions .btn{font-size:.87rem;padding:9px}.quizNav .link{font-size:.81rem}}
+/* Keep each number intact. Ordered lists run top to bottom, including reviews. */
+.numberValue{direction:ltr;unicode-bidi:isolate;font-variant-numeric:tabular-nums;white-space:nowrap;font-weight:bold;letter-spacing:.035em}
+.readOrder{display:block;margin:4px auto 9px;font:700 .93rem/1.6 Tahoma,"Noto Sans Arabic",Arial,sans-serif;color:var(--violet);text-align:center}
+.series,.rankZone,.orderedFields{display:grid;direction:rtl;gap:6px;width:min(100%,330px);margin:10px auto;padding:0;list-style:none}
+.seriesItem,.rankZone>li,.orderedFields label{display:grid;grid-template-columns:34% minmax(0,1fr);align-items:center;min-height:43px;border:1px solid #e7d9f0;border-radius:13px;background:#fcfaff;text-align:center;overflow:hidden}
+.seriesItem>span,.slotLabel,.orderedFields label>span{display:grid;align-items:center;align-self:stretch;font-size:.92rem;font-weight:bold;color:#663e89;background:#f4ecfc;line-height:1.6}
+.seriesItem .numberValue,.rankZone .numberValue{font-size:1.32rem;line-height:1.45;color:#422755}
+.seriesItem:first-child,.rankZone .nextSlot{border-color:#bc95db}
+.seriesItem:first-child>span,.rankZone .nextSlot .slotLabel{background:#76469c;color:#fff}
+.rankZone .nextSlot .slotValue{color:#713c95;font-size:.92rem}
+.rankZone .filled,.rankZone .slotValue{min-height:44px;background:transparent;color:var(--violet);display:grid;align-items:center;justify-content:center;width:100%;border:none;position:relative}
+.rankZone .filled .ico{position:absolute;left:10px;width:17px;height:17px;color:#865d9e}
+.rankZone .filled:focus-visible{outline-offset:-4px}
+.tiles{direction:rtl;gap:8px;margin-top:14px}
+.tiles button{min-width:64px;min-height:48px;padding:6px 12px;box-shadow:0 3px 0 #dec6f1;font-size:1.23rem}
+.tiles button:disabled{opacity:.5;background:#f1eef3;box-shadow:none}
+.sequenceReview{width:min(100%,465px);margin:12px auto;direction:rtl;table-layout:fixed;line-height:1.65}
+.sequenceReview th{font-size:.96rem}
+.sequenceReview th[scope=row]{background:#faf6fe}
+.sequenceReview td{font-size:1.19rem;white-space:nowrap}
+.sequenceReview .ico{height:.83em;width:.83em;vertical-align:middle}
+.sequenceReview .match,.expected{color:#0a674c;background:#ecfbf4}
+.sequenceReview .mismatch{background:#ffedf4;color:#a52351}
+.sequenceReview+p{margin-top:10px}
+.sequenceReview .numberValue{max-width:100%;white-space:normal;overflow-wrap:anywhere}
+.orderPractice{margin:14px auto 0}
+.orderedFields label{padding-left:6px}
+.orderedFields .digit{width:100%;margin:4px auto;min-height:42px;max-width:160px;font-size:1.2rem}
+.orderEditor .subline{margin-top:12px}
+.choice .series,.notice .series,.slab p .series,.slab .bad .series{display:inline-flex;align-items:stretch;max-width:100%;width:auto;gap:5px;vertical-align:middle;margin:4px auto;flex-wrap:wrap;justify-content:center}
+.choice .seriesItem,.notice .seriesItem,.slab p .seriesItem,.slab .bad .seriesItem{grid-template-columns:auto;min-width:46px;border-radius:8px}
+.choice .seriesItem>span,.notice .seriesItem>span,.slab p .seriesItem>span,.slab .bad .seriesItem>span{padding:0 5px;font-size:.82rem}
+.choice .seriesItem .numberValue,.notice .seriesItem .numberValue,.slab p .seriesItem .numberValue,.slab .bad .seriesItem .numberValue{font-size:1.09rem}
+@media(max-width:630px){
+ .seriesItem{min-height:39px}.seriesItem .numberValue,.rankZone .numberValue{font-size:1.23rem}
+ .rankZone,.series,.orderedFields{width:min(100%,295px);gap:5px}
+ .tiles{gap:6px}.tiles button{min-width:50px;font-size:1.13rem;padding:5px 7px}
+ .sequenceReview th,.sequenceReview td{padding:7px 2px}.sequenceReview th{font-size:.87rem}
+ .sequenceReview td{font-size:1.07rem}.sequenceReview .numberValue{letter-spacing:0}
+ .readOrder{font-size:.89rem}
+}
+@media(max-width:365px){
+ .sequenceReview td{font-size:1rem}.sequenceReview .ico{width:.72em}
+ .tiles button{padding:5px;min-width:42px}
+}
+
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;animation:none!important}}
 </style>
 </head>
@@ -259,6 +305,6 @@ main{padding:0 14px 16px}.nav{min-height:68px;padding:10px 0}.nav .btn,.nav .lin
 <dialog id="modal"></dialog>
 <div id="hint" role="status"></div>
 <noscript>فعّلي جافاسكربت لفتح حديقة الأعداد.</noscript>
-<script src="questions.js"></script>
-<script src="garden.js"></script>
+<script src="questions.js?v=order2"></script>
+<script src="garden.js?v=order2"></script>
 </body></html>
