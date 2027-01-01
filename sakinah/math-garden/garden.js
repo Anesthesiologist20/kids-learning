@@ -125,8 +125,8 @@ const done=k=>S.runs[k]?.end
 const live=k=>S.runs[k]&&!done(k)
 const score=t=>t.ids.filter(i=>t.a[i]===Q[i][3]).length
 const missed=t=>t.ids.filter(i=>t.a[i]!==Q[i][3])
-const isTest=k=>/^[em]/.test(k)
-const nameOf=k=>k==='order'?'تدريب ترتيب الأعداد':k==='quick'?'جولة الإحماء':k==='fix'?'تدريب الأخطاء':k[0]==='m'?'النموذج '+ar(+k.slice(1)+1):k[0]==='e'?'تحدّي '+challenges[+k.slice(1)]:topics[+k.slice(1)]
+const isTest=k=>k==='btest'||/^[em]/.test(k)
+const nameOf=k=>Book.groups[k]?.label||(k==='order'?'تدريب ترتيب الأعداد':k==='quick'?'جولة الإحماء':k==='fix'?'تدريب الأخطاء':k[0]==='m'?'النموذج '+ar(+k.slice(1)+1):k[0]==='e'?'تحدّي '+challenges[+k.slice(1)]:topics[+k.slice(1)])
 const sizeOf=k=>k==='order'?reviewOrder.length:k==='quick'?5:k[0]==='e'?30:k[0]==='m'?MODELS[+k.slice(1)].length:12
 const more=k=>live(k)?'متابعة · '+ar(count(S.runs[k].a))+' من '+ar(S.runs[k].ids.length):done(k)?'نتيجتي · '+ar(score(S.runs[k]))+' من '+ar(S.runs[k].ids.length):ar(sizeOf(k))+' سؤالًا'
 const goBtn=(title,k,cls='')=>B(title,"start('"+k+"')",cls)
@@ -149,12 +149,13 @@ function view(dest=''){
  if(modal.open)modal.close()
  route=dest
  current='';r=null
+ if(Book.view(dest))return
  if(dest==='models')models()
  else if(dest==='errors')errors()
  else if(dest==='results')results()
  else if(/^topic[0-6]$/.test(dest))lesson(+dest[5])
  else if(dest==='run-order'&&!S.runs.order)return start('order')
- else if(/^run-(quick|order|fix|e[0-2]|p[0-6]|m\d{1,2})$/.test(dest)&&S.runs[dest.slice(4)]){
+ else if(/^run-(quick|order|fix|btest|b[cl][0-5]|e[0-2]|p[0-6]|m\d{1,2})$/.test(dest)&&S.runs[dest.slice(4)]){
   current=dest.slice(4);r=S.runs[current]
   if(r.end)result()
   else{S.last=current;save();question()}
@@ -173,7 +174,8 @@ function home(){
  const finished=MODELS.filter((e,i)=>done('m'+i)).length
  render(header('parent')+'<section class="hero"><div class="art" role="img" aria-label="مستكشفة صغيرة تقرأ في حديقة الزهور والأعداد"></div><i class="glint" style="--x:6%;--y:22%"></i><i class="glint" style="--x:37%;--y:44%;--d:-1s;--s:15px"></i><i class="glint" style="--x:22%;--y:61%;--d:-2s;--s:12px"></i><div class="heroText"><div class="eyebrow">'+I('leaf')+'رابع ابتدائي · الفصل الأول</div><h1>حديقة <span>الأعداد</span></h1><p>'+intro+'</p>'+B(text+I('next'),last?"start('"+last+"')":"start('quick',true)",'rose')+'</div></section>'+
  '<div class="hgroup"><h2>تحدّيات الزهور</h2><small>٣٠ سؤالًا لكل تحدٍّ</small></div><section class="challenges">'+cards+'</section>'+
- '<button class="catalog" onclick="nav(\'models\')"><span class="book">'+I('book')+'</span><span class="grow"><b>نماذج الاختبار النهائي</b><small>١٦ نموذجًا · '+(finished?'أكملتِ '+ar(finished)+' من ١٦':ar(Q.length)+' فقرة من التجميعة')+'</small></span><span class="open">اختاري نموذجًا '+I('next')+'</span></button>'+
+ '<button class="catalog" onclick="nav(\'models\')"><span class="book">'+I('book')+'</span><span class="grow"><b>نماذج الاختبار النهائي</b><small>١٦ نموذجًا · '+(finished?'أكملتِ '+ar(finished)+' من ١٦':ar(Book.first)+' فقرة من التجميعة')+'</small></span><span class="open">اختاري نموذجًا '+I('next')+'</span></button>'+
+ Book.entry()+
  '<div class="hgroup"><h2>المراجعة والتدريب</h2>'+(last?B('جولة من ٥ أسئلة',live('quick')?"start('quick')":"start('quick',true)",'ghost'):'<small>تصحيح فوري</small>')+'</div>'+lessons+
  '<footer>'+(storageOK?'يُحفظ تقدّمك في هذا المتصفّح على جهازك.':'تعذّر الحفظ على هذا الجهاز.')+'<br>أسئلة تفاعلية بتصرّف من تجميعة كتبي لنهائي رياضيات رابع ١٤٤٨ هـ.</footer>',false)
 }
@@ -182,7 +184,7 @@ function models(){
  '<div class="models">'+MODELS.map((ids,i)=>{
   const k='m'+i,t=S.runs[k],n=t?count(t.a):0
   return '<div class="model"><div class="row"><span class="modelNo">'+nameOf(k)+'</span><small>'+ar(ids.length)+' فقرة</small></div><small>صفحات '+math(Q[ids[0]][0]+' – '+Q[ids.at(-1)][0])+'</small>'+bar(n,ids.length)+'<button onclick="start(\''+k+'\')">'+(t?more(k):'ابدئي النموذج')+I('next')+'</button></div>'
- }).join('')+'</div>')
+ }).join('')+'</div>'+Book.entry())
 }
 function lesson(i){
  render(header()+title(topics[i],'راجعي الفكرة وجرّبي المثال، ثم ابدئي التدريب.')+
@@ -198,7 +200,8 @@ function start(k,fresh=false,ids=null){
  if(!S.runs[k]||fresh){
   const i=+k.slice(1)
   if(!ids){
-   if(k==='order')ids=reviewOrder.slice()
+   if(Book.groups[k])ids=Book.groups[k].ids.slice()
+   else if(k==='order')ids=reviewOrder.slice()
    else if(k==='quick')ids=S.runs.quick?fy(PRACTICE).slice(0,5).map(pool=>pickPool(pool,1)[0]):[47,255,26,32,104]
    else if(k==='fix')ids=Object.keys(S.wrong).map(Number)
    else if(k[0]==='m')ids=MODELS[i].slice()
@@ -289,6 +292,7 @@ function lineGraph(names,values){
 function graphic(v,field=null){
  if(!v)return ''
  let [type,a,b,c]=v
+ if(type==='array')return Book.flowers(a,b)
  if(type==='sum')return '<div class="sum"><b>'+ar(a)+'</b><span>'+b+'</span><b>'+ar(c)+'</b></div>'
  if(type==='rank')return graphic(b)
  if(type==='dots')return '<div class="dots">'+Array.from({length:a},(_,j)=>'<b>'+(j<b?'×':'')+'</b>').join('')+'</div>'
@@ -313,33 +317,33 @@ function graphic(v,field=null){
  return ''
 }
 function questionInfo(i){
- const q=Q[i]
- return '<span class="tag">'+topics[q[1]]+'</span>'
+ return '<span class="tag">'+Book.tag(i)+'</span>'
 }
 function detail(i,a){
+ if(Book.isForm(Q[i]))return Book.detail(i,a)
  const q=Q[i],ok=a===q[3],empty=!a
- return '<div class="slab">'+questionInfo(i)+' <small>ص '+ar(q[0])+'</small><div class="reviewText">'+sequencePrompt(q)+'</div><div class="visual">'+graphic(q[6])+'</div>'+(isSequence(q)?sequenceReview(q,a):(!ok?'<div class="bad">'+(empty?'بدون إجابة':'إجابتكِ &nbsp; '+answer(a))+'</div>':'')+'<p class="ok"><b>'+(ok?'إجابتكِ الصحيحة':'الصواب')+' &nbsp; '+answer(q[3])+'</b></p>')+'<p>'+fmt(q[4])+'</p></div>'
+ return '<div class="slab">'+questionInfo(i)+' <small>'+Book.atPage(i)+'</small><div class="reviewText">'+sequencePrompt(q)+'</div><div class="visual">'+graphic(q[6])+'</div>'+(isSequence(q)?sequenceReview(q,a):(!ok?'<div class="bad">'+(empty?'بدون إجابة':'إجابتكِ &nbsp; '+answer(a))+'</div>':'')+'<p class="ok"><b>'+(ok?'إجابتكِ الصحيحة':'الصواب')+' &nbsp; '+answer(q[3])+'</b></p>')+'<p>'+fmt(q[4])+'</p></div>'
 }
 function errors(){
  let ids=Object.keys(S.wrong).map(Number)
  const pending=live('fix')
  render(header()+title('دفتر أخطائي',ids.length?'لديكِ '+ar(ids.length)+' فقرة للمراجعة. تختفي الفقرة عندما تحلّينها صح.':'دفتركِ خالٍ من الأخطاء يا سكينة.')+
  (pending||ids.length?'<div class="hgroup">'+B(pending?'كمّلي تدريب الأخطاء':'تدرّبي على الأخطاء '+I('next'),pending?"start('fix')":"start('fix',true)",'violet')+'</div>':'')+
- ids.map(i=>'<details><summary>'+topics[Q[i][1]]+' · ص '+ar(Q[i][0])+' · عرض الحل</summary>'+detail(i,S.wrong[i])+'</details>').join(''))
+ ids.map(i=>'<details><summary>'+Book.tag(i)+' · '+Book.atPage(i)+' · عرض الحل</summary>'+detail(i,S.wrong[i])+'</details>').join(''))
 }
 function result(){
  let points=score(r),n=r.ids.length,bad=missed(r),all=bad.length===0,k=current
- let topicsHtml=topics.map((name,c)=>{
-  let ids=r.ids.filter(j=>Q[j][1]===c)
+ let parts=Book.groups[k]?Book.breakdown(k,r.ids):topics.map((name,c)=>[name,r.ids.filter(j=>Q[j][1]===c)])
+ let topicsHtml=parts.map(([name,ids])=>{
   let good=ids.filter(j=>r.a[j]===Q[j][3]).length
   return ids.length?'<div class="stat"><div class="row"><b>'+name+'</b><span>'+ar(good)+' من '+ar(ids.length)+'</span></div>'+bar(good,ids.length)+'</div>':''
  }).join('')
  const color=k[0]==='e'?+k.slice(1):0
  const blooms=Math.floor(count(r.a)/5)
  const retry=bad.length?B('تدرّبي على أخطاء الجولة '+I('next'),'retryMissed()','violet'):''
- render(header(k[0]==='m'?'models':'',k[0]==='m'?'النماذج':'الحديقة')+
- '<div class="scoreBox"><div class="eyebrow">'+nameOf(k)+'</div><div class="bouquet">'+Array.from({length:Math.min(8,blooms)},(_,j)=>'<span class="bloom" style="animation-delay:'+j*.055+'s">'+flower(color+j)+'</span>').join('')+'</div><h1>'+(all?'أبدعتِ يا سكينة!':points/n>.7?'أحسنتِ يا سكينة!':'نراجعها معًا يا سكينة')+'</h1><div class="big">'+ar(points)+' من '+ar(n)+'</div><p>'+ar(Math.round(100*points/n))+'٪'+(isTest(k)?' · أفضل نتيجة '+ar(S.best[k])+' من '+ar(n):'')+'</p><div class="rowStart">'+retry+(k!=='fix'?B(k[0]==='p'||k==='quick'||k==='order'?'جولة جديدة':'إعادة الاختبار','askRestart()'):'')+B('الحديقة',"nav('')")+'</div></div>'+
- '<div class="panel"><h2>نتيجتكِ حسب المهارة</h2>'+topicsHtml+'</div>'+
+ render(header(Book.back(k),Book.backLabel(k))+
+ '<div class="scoreBox"><div class="eyebrow">'+nameOf(k)+'</div><div class="bouquet">'+Array.from({length:Math.min(8,blooms)},(_,j)=>'<span class="bloom" style="animation-delay:'+j*.055+'s">'+flower(color+j)+'</span>').join('')+'</div><h1>'+(all?'أبدعتِ يا سكينة!':points/n>.7?'أحسنتِ يا سكينة!':'نراجعها معًا يا سكينة')+'</h1><div class="big">'+ar(points)+' من '+ar(n)+'</div><p>'+ar(Math.round(100*points/n))+'٪'+(isTest(k)?' · أفضل نتيجة '+ar(S.best[k])+' من '+ar(n):'')+'</p><div class="rowStart">'+retry+(k!=='fix'?B(!isTest(k)?'جولة جديدة':'إعادة الاختبار','askRestart()'):'')+(Book.groups[k]?B('العودة للمراجعة',"nav('"+Book.back(k)+"')",'soft'):'')+B('الحديقة',"nav('')")+'</div></div>'+
+ '<div class="panel"><h2>'+(k==='btest'?'نتيجتكِ حسب الفصل':'نتيجتكِ حسب المهارة')+'</h2>'+topicsHtml+'</div>'+
  (bad.length?'<div class="hgroup"><h2>نراجع هذه الأسئلة</h2><small>'+ar(bad.length)+' من '+ar(n)+'</small></div>'+bad.map(i=>detail(i,r.a[i])).join(''):'')+
  (points?'<details><summary>إجاباتي الصحيحة · '+ar(points)+'</summary>'+r.ids.filter(i=>r.a[i]===Q[i][3]).map(i=>detail(i,r.a[i])).join('')+'</details>':''))
 }
@@ -402,6 +406,7 @@ function reorder(n,remove=false){
 function renderInputs(i){
  const [,,t,a,w,o,v]=Q[i],fixed=locked(i),value=active(i)??'',parts=value.split(' '),n=a.split(' ').length,table=v?.[0]==='table'&&!o.length&&v.slice(1).flat().filter(y=>y==='؟').length===n
  const field=j=>'<input inputmode="numeric" type="text" pattern="[0-9٠-٩۰-۹]*" autocomplete="off" class="digit" aria-label="الإجابة '+ar(j+1)+'" dir="ltr" placeholder="؟" maxlength="12" value="'+ar(digits(parts[j]??''))+'" oninput="inputChanged(this)" onkeydown="keyMove(event,'+j+')" '+(fixed?'disabled':'')+'>'
+ if(Book.isForm(Q[i]))return Book.tableInput(i,value,field,fixed&&!isTest(current))
  const art='<div class="visual">'+graphic(v,table?field:null)+'</div>'
  if(o.length){
   const cls=o.every(x=>x.length===1&&/[<>=+×÷−]/.test(x))?'symbols':o.some(x=>x.length>13||x.includes(' ، '))||o.length===5||o.some(x=>x==='@12'||x==='@13'||x==='@14')?'long':''
@@ -426,19 +431,19 @@ function question(reset=true,bloom=false){
  let n=r.ids.length,m=count(r.a),left=n-m,last=r.pos===n-1
  let feedback=''
  if(fixed)feedback=test?'<div class="notice">'+I('ok')+' اعتُمدت إجابتكِ. يظهر التصحيح بعد التسليم.</div>':
- '<div class="notice '+(ok?'yes':'no')+'" role="status"><strong>'+(ok?'إجابة صحيحة يا سكينة!':isSequence(q)?'راجعي الأعداد بجانب علامة ✕.':'الصواب &nbsp; '+answer(q[3]))+'</strong><p>'+fmt(q[4])+'</p></div>'
+ '<div class="notice '+(ok?'yes':'no')+'" role="status"><strong>'+(ok?'إجابة صحيحة يا سكينة!':Book.isForm(q)?'راجعي الخانات المصحّحة بالأخضر.':isSequence(q)?'راجعي الأعداد بجانب علامة ✕.':'الصواب &nbsp; '+answer(q[3]))+'</strong><p>'+fmt(q[4])+'</p></div>'
  let action=fixed?(left===0?B(test?'تسليم الاختبار':'عرض النتيجة',test?'submitAsk()':'finish()','rose mainAction'):B((last?'سؤال متبقٍّ':'التالي')+I('next'),'nextQuestion()','violet mainAction')):
   B('اعتماد الإجابة '+I('ok'),'approve()','rose mainAction','id="confirm" '+(canCheck(i)?'':'disabled'))
  let label= nameOf(current)
- let controls='<nav class="quizNav row"><button class="link" onclick="leave()">'+I('back')+(current[0]==='m'?'النماذج':'الحديقة')+'</button><div class="rowStart">'+B(I('pad')+'مسوّدة','openPad()')+B(I('grid')+'الأسئلة','mapQuestions()')+'</div></nav>'
+ let controls='<nav class="quizNav row"><button class="link" onclick="leave()">'+I('back')+Book.backLabel(current)+'</button><div class="rowStart">'+B(I('pad')+'مسوّدة','openPad()')+B(I('grid')+'الأسئلة','mapQuestions()')+'</div></nav>'
  render(controls+'<div class="progressBar"><div class="grow"><div class="row status"><strong>'+label+'</strong><span>السؤال '+ar(r.pos+1)+' من '+ar(n)+'</span></div>'+bar(m,n)+'</div><div class="'+(bloom?'bloom':'')+'">'+flower(Math.floor(Math.max(0,m-1)/5),m>0&&m%5===0)+'</div></div>'+
  '<section class="panel quiz"><div class="row">'+questionInfo(i)+'<button aria-pressed="'+!!flagged+'" class="mark '+(flagged?'active':'')+'" onclick="flag()">'+I('flag')+(flagged?'للمراجعة':'علّمي السؤال')+'</button></div>'+
  '<h1>'+sequencePrompt(q)+'</h1>'+renderInputs(i)+feedback+'</section>'+
  '<div class="actions">'+B(I('back')+'السابق','moveTo('+(r.pos-1)+')','',r.pos===0?'disabled':'')+action+(!fixed&&left>1?B('تخطّي','nextQuestion()','ghost'):'')+'</div>'+
- '<div class="row subline"><span>'+ar(m)+' من '+ar(n)+' معتمدة · '+(test?'اختبار':'تدريب')+'</span>'+(test?B('تسليم الاختبار','submitAsk()','ghost'):'<small>ص '+ar(q[0])+'</small>')+'</div>'+
+ '<div class="row subline"><span>'+ar(m)+' من '+ar(n)+' معتمدة · '+(test?'اختبار':'تدريب')+'</span>'+(test?B('تسليم الاختبار','submitAsk()','ghost'):'<small>'+Book.atPage(i)+'</small>')+'</div>'+
  '<p class="subline">'+(storageOK?'يُحفظ تقدّمك تلقائيًا، ولا تتغيّر الإجابة بعد اعتمادها.':'تعذّر الحفظ، اتركي الصفحة مفتوحة.')+'</p>',true,reset)
 }
-function leave(){nav(current[0]==='m'?'models':'')}
+function leave(){nav(Book.back(current))}
 function approve(){
  let i=idNow()
  if(!editable(i)||!canCheck(i))return
@@ -449,7 +454,8 @@ function approve(){
  save();question(false,flowerNow)
  if(flowerNow)toast('تفتّحت زهرة جديدة يا سكينة!')
  const action=app.querySelector('.mainAction')
- if(action.getBoundingClientRect().bottom>window.innerHeight)action.scrollIntoView({block:'end'})
+ if(Book.isForm(Q[i])&&!isTest(current))app.querySelector('.workTable').scrollIntoView({block:'nearest'})
+ else if(action.getBoundingClientRect().bottom>window.innerHeight)action.scrollIntoView({block:'end'})
 }
 function moveTo(n){
  if(!r||r.end||n<0||n>=r.ids.length)return
