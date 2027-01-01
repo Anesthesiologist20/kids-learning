@@ -4,7 +4,33 @@ const app=$('app'),modal=$('modal')
 const ar=x=>String(x).replace(/[0-9]/g,c=>'٠١٢٣٤٥٦٧٨٩'[Number(c)])
 const digits=x=>String(x).replace(/[٠-٩۰-۹]/g,d=>d.charCodeAt(0)&15).replace(/\D/g,'').slice(0,12)
 const esc=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;')
-const expression=s=>'<bdi class="expr '+(String(s).length<11?'compact':'')+'" dir="ltr">'+ar(esc(s)).replace(/_(.)_/g,'<u>$1</u>')+'</bdi>'
+// Keep the stored operands, comparisons and answer keys in logical order.
+// RTL lays out the terms; a whole numeral (including an underline or a missing
+// digit) is a single LTR run. A math sign in its own RTL run mirrors <, > and
+// parentheses, including when the sign appears by itself on an answer button.
+const mathNames={'+':'زائد','−':'ناقص','×':'ضرب','÷':'قسمة','=':'يساوي','≈':'يساوي تقريبًا','>':'أكبر من','<':'أصغر من','⟶':'يعطي','◯':'فراغ','□':'فراغ','(':'افتح القوس',')':'أغلق القوس','–':'إلى'}
+const mathSign=ch=>ch==='⟶'?'<bdi class="mathArrow" dir="ltr">⟵</bdi>':'<bdi class="mathSign" dir="rtl">'+esc(ch)+'</bdi>'
+function mathTerm(token){
+ const parts=token.match(/[0-9٠-٩۰-۹٬_□]+|[^\s]/gu)||[]
+ return '<span class="mathTerm" dir="rtl">'+parts.map(part=>{
+  if(/^[()<>+=×÷−≈◯⟶،–]$/u.test(part))return mathSign(part)
+  return '<bdi class="mathAtom" dir="ltr">'+ar(esc(part)).replace(/_([٠-٩])_/g,'<u>$1</u>')+'</bdi>'
+ }).join('')+'</span>'
+}
+function expression(value){
+ const raw=String(value).trim()
+ const tokens=raw.replace(/([+−×÷=≈<>⟶◯،–])/gu,' $1 ').trim().split(/\s+/)
+ const label=raw.replaceAll('_','').replace(/[+−×÷=≈><⟶◯□()–]/gu,c=>' '+mathNames[c]+' ').replace(/\s+/g,' ').trim()
+ // Wrap between complete terms on small screens, never inside a number or
+ // between an operation sign and the term it introduces.
+ const pieces=[]
+ for(let i=0;i<tokens.length;i++){
+  const pair=i>0&&i+1<tokens.length&&/^[+−×÷=≈<>⟶◯□،–]$/u.test(tokens[i])
+  const op=pair?mathSign(tokens[i++])+' ':''
+  pieces.push('<span class="mathPair" dir="rtl">'+op+mathTerm(tokens[i])+'</span>')
+ }
+ return '<bdi class="expr'+(raw.length<11?' compact':'')+'" dir="rtl" role="math" aria-label="'+esc(ar(label))+'">'+pieces.join(' ')+'</bdi>'
+}
 const math=s=>/^\d+(?:\s*،\s*\d+)+$/.test(s)?orderedNumbers(s.split(/\s*،\s*/)):expression(s)
 const fmt=x=>String(x).split(/(\[[^\]]+\])/).map((s,i)=>i%2?math(s.slice(1,-1)):ar(esc(s))).join('')
 const icons={
@@ -31,7 +57,7 @@ function flower(k,bloom=true){
  for(let j=0;j<ang;j++) petals+='<ellipse cx="50" cy="17" rx="'+[11.8,15,7.7][id]+'" ry="19" transform="rotate('+(j*360/ang)+' 50 33)" fill="url(#'+u+')" stroke="var(--rim)" stroke-width=".65"/>'
  return '<svg class="flower '+colors[id]+'" viewBox="0 0 100 105" aria-hidden="true"><defs><linearGradient id="'+u+'" x1=".1" y1="0" x2=".7" y2=".9"><stop stop-color="var(--rim)"/><stop offset=".54" stop-color="var(--petal)"/><stop offset="1" stop-color="var(--shade)"/></linearGradient><linearGradient id="'+u+'g" x1="0" x2="1" y1="0" y2="1"><stop stop-color="#a4dc94"/><stop offset="1" stop-color="#228971"/></linearGradient><radialGradient id="'+u+'y" cx=".34" cy=".22" r=".8"><stop stop-color="#fff8b0"/><stop offset=".52" stop-color="#ffcf53"/><stop offset="1" stop-color="#f69728"/></radialGradient></defs><ellipse cx="50" cy="99" rx="31" ry="4" fill="#805470" opacity=".12"/><path d="M50 92Q46 70 50 42" fill="none" stroke="#429574" stroke-width="6"/><path d="M48 80Q21 80 16 55Q40 54 48 80M51 87Q53 63 84 61Q79 87 51 87" fill="url(#'+u+'g)"/><path d="M23 61L44 77M57 81L76 68" stroke="#428b68" stroke-linecap="round" stroke-width="1.7" opacity=".7"/><path d="M30 77H70L65 96Q50 102 35 96Z" fill="url(#'+u+')"/><rect x="27" y="73" width="46" height="9" rx="4.5" fill="var(--rim)"/><g '+(bloom?'':'transform="translate(25 23) scale(.5)"')+'>'+petals+'<circle cx="50" cy="33" r="14" fill="url(#'+u+'y)"/><ellipse cx="46" cy="27" rx="4" ry="2.4" fill="#fff7c6" opacity=".8"/></g></svg>'
 }
-// A position is always a row. Only digits and mathematical expressions run LTR.
+// Ordered lists are vertical. Only the digits inside a single number run LTR.
 const positions=['الأول','الثاني','الثالث','الرابع','الخامس','السادس']
 const reviewOrder=[367,173,477]
 const numericCell=x=>'<bdi class="numberValue" dir="ltr">'+ar(esc(x))+'</bdi>'
@@ -80,7 +106,7 @@ const notes=[
  ['الدورات','ضعي فاصلًا بعد كل ثلاثة أرقام من اليمين، ثم اقرئي من اليسار. دورة الملايين، ثم الألوف، ثم الآحاد.','[2٬034٬005] مليونان وأربعة وثلاثون ألفًا وخمسة.'],
  ['القياسية واللفظية','نستخدم الأرقام في الصيغة القياسية، والكلمات في الصيغة اللفظية. اكتبي صفرًا مكان المنزلة الخالية.','خمسة آلاف وثلاثة تكتب [5003].'],
  ['الصيغة التحليلية','اكتبي قيمة كل رقم غير صفري، ثم اربطي القيم بعلامات الجمع.','[63042 = 60000 + 3000 + 40 + 2]']],
- [['المقارنة','قارني عدد المنازل أولًا. إذا تساوى، ابدئي من اليسار حتى تجدي أول اختلاف. فتحة إشارة المقارنة تتجه إلى العدد الأكبر.','[5621 > 5612] لأن رقم العشرات 2 أكبر من 1.'],
+ [['المقارنة','اقرئي العدد الأول على اليمين. إذا تساوى عدد المنازل فقارني الأرقام بدءًا بأكبر منزلة في كل عدد. فتحة إشارة المقارنة تتجه إلى العدد الأكبر.','[5621 > 5612] لأن رقم العشرات 2 أكبر من 1.'],
  ['الترتيب','التصاعدي يبدأ بالأصغر، والتنازلي يبدأ بالأكبر. اقرئي القائمة من الأعلى إلى الأسفل.','مثال على الترتيب التصاعدي [304 ، 340 ، 403 ، 430]'],
  ['التقريب','انظري إلى الرقم يمين المنزلة المطلوبة. إن كان 5 أو أكبر فزيدي المنزلة واحدًا. ضعي أصفارًا مكان الأرقام على يمينها.','إلى أقرب مئة، [2468 ≈ 2500].'],
  ['التقدير','قرّبي كل عدد إلى المنزلة المطلوبة قبل إجراء العملية. قارني الناتج بما تتوقعينه.','لأقرب عشرة، [67 + 24 ≈ 70 + 20 = 90].']],
@@ -286,14 +312,14 @@ function spin(el){
  setTimeout(()=>{el.disabled=false},1180)
 }
 function lineGraph(names,values){
- let max=Math.max(...values),points=values.map((n,i)=>[34+i*(328/(values.length-1)),143-n*109/max])
+ let max=Math.max(...values),points=values.map((n,i)=>[362-i*(328/(values.length-1)),143-n*109/max])
  return '<svg class="linechart" viewBox="0 0 396 184" role="img" aria-label="'+ar(names.map((n,i)=>n+' '+values[i]).join('، '))+'">'+[35,62,89,116,143].map(y=>'<path d="M17 '+y+'H381" stroke="#e4d6ef"/>').join('')+'<polyline points="'+points.map(a=>a.join(',')).join(' ')+'" fill="none" stroke="#ac3870" stroke-width="4" stroke-linejoin="round"/>'+points.map(([x,y],i)=>'<circle cx="'+x+'" cy="'+y+'" r="6" fill="#a8346b" stroke="#fff" stroke-width="2"/><text font-size="17" text-anchor="middle" fill="#642c6b" x="'+x+'" y="'+(y-12)+'">'+ar(values[i])+'</text><text font-size="15" x="'+x+'" y="169" text-anchor="middle" fill="#48244f">'+names[i]+'</text>').join('')+'</svg>'
 }
 function graphic(v,field=null){
  if(!v)return ''
  let [type,a,b,c]=v
  if(type==='array')return Book.flowers(a,b)
- if(type==='sum')return '<div class="sum"><b>'+ar(a)+'</b><span>'+b+'</span><b>'+ar(c)+'</b></div>'
+ if(type==='sum')return '<div class="sum"><b dir="ltr">'+ar(a)+'</b><span>'+b+'</span><b dir="ltr">'+ar(c)+'</b></div>'
  if(type==='rank')return graphic(b)
  if(type==='dots')return '<div class="dots">'+Array.from({length:a},(_,j)=>'<b>'+(j<b?'×':'')+'</b>').join('')+'</div>'
  if(type==='tally')return tally(a)
@@ -312,7 +338,7 @@ function graphic(v,field=null){
  }
  if(type==='table'){
   let j=0
-  return '<table class="func">'+[a,b].map((row,i)=>'<tr><th>'+(i?'المخرجة':'المدخلة')+'</th>'+row.map(x=>'<td>'+(field&&x==='؟'?field(j++):ar(x))+'</td>').join('')+'</tr>').join('')+'</table>'
+  return '<table class="func" dir="rtl">'+[a,b].map((row,i)=>'<tr><th>'+(i?'المخرجة':'المدخلة')+'</th>'+row.map(x=>'<td>'+(field&&x==='؟'?field(j++):ar(x))+'</td>').join('')+'</tr>').join('')+'</table>'
  }
  return ''
 }
@@ -410,7 +436,8 @@ function renderInputs(i){
  const art='<div class="visual">'+graphic(v,table?field:null)+'</div>'
  if(o.length){
   const cls=o.every(x=>x.length===1&&/[<>=+×÷−]/.test(x))?'symbols':o.some(x=>x.length>13||x.includes(' ، '))||o.length===5||o.some(x=>x==='@12'||x==='@13'||x==='@14')?'long':''
-  return art+'<div class="alts '+cls+'">'+r.order[i].map((x,j)=>{
+  const hint=o.includes('>')&&o.includes('<')?'<p class="readOrder">الطرف الأول على اليمين.</p>':''
+  return art+hint+'<div class="alts '+cls+'">'+r.order[i].map((x,j)=>{
    let selected=x===value,show=fixed&&!isTest(current)
    let color=show&&x===a?'success':show&&selected?'fail':selected?'picked':''
    return '<button class="choice '+color+'" onclick="choose('+j+')" aria-pressed="'+selected+'" '+(fixed?'disabled':'')+'><span class="letter">'+(show&&x===a?I('ok'):selected?(show?I('x'):I('ok')):'أبجدهوز'[j])+'</span><span class="answer">'+answer(x)+'</span></button>'
@@ -424,7 +451,11 @@ function renderInputs(i){
   if(fixed&&!isTest(current))return art+sequenceReview(Q[i],value)
   return '<p class="readOrder">اكتبي القيم من الأعلى إلى الأسفل.</p><div class="orderedFields">'+Array.from({length:n},(_,j)=>'<label><span>'+positions[j]+'</span>'+field(j)+'</label>').join('')+'</div>'
  }
- return art+(table?'':'<div class="numInputs">'+Array.from({length:n},(_,j)=>field(j)).join('')+'</div>')+(n>1&&!fixed?'<p class="subline">اكتبي القيم من اليسار إلى اليمين.</p>':'')
+ if(v?.[0]==='tokens'&&n>1){
+  const labels=[...new Set(v[1])]
+  if(labels.length===n)return art+'<div class="numInputs labelled">'+labels.map((x,j)=>'<label>'+esc(x)+field(j)+'</label>').join('')+'</div>'
+ }
+ return art+(table?'':'<div class="numInputs">'+Array.from({length:n},(_,j)=>field(j)).join('')+'</div>')+(n>1&&!fixed?'<p class="subline">ابدئي بأول خانة من اليمين.</p>':'')
 }
 function question(reset=true,bloom=false){
  let i=idNow(),q=Q[i],test=isTest(current),fixed=locked(i),flagged=r.flags[i],ok=fixed&&r.a[i]===q[3]

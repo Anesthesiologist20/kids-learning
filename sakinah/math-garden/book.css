@@ -31,7 +31,7 @@
 .picks+.picks .mini[aria-pressed=true]{box-shadow:none;border-bottom-color:#aa2359}
 .labelEq{font-size:1.45rem;line-height:1.5;font-weight:bold;text-align:center;color:#653d8c;margin:9px auto}
 .stepNote{padding:13px 15px;background:#f6f1fb;color:#482961;display:flex;align-items:flex-start;gap:12px;border-radius:16px;text-align:right;margin:14px auto 2px;line-height:1.85}
-.stepNote b{direction:ltr;unicode-bidi:isolate;flex:none;padding:3px 9px;border-radius:10px;background:#734299;color:#fff;font-size:.87rem}
+.stepNote b{direction:rtl;white-space:nowrap;unicode-bidi:isolate;flex:none;padding:3px 9px;border-radius:10px;background:#734299;color:#fff;font-size:.87rem}
 .stepNote p{flex:1}
 .walk,.labAction,.bookControls,.chapterTag{justify-content:space-between;margin-top:10px}
 .walk .btn{padding:9px 14px;font-size:.92rem}
@@ -83,6 +83,7 @@
 .notesMoney{display:flex;justify-content:center;gap:9px}
 .notesMoney b{min-width:0;flex:1;padding:10px 3px;background:#e0f7ed;outline:1px dashed #52927d;outline-offset:-5px;border-radius:8px;color:#135842;font-size:1.25rem}
 .notesMoney small{display:block;color:inherit;font-size:.79rem}
+/* Keep the ones column at the right edge, even in an RTL lesson. */
 .subDigits{direction:ltr;font-variant-numeric:tabular-nums}
 .subDigits tbody :is(td,th){font-size:1.34rem;background:#fff;color:#462450}
 .subDigits tbody tr:last-child>*{border-top:2px solid #86609a}

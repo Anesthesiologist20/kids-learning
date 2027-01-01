@@ -109,10 +109,15 @@ footer{text-align:center;margin:24px 0 0;font-size:.78rem}
 .tag{font-size:.82rem;color:#683c87;border-radius:99px;background:#f6eefc;display:inline-flex;align-items:center;padding:5px 12px;font-weight:bold}
 .mark{color:#715283;font-size:.86rem;min-height:38px;padding:6px 10px;border-radius:12px;display:flex;align-items:center;gap:6px}
 .mark.active{background:#ffebcc;color:#924c10}.mark.active .ico{fill:#fdb448}
-.expr{direction:ltr;unicode-bidi:isolate-override;display:inline-block;max-width:100%;white-space:normal;text-align:center;vertical-align:middle;line-height:1.65;font-weight:bold;letter-spacing:.015em;font-variant-numeric:tabular-nums}
+.expr,.mathPair,.mathTerm{display:inline-flex;direction:rtl;unicode-bidi:isolate;align-items:baseline;justify-content:center}
+.expr,.mathPair{column-gap:.2em}
+.mathPair,.mathTerm{white-space:nowrap;flex:none;overflow-wrap:normal;word-break:normal}
+.mathAtom,.mathArrow,.mathSign{display:inline-block;unicode-bidi:isolate-override;direction:ltr;white-space:nowrap}
+.mathSign{direction:rtl}
+.expr{flex-wrap:wrap;max-width:100%;white-space:normal;text-align:center;vertical-align:middle;line-height:1.65;font-weight:bold;letter-spacing:.015em;font-variant-numeric:tabular-nums}
 .expr u{color:#b01557;text-decoration:underline 3px;text-underline-offset:.15em}
-.quiz h1 .expr{display:block;width:fit-content;max-width:100%;margin:8px auto 2px;color:#512e71;font-size:1.14em;line-height:1.6}
-.quiz h1 .expr.compact{display:inline-block;margin:0 .16em}
+.quiz h1 .expr{display:flex;width:fit-content;max-width:100%;margin:8px auto 2px;color:#512e71;font-size:1.14em;line-height:1.6}
+.quiz h1 .expr.compact{display:inline-flex;margin:0 .16em}
 .alts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:18px}
 .alts.long{grid-template-columns:1fr}
 .alts.symbols{grid-template-columns:repeat(auto-fit,minmax(60px,1fr))}
@@ -120,7 +125,7 @@ footer{text-align:center;margin:24px 0 0;font-size:.78rem}
 .choice .letter{background:#f7f1fa;color:#754f8f;width:32px;height:32px;font-size:.88rem;flex:none;border-radius:10px;display:grid;place-items:center}
 .choice .answer{flex:1;text-align:center;min-width:0}
 .alts.long .choice{font-size:1.04rem;min-height:60px}
-.symbols .choice{font-size:1.7rem;text-align:center;justify-content:center;direction:ltr}
+.symbols .choice{font-size:1.7rem;text-align:center;justify-content:center;direction:rtl}
 .symbols .letter{display:none}
 .choice.picked{border-color:#ba3671;color:#932055;background:#fff2f7;box-shadow:0 3px #f0c0d5}
 .choice.picked .letter{background:#ad2662;color:white}
@@ -129,14 +134,16 @@ footer{text-align:center;margin:24px 0 0;font-size:.78rem}
 .choice.fail{border-color:#dc6587;background:#fff1f4;color:var(--bad);box-shadow:none}
 .choice.success .letter{background:var(--good);color:white}
 .numInputs,.tiles,.letters,.tokens,.dots,.wheelbox,.visual,.numbers{display:flex;align-items:center;justify-content:center;gap:9px;flex-wrap:wrap}
-.numInputs{direction:ltr}
+.numInputs{direction:rtl}
+.numInputs.labelled label{display:grid;justify-items:center;gap:4px;font-size:.87rem;font-weight:bold}
+.numInputs.labelled .digit{width:clamp(48px,14vw,76px)}
 .numInputs{margin-top:13px}
 .digit,.filled{direction:ltr;font-size:1.43rem;font-weight:bold;color:#62338d;width:clamp(60px,12vw,85px);min-width:0;min-height:60px;text-align:center;border:2px solid #d8c5e6;background:#fefbff;border-radius:15px;padding:6px 2px;line-height:1.45;caret-color:var(--berry);font-family:Tahoma,"Noto Sans Arabic",sans-serif}
 .digit:focus{outline:none;border-color:var(--berry);box-shadow:0 0 0 4px #ffe2ee}
 .numInputs .digit:only-child{width:min(280px,95%);font-size:1.75rem}
 .digit:disabled{opacity:1;color:var(--violet);-webkit-text-fill-color:var(--violet)}
 .filled{display:grid;place-items:center;font-size:1.12rem;min-width:62px;width:auto;padding:4px 11px;min-height:49px}
-.tiles{margin:16px 0 7px;direction:ltr}
+.tiles{margin:16px 0 7px;direction:rtl}
 .tiles button{font-size:1.14rem;background:#f1e7ff;color:#5f3793;min-height:47px;border-radius:12px;padding:6px 13px;direction:ltr}
 .rankZone .filled:disabled{opacity:1}
 .filled.empty{border-style:dashed;color:#aa95b9}
@@ -151,21 +158,22 @@ footer{text-align:center;margin:24px 0 0;font-size:.78rem}
 .visual{margin:4px auto 15px;width:min(100%,500px);padding:10px 0}
 .visual:empty{display:none}
 .sum{display:grid;direction:ltr;grid-template-columns:1.2em auto;font-size:1.8rem;letter-spacing:.24em;font-family:Tahoma,"Noto Sans Arabic",sans-serif;font-weight:bold;text-align:right;border-bottom:3px solid #704880;line-height:1.55;padding:4px 12px;background:linear-gradient(90deg,#ffffff00,#fff7fa);font-variant-numeric:tabular-nums}
+.sum b{direction:ltr;unicode-bidi:isolate}
 .sum b:first-child{grid-column:2}
 .sum b:last-child{grid-column:2}
 .letters span,.tokens span{display:grid;place-items:center;background:#fbe2eb;min-height:44px;min-width:36px;border-radius:10px;font-size:1.3rem;font-weight:bold;padding:2px 6px}
 .letters span:nth-child(2n){background:#e1f6f3}
 .letters span:nth-child(3n){background:#eee3fc}
 .tokens span{font-size:.92rem;color:#412e4d;background:#f7f1ff}
-.dots{direction:ltr;gap:6px}.dots b{background:radial-gradient(at 30% 20%,#ffe681,#ffb430);border-radius:50%;width:clamp(26px,7vw,40px);aspect-ratio:1;display:grid;place-items:center;line-height:1;font-size:1.75rem;color:#601544}
+.dots{direction:rtl;gap:6px}.dots b{background:radial-gradient(at 30% 20%,#ffe681,#ffb430);border-radius:50%;width:clamp(26px,7vw,40px);aspect-ratio:1;display:grid;place-items:center;line-height:1;font-size:1.75rem;color:#601544}
 table{border:1px solid #e2d4ed;border-spacing:0;border-radius:15px;overflow:hidden;font-weight:bold;text-align:center;width:100%;background:white}
 td,th{padding:7px 6px}tr+tr>*{border-top:1px solid #e6ddef}td{border-right:1px solid #e6ddef}
 th{background:#f3ebfc;color:#5a337d}
-td{font-size:1.11rem;direction:ltr}
+td{font-size:1.11rem;direction:rtl}
 .tally{height:28px;max-width:100%;display:inline-block;vertical-align:middle;color:#663387;stroke:currentColor;stroke-width:2.7;stroke-linecap:round}
-.func{direction:ltr;table-layout:fixed}
+.func{direction:rtl;table-layout:fixed}
 .func th{direction:rtl;font-size:.92rem;width:24%}
-.func td{padding:6px 1px;border-right:0;border-left:1px solid #e6ddef}
+.func td{padding:6px 1px;border-left:0;border-right:1px solid #e6ddef}
 .func .digit{min-height:47px;width:90%;border-radius:9px;font-size:1.22rem}
 .plot{display:grid;grid-template-columns:auto 1fr;align-items:center;gap:9px 14px;width:100%;font-weight:bold}
 .plot b{font-size:.91rem}
@@ -299,7 +307,7 @@ main{padding:0 14px 16px}.nav{min-height:68px;padding:10px 0}.nav .btn,.nav .lin
 
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;animation:none!important}}
 </style>
-<link rel="stylesheet" href="book.css?v=study1">
+<link rel="stylesheet" href="book.css?v=rtl1">
 </head>
 <body>
 <main id="app"></main>
@@ -307,6 +315,6 @@ main{padding:0 14px 16px}.nav{min-height:68px;padding:10px 0}.nav .btn,.nav .lin
 <div id="hint" role="status"></div>
 <noscript>فعّلي جافاسكربت لفتح حديقة الأعداد.</noscript>
 <script src="questions.js?v=order2"></script>
-<script src="book.js?v=study1"></script>
-<script src="garden.js?v=study1"></script>
+<script src="book.js?v=rtl1"></script>
+<script src="garden.js?v=rtl1"></script>
 </body></html>

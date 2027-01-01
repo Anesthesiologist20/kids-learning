@@ -57,7 +57,7 @@ const lessons=[
   numbers(0,'اكتبي بالأرقام خمسة ملايين وسبعة آلاف وتسعة.',5007009,'اكتبي كل دورة في موضعها. الملايين 5، والألوف 007، والآحاد 009.')],
  [22,'خطوات حل المسألة الأربع','افهمي المطلوب، ثم اختاري خطّة، ونفّذيها، وتحقّقي من الحل.','بقيت 8 وردات بعد إهداء 5. نبحث عن العدد الأول، فنجمع [8 + 5 = 13]. نتحقّق بطرح [13 − 5 = 8].',
   choice(2,'حسبت مها أنّ الباقي من 35 ريالًا بعد دفع 18 هو 17. أي عملية تتحقّق بها من الحل؟','[17 + 18 = 35]','إذا أضفتِ ما دفعتِه إلى الباقي عاد المبلغ الأول.','[35 + 18 = 53]','[18 − 17 = 1]')],
- [24,'المقارنة بين الأعداد','قارني عدد المنازل، ثم ابدئي من اليسار حتى تجدي أوّل رقم مختلف. الفتحة نحو الأكبر.','[31642 > 31599] لأنّ 6 مئات أكبر من 5 مئات.',
+ [24,'المقارنة بين الأعداد','قارني عدد المنازل، ثم ابدئي بأكبر منزلة في كل عدد حتى تجدي أوّل رقم مختلف. الفتحة نحو الأكبر.','[31642 > 31599] لأنّ 6 مئات أكبر من 5 مئات.',
   choice(1,'اختاري إشارة المقارنة المناسبة في [802075 □ 802705].','<','أول اختلاف في المئات. صفر أصغر من 7.','>','=')],
  [29,'ترتيب الأعداد','اختاري الأصغر أولًا للترتيب التصاعدي، والأكبر أولًا للتنازلي. قارني الباقي بالطريقة نفسها.','تصاعديًا من الأعلى إلى الأسفل [4029 ، 4092 ، 4209].',
   exercise(1,'رتّبي الأعداد تصاعديًا من الأصغر إلى الأكبر.','6089 6098 6809 6890','نبدأ بالعددين اللذين فيهما صفر في المئات، ثم نقارن العشرات في كل زوج.',[],['rank',[6890,6098,6809,6089],null])],
@@ -289,7 +289,7 @@ const picks=(labels,field,val)=>'<div class="picks">'+labels.map((x,i)=>mini(x,"
 let demo={}
 function stages(messages){
  const n=messages.length,step=demo.step
- return '<div class="stepNote" aria-live="polite"><b>'+ar(step+1)+' / '+ar(n)+'</b><p>'+fmt(messages[step])+'</p></div><div class="walk">'+
+ return '<div class="stepNote" aria-live="polite"><b>'+ar(step+1)+' من '+ar(n)+'</b><p>'+fmt(messages[step])+'</p></div><div class="walk">'+
  B(I('back')+'السابق',"Book.change('step',"+(step-1)+")",'ghost',!step?'disabled':'')+
  B(step===n-1?I('redo')+'من البداية':'الخطوة التالية '+I('next'),"Book.change('step',"+((step+1)%n)+")",'soft')+'</div>'
 }
@@ -309,7 +309,7 @@ function multiply(){
   visual='<div class="prodTable active'+step+'">'+draw([['الخطوة','العملية','الناتج'],['الآحاد','['+o+' × '+x+']',step>=1?p:'؟'],['العشرات','['+t+' × '+x+']',step>=2?q:'؟'],['الجمع',step>=3?'['+p+' + '+q+']':'الناتجان',step>=3?sum:'؟']],'products')+'</div>'
  }else if(mode===1){
   const cell=(u,v,s)=>'<div class="part '+(s===step?'highlight':'')+'">'+math(v+' × '+u)+'<b>'+ar(step>=s?v*u:'؟')+'</b></div>'
-  visual='<div class="areaGrid" dir="ltr"><i>×</i><b>'+ar(a)+'</b><b>'+ar(b)+'</b><b>'+ar(t)+'</b>'+cell(a,t,2)+cell(b,t,2)+'<b>'+ar(o)+'</b>'+cell(a,o,1)+cell(b,o,1)+'</div>'+
+  visual='<div class="areaGrid" dir="rtl"><i>×</i><b>'+ar(a)+'</b><b>'+ar(b)+'</b><b>'+ar(t)+'</b>'+cell(a,t,2)+cell(b,t,2)+'<b>'+ar(o)+'</b>'+cell(a,o,1)+cell(b,o,1)+'</div>'+
     line(step===3?'['+[a*t,b*t,a*o,b*o].join(' + ')+' = '+sum+']':'['+x+' = '+a+' + '+b+']')
   messages[0]='فكّكي العاملين. لكل مستطيل نضرب العدد فوقه في العدد المجاور له.'
   messages[1]='الآحاد في الصف السفلي. ['+(a*o)+' + '+(b*o)+' = '+p+'].'
@@ -409,9 +409,9 @@ function change(k,n){
  const btn=Array.from(pane.querySelectorAll('button')).find(b=>aria?b.getAttribute('aria-label')===aria:b.getAttribute('onclick')===focus)||(k==='step'&&pane.querySelector('.walk button:last-child'))
  if(btn)btn.focus({preventScroll:true})
 }
-function hub(i){
+function hub(i,mode=0){
  const k='bl'+i
- demo={lab:i,mode:0,step:0,ex:0,rows:4,bars:[0,0,0]}
+ demo={lab:i,mode,step:0,ex:0,rows:4,bars:[0,0,0]}
  const iconsFor=['edit','grid','leaf','chart','note','flag']
  const quick='<div class="quickLinks">'+B(I('book')+'دروس الكتاب · ٣٩',"nav('book')",'soft')+goBtn(I('edit')+(done('btest')?'نتيجة الاختبار':live('btest')?'كمّلي الاختبار':'اختبار · ٢٠ سؤالًا'),'btest','violet')+'</div>'
  render(header()+banner('مهم قبل الاختبار النهائي','مراجعة رياضيات الفصل الأول')+quick+
@@ -423,6 +423,7 @@ function hub(i){
 }
 function view(dest){
  if(dest==='before-final'){hub(0);return true}
+ if(dest==='money'){hub(5,1);return true}
  if(dest==='book'){openBook();return true}
  if(/^book-[1-6]$/.test(dest)){chapter(+dest.at(-1)-1);return true}
  if(/^lab-[1-6]$/.test(dest)){hub(+dest.at(-1)-1);return true}
