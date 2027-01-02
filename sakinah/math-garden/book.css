@@ -244,3 +244,24 @@
  .paperRow:has(.paperDigit:nth-child(4)){grid-template-columns:1fr 1.18fr 1fr 1fr 1.07rem 3.85rem}
  .paperTag .expr{font-size:.9rem}
 }
+
+/* Fit the new action in the unused toolbar space, preserving the lesson layout. */
+.mixSlot{flex:1;min-width:0;display:flex;justify-content:center}
+.mixSlot .mixLaunch,.reviewBanner .mixLaunch{color:#fff;background:linear-gradient(115deg,#982354,#bb336c);box-shadow:0 3px 0 #791641;gap:8px;padding:8px 13px;white-space:nowrap}
+.nav .mixLaunch .ico{color:inherit}
+.mixLaunch b{display:grid;place-items:center;min-width:27px;min-height:24px;padding:0 5px;border-radius:10px;background:#fff1f7;color:#951c51;font-size:.88rem}
+.reviewBanner .mixLaunch{position:absolute;bottom:9px;left:7px;min-height:44px;max-width:calc(29% - 4px);padding:4px 8px;font-size:.84rem;gap:6px;white-space:normal;line-height:1.35;border:2px solid #fff;box-shadow:0 3px 0 #791641,0 4px 10px #5f0b4333}
+.reviewBanner .mixLaunch .ico{display:none}
+@media(max-width:380px){.reviewBanner .mixLaunch{padding:3px 5px;gap:3px}.reviewBanner .mixLaunch b{min-width:22px;padding:0 2px}}
+.mixedOptions{display:grid;gap:12px;padding-bottom:4px}
+.mixedOptions p{color:#654671;margin:3px 0}
+.mixedOptions>small{text-align:center}
+.mixedMode{justify-content:flex-start;text-align:start;gap:14px;padding:16px;border-radius:18px;flex-wrap:wrap;box-shadow:0 3px 0 var(--edge);border:1px solid var(--edge);color:var(--tone);background:var(--tint)}
+.examMode{--edge:#f4cadf;--tone:#9a2055;--tint:#fff2f7}
+.trainMode{--edge:#e0d3f3;--tone:#64318f;--tint:#f7f1ff}
+.modeIcon{width:44px;height:44px;display:grid;place-items:center;background:var(--tone);color:#fff;border-radius:14px;font-size:1.14rem}
+.mixedMode .grow{min-width:min(100%,155px)}
+.mixedMode strong{display:block;font-size:1.1rem}
+.mixedMode small{display:block;color:#533c61;font-weight:normal;margin-top:3px}
+.modeState{font-size:.85rem;padding:5px 10px;border-radius:14px;background:#fff}
+@media(max-width:480px){.mixedMode{padding:12px;gap:10px}.modeState{margin-inline-start:54px}}

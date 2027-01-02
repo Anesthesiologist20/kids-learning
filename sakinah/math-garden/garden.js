@@ -34,6 +34,7 @@ function expression(value){
 const math=s=>/^\d+(?:\s*،\s*\d+)+$/.test(s)?orderedNumbers(s.split(/\s*،\s*/)):expression(s)
 const fmt=x=>String(x).split(/(\[[^\]]+\])/).map((s,i)=>i%2?math(s.slice(1,-1)):ar(esc(s))).join('')
 const icons={
+ mix:'M3 6L12 2L21 6L12 10ZM3 11L12 15L21 11M3 16L12 20L21 16',
  back:'M4 12H20M13 5L20 12L13 19',next:'M20 12H4M11 5L4 12L11 19',
  book:'M12 6C9 4 5 4 2 5V19Q7 17 12 20Q17 17 22 19V5Q17 3 12 6V20',
  edit:'M4 20L9 19L21 7L17 3L5 15Z M14 6L18 10M3 21H21',
@@ -151,14 +152,14 @@ const done=k=>S.runs[k]?.end
 const live=k=>S.runs[k]&&!done(k)
 const score=t=>t.ids.filter(i=>t.a[i]===Q[i][3]).length
 const missed=t=>t.ids.filter(i=>t.a[i]!==Q[i][3])
-const isTest=k=>k==='btest'||/^[em]/.test(k)
+const isTest=k=>k==='btest'||k==='bexam50'||/^[em]/.test(k)
 const nameOf=k=>Book.groups[k]?.label||(k==='order'?'تدريب ترتيب الأعداد':k==='quick'?'جولة الإحماء':k==='fix'?'تدريب الأخطاء':k[0]==='m'?'النموذج '+ar(+k.slice(1)+1):k[0]==='e'?'تحدّي '+challenges[+k.slice(1)]:topics[+k.slice(1)])
 const sizeOf=k=>k==='order'?reviewOrder.length:k==='quick'?5:k[0]==='e'?30:k[0]==='m'?MODELS[+k.slice(1)].length:12
 const more=k=>live(k)?'متابعة · '+ar(count(S.runs[k].a))+' من '+ar(S.runs[k].ids.length):done(k)?'نتيجتي · '+ar(score(S.runs[k]))+' من '+ar(S.runs[k].ids.length):ar(sizeOf(k))+' سؤالًا'
 const goBtn=(title,k,cls='')=>B(title,"start('"+k+"')",cls)
-function header(to='',label='الحديقة'){
+function header(to='',label='الحديقة',middle=''){
  const top=to==='parent'?'<a class="link" href="../?math=garden">'+I('back')+' ركن سكينة</a>':'<button class="link" onclick="nav(\''+to+'\')">'+I('back')+label+'</button>'
- return '<nav class="row nav">'+top+'<div class="rowStart">'+B(I('chart')+'نتائجي',"nav('results')")+B(I('note')+'دفتر أخطائي'+(count(S.wrong)?'<span class="badge">'+ar(count(S.wrong))+'</span>':''),"nav('errors')")+'</div></nav>'
+ return '<nav class="row nav">'+top+middle+'<div class="rowStart">'+B(I('chart')+'نتائجي',"nav('results')")+B(I('note')+'دفتر أخطائي'+(count(S.wrong)?'<span class="badge">'+ar(count(S.wrong))+'</span>':''),"nav('errors')")+'</div></nav>'
 }
 function title(t,s){return '<header class="topicHero"><h1>'+t+'</h1><p>'+s+'</p></header>'}
 function render(html,narrow=true,reset=true){
@@ -181,7 +182,7 @@ function view(dest=''){
  else if(dest==='results')results()
  else if(/^topic[0-6]$/.test(dest))lesson(+dest[5])
  else if(dest==='run-order'&&!S.runs.order)return start('order')
- else if(/^run-(quick|order|fix|btest|b[cl][0-5]|e[0-2]|p[0-6]|m\d{1,2})$/.test(dest)&&S.runs[dest.slice(4)]){
+ else if(/^run-(quick|order|fix|btest|bexam50|btrain50|b[cl][0-5]|e[0-2]|p[0-6]|m\d{1,2})$/.test(dest)&&S.runs[dest.slice(4)]){
   current=dest.slice(4);r=S.runs[current]
   if(r.end)result()
   else{S.last=current;save();question()}
@@ -226,7 +227,7 @@ function start(k,fresh=false,ids=null){
  if(!S.runs[k]||fresh){
   const i=+k.slice(1)
   if(!ids){
-   if(Book.groups[k])ids=Book.groups[k].ids.slice()
+   if(Book.groups[k])ids=Book.roundIds(k,S.runs[k]?.ids[0])
    else if(k==='order')ids=reviewOrder.slice()
    else if(k==='quick')ids=S.runs.quick?fy(PRACTICE).slice(0,5).map(pool=>pickPool(pool,1)[0]):[47,255,26,32,104]
    else if(k==='fix')ids=Object.keys(S.wrong).map(Number)
