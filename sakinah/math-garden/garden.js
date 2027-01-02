@@ -214,7 +214,7 @@ function models(){
 }
 function lesson(i){
  render(header()+title(topics[i],'راجعي الفكرة وجرّبي المثال، ثم ابدئي التدريب.')+
- '<div class="notes">'+notes[i].map(([t,x,e])=>'<article class="note"><h3>'+t+'</h3><p>'+fmt(x)+'</p><div class="demo">'+fmt(e)+'</div>'+(i===1&&t==='الترتيب'?goBtn(live('order')?'كمّلي تدريب الترتيب':'تدريب الترتيب · ٣ أسئلة','order','soft orderPractice'):'')+'</article>').join('')+'</div><div class="rowStart">'+B(I('edit')+'تدرّبي الآن','readTopic('+i+',true)','violet')+B('أنهيت المراجعة '+I('ok'),'readTopic('+i+',false)')+'</div>')
+ '<div class="notes">'+notes[i].map(([t,x,e])=>'<article class="note"><h3>'+t+'</h3><p>'+fmt(x)+'</p><div class="demo">'+fmt(e)+'</div>'+(i===6&&(t==='الضرب في رقم'||t==='الضرب في رقمين')?B('جرّبي الضرب خطوة بخطوة',"nav('"+(t==='الضرب في رقم'?'multiply-25-6':'before-final')+"')",'soft orderPractice'):i===1&&t==='الترتيب'?goBtn(live('order')?'كمّلي تدريب الترتيب':'تدريب الترتيب · ٣ أسئلة','order','soft orderPractice'):'')+'</article>').join('')+'</div><div class="rowStart">'+B(I('edit')+'تدرّبي الآن','readTopic('+i+',true)','violet')+B('أنهيت المراجعة '+I('ok'),'readTopic('+i+',false)')+'</div>')
 }
 function readTopic(i,play){S.read[i]=1;save();if(play)practice(i);else nav('')}
 function practice(i){start('p'+i,!!done('p'+i))}
@@ -311,9 +311,10 @@ function spin(el){
  el.disabled=true
  setTimeout(()=>{el.disabled=false},1180)
 }
-function lineGraph(names,values){
+function lineGraph(names,values,segment=-1){
  let max=Math.max(...values),points=values.map((n,i)=>[362-i*(328/(values.length-1)),143-n*109/max])
- return '<svg class="linechart" viewBox="0 0 396 184" role="img" aria-label="'+ar(names.map((n,i)=>n+' '+values[i]).join('، '))+'">'+[35,62,89,116,143].map(y=>'<path d="M17 '+y+'H381" stroke="#e4d6ef"/>').join('')+'<polyline points="'+points.map(a=>a.join(',')).join(' ')+'" fill="none" stroke="#ac3870" stroke-width="4" stroke-linejoin="round"/>'+points.map(([x,y],i)=>'<circle cx="'+x+'" cy="'+y+'" r="6" fill="#a8346b" stroke="#fff" stroke-width="2"/><text font-size="17" text-anchor="middle" fill="#642c6b" x="'+x+'" y="'+(y-12)+'">'+ar(values[i])+'</text><text font-size="15" x="'+x+'" y="169" text-anchor="middle" fill="#48244f">'+names[i]+'</text>').join('')+'</svg>'
+ const highlight=segment<0?'':'<polyline points="'+points.slice(segment,segment+2).map(a=>a.join(',')).join(' ')+'" fill="none" stroke="#15755c" stroke-linecap="round" stroke-width="7"/>'
+ return '<svg class="linechart" viewBox="0 0 396 184" role="img" aria-label="'+ar(names.map((n,i)=>n+' '+values[i]).join('، '))+'">'+[35,62,89,116,143].map(y=>'<path d="M17 '+y+'H381" stroke="#e4d6ef"/>').join('')+'<polyline points="'+points.map(a=>a.join(',')).join(' ')+'" fill="none" stroke="#ac3870" stroke-width="4" stroke-linejoin="round"/>'+highlight+points.map(([x,y],i)=>'<circle cx="'+x+'" cy="'+y+'" r="6" fill="#a8346b" stroke="#fff" stroke-width="2"/><text font-size="17" text-anchor="middle" fill="#642c6b" x="'+x+'" y="'+(y-12)+'">'+ar(values[i])+'</text><text font-size="15" x="'+x+'" y="169" text-anchor="middle" fill="#48244f">'+names[i]+'</text>').join('')+'</svg>'
 }
 function graphic(v,field=null){
  if(!v)return ''
@@ -409,7 +410,9 @@ function inputChanged(el){
  if(!editable(i))return
  let digitsOnly=digits(el.value)
  el.value=ar(digitsOnly)
- r.draft[i]=Array.from(document.querySelectorAll('#app .digit'),x=>digits(x.value)).join(' ')
+ const parts=[]
+ document.querySelectorAll('#app .digit').forEach((x,j)=>{parts[x.dataset.slot??j]=digits(x.value)})
+ r.draft[i]=parts.join(' ')
  save();$('confirm').disabled=!canCheck(i)
 }
 function keyMove(e,idx){
@@ -431,7 +434,7 @@ function reorder(n,remove=false){
 }
 function renderInputs(i){
  const [,,t,a,w,o,v]=Q[i],fixed=locked(i),value=active(i)??'',parts=value.split(' '),n=a.split(' ').length,table=v?.[0]==='table'&&!o.length&&v.slice(1).flat().filter(y=>y==='؟').length===n
- const field=j=>'<input inputmode="numeric" type="text" pattern="[0-9٠-٩۰-۹]*" autocomplete="off" class="digit" aria-label="الإجابة '+ar(j+1)+'" dir="ltr" placeholder="؟" maxlength="12" value="'+ar(digits(parts[j]??''))+'" oninput="inputChanged(this)" onkeydown="keyMove(event,'+j+')" '+(fixed?'disabled':'')+'>'
+ const field=(j,slot=j)=>'<input data-slot="'+slot+'" inputmode="numeric" type="text" pattern="[0-9٠-٩۰-۹]*" autocomplete="off" class="digit" aria-label="الإجابة '+ar(j+1)+'" dir="ltr" placeholder="؟" maxlength="12" value="'+ar(digits(parts[slot]??''))+'" oninput="inputChanged(this)" onkeydown="keyMove(event,'+j+')" '+(fixed?'disabled':'')+'>'
  if(Book.isForm(Q[i]))return Book.tableInput(i,value,field,fixed&&!isTest(current))
  const art='<div class="visual">'+graphic(v,table?field:null)+'</div>'
  if(o.length){

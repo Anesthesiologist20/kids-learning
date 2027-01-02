@@ -30,9 +30,7 @@
 .picks+.picks .mini{background:#fff;border-color:transparent;border-radius:0;border-bottom:3px solid #efe9f1}
 .picks+.picks .mini[aria-pressed=true]{box-shadow:none;border-bottom-color:#aa2359}
 .labelEq{font-size:1.45rem;line-height:1.5;font-weight:bold;text-align:center;color:#653d8c;margin:9px auto}
-.stepNote{padding:13px 15px;background:#f6f1fb;color:#482961;display:flex;align-items:flex-start;gap:12px;border-radius:16px;text-align:right;margin:14px auto 2px;line-height:1.85}
-.stepNote b{direction:rtl;white-space:nowrap;unicode-bidi:isolate;flex:none;padding:3px 9px;border-radius:10px;background:#734299;color:#fff;font-size:.87rem}
-.stepNote p{flex:1}
+
 .walk,.labAction,.bookControls,.chapterTag{justify-content:space-between;margin-top:10px}
 .walk .btn{padding:9px 14px;font-size:.92rem}
 .labAction{border-top:1px solid #efe1ee;margin-top:17px;padding-top:16px}
@@ -59,19 +57,7 @@
 .cellMiss b{background:#d8f8ea;border-radius:8px;padding:2px 5px}
 .cellGood .ico,.cellMiss .ico{width:1em;height:1em}
 .workTable .numberValue{font-size:1.15em;line-height:1.4}
-.prodTable .workTable tr>*{transition:background .2s}
-.prodTable.active1 tbody tr:first-child>*,.prodTable.active2 tbody tr:nth-child(2)>*,.prodTable.active3 tbody tr:last-child>*,.vRow.highlight,.part.highlight{color:#792043;background:#ffe4ec}
-.prodTable .workTable td{font-size:1.25rem}
-.prodTable .workTable th{padding:11px 3px}
-.areaGrid{display:grid;grid-template-columns:1fr 2.4fr 2fr;align-items:center;gap:5px;font-size:1.16rem;max-width:370px;margin:auto}
-.areaGrid i{color:#a43964;font-weight:bold}
-.part{border-radius:10px;background:#f1e9fc;display:flex;align-items:center;flex-direction:column;padding:8px 3px;font-size:1rem}
-.part b{font-size:1.32rem}
-.verticalMath{max-width:300px;margin:0 auto;font-size:1.36rem;line-height:1.55}
-.vRow{display:grid;grid-template-columns:1.4em 4fr 6fr;align-items:center;border-radius:7px;padding:2px 8px}
-.vRow b{text-align:right;font-variant-numeric:tabular-nums;letter-spacing:.18em;direction:ltr;unicode-bidi:isolate-override}
-.vRow small{font-size:.96rem}
-.vRow:nth-child(3),.vRow:nth-child(5){border-top:2px solid #875694;border-radius:0}
+
 .beds{display:grid;justify-items:center;margin:18px auto;gap:14px}
 .flowerArray{display:grid;grid-template-columns:repeat(var(--cols),1fr);gap:clamp(3px,1vw,7px);width:min(100%,calc(var(--cols)*37px));margin:auto}
 .flowerArray i{display:block;aspect-ratio:1;--blossom:radial-gradient(circle closest-side,#ffd06a 0 55%,#f39a37 74%,transparent 90%);--petal:radial-gradient(ellipse closest-side,hsl(calc(332 - 56*var(--t)),78%,75%) 2%,hsl(calc(332 - 56*var(--t)),66%,61%) 93%,transparent 100%);background:var(--blossom) 50% 50%/40% 40%,var(--petal) 50% 0/43% 61%,var(--petal) 0 50%/61% 43%,var(--petal) 100% 50%/61% 43%,var(--petal) 50% 100%/43% 61%;background-repeat:no-repeat;filter:drop-shadow(0 2px 0 #883e791e)}
@@ -83,11 +69,7 @@
 .notesMoney{display:flex;justify-content:center;gap:9px}
 .notesMoney b{min-width:0;flex:1;padding:10px 3px;background:#e0f7ed;outline:1px dashed #52927d;outline-offset:-5px;border-radius:8px;color:#135842;font-size:1.25rem}
 .notesMoney small{display:block;color:inherit;font-size:.79rem}
-/* Keep the ones column at the right edge, even in an RTL lesson. */
-.subDigits{direction:ltr;font-variant-numeric:tabular-nums}
-.subDigits tbody :is(td,th){font-size:1.34rem;background:#fff;color:#462450}
-.subDigits tbody tr:last-child>*{border-top:2px solid #86609a}
-.step1 .subDigits tbody tr:first-child>:nth-child(-n+2),.step2 .subDigits tbody tr:first-child>:is(:nth-child(2),:nth-child(3)),.step3 .subDigits tbody tr:first-child>:nth-child(n+3),.step4 .subDigits tbody tr:last-child>*{color:#882852;background:#ffe6f0}
+
 .bookUnit{display:flex;align-items:center;gap:12px;text-align:right;min-height:112px;padding:16px;border:1px solid var(--line);background:white;border-radius:19px}
 .bookUnit b{font-size:1.02rem;line-height:1.5;display:block}
 .bookUnit small{font-size:.82rem;display:block;margin-top:4px}
@@ -121,13 +103,7 @@
  .labelEq{font-size:1.24rem;margin:5px auto 8px}
  .workTable th{font-size:.87rem}
  .workTable td{font-size:1rem}
- .workTable td,.workTable th,.prodTable .workTable th{padding:6px 2px}
- .prodTable .workTable td{font-size:1.09rem}
  .workTable .digit{font-size:1.13rem}
- .subDigits tbody :is(td,th){font-size:1.23rem}
- .subDigits thead th{font-size:.8rem}
- .stepNote{padding:10px;gap:8px;font-size:.96rem;margin-top:11px}
- .stepNote b{font-size:.78rem;padding:3px 7px}
  .walk,.labAction{gap:5px}
  .walk .btn,.labAction .btn{font-size:.88rem;gap:5px;padding:9px}
  .bookIndex{grid-template-columns:1fr;gap:10px}
@@ -143,7 +119,6 @@
  .labSwitch .mini,.quickLinks .btn,.picks .mini{font-size:.85rem}
  .picks .mini{padding:4px}
  .quickLinks .ico,.labSwitch .mini .ico{display:none}
- .stepNote b{font-size:.74rem}
 }
 .chartBuild{display:flex;direction:rtl;gap:16px;justify-content:center;margin:14px auto}
 .barEdit{display:grid;justify-items:center;gap:6px;width:23%}
@@ -151,3 +126,121 @@
 .barRail{position:relative;width:48px;padding:0;height:140px;background:repeating-linear-gradient(to top,#ddcfe6 0 1px,#faf6fd 1px 10%);border-radius:9px 9px 0 0;isolation:isolate;display:grid;place-items:center}
 .barRail b{background:white;border-radius:7px;line-height:1.5;min-width:1.6em}
 .barRail i{position:absolute;inset:auto 0 0;background:linear-gradient(#c7689a,#915cc1);height:var(--level);border-radius:8px 8px 0 0;z-index:-1}
+/* The methods use the same example, so a learner can compare the written work. */
+.examples{display:grid;grid-template-columns:repeat(3,minmax(0,1fr)) minmax(0,1.04fr);gap:7px;margin-block:6px 10px}
+.examples .mini,.otherExamples{min-width:0;min-height:44px;font-size:1.05rem;padding:5px 2px}
+.otherExamples{position:relative;display:flex;align-items:center;justify-content:center;gap:7px;border:1px solid #dfd4e7;border-radius:13px;cursor:pointer;color:#634377;background:#fffbff;font-weight:bold;font-size:.95rem}
+.otherExamples select{position:absolute;inset:0;opacity:0;width:100%;height:100%;cursor:pointer;font-size:1rem}
+.otherExamples:after{content:"";width:6px;height:6px;border-inline-start:2px solid;border-bottom:2px solid;transform:rotate(45deg);margin-top:-3px}
+.otherExamples.chosen{color:#882451;border-color:#bf4f83;background:#ffe8f1;box-shadow:inset 0 0 0 1px #bf4f83}
+.otherExamples:focus-within{outline:3px solid #9760c4;outline-offset:2px}
+.methods .picks{display:grid;grid-template-columns:1fr 1fr 1.4fr;gap:0;margin:0 0 14px;border-bottom:2px solid #eee5f2}
+.methods .mini{background:transparent;border:0;border-radius:0;color:#694b78;min-height:43px;font-size:.97rem;position:relative;padding:5px 2px}
+.methods .mini[aria-pressed=true]{color:#992451;box-shadow:none}
+.methods .mini[aria-pressed=true]:after{content:"";position:absolute;bottom:-2px;inset-inline:3%;height:3px;border-radius:5px;background:#b12d64}
+/* Rows are laid out from the right; the label and operator stay out of the digits. */
+.paper{--cell:clamp(34px,9vw,45px);--hand:#854508;max-width:calc(7rem + var(--places)*4.25rem);margin:0 auto;color:#432852;background:white;border:1px solid #e6d8ec;border-radius:16px;overflow:hidden;line-height:1.2;font-variant-numeric:tabular-nums;font-weight:bold;box-shadow:0 4px 10px #55295d06}
+.paperRow{display:grid;grid-template-columns:repeat(var(--places),minmax(0,1fr)) 1.35rem 4.7rem;align-items:stretch}
+.paperRow:not(:last-child){border-bottom:1px solid #f1eaf5}
+.paperRow.ruleUnder{border-bottom:2px solid #74437e}
+.paperDigit,.paperTag,.paperSign{display:grid;place-items:center;min-height:var(--cell)}
+.paperDigit,.paperSign{font-size:1.55rem}
+.paperDigit{border-inline-end:1px solid #eee6f3;position:relative;isolation:isolate}
+.paperRow:not(.carryRow) .paperDigit:before{content:"";position:absolute;inset:3px 9%;z-index:-1;border-radius:8px}
+.paperDigit.isFactor{color:#9b1f53}
+.paperDigit.isFactor:before{background:#ffe1ed}
+.paperDigit.isWritten,.completeRow{color:#0c654d}
+.paperDigit.isWritten:before,.completeRow{background:#ddf7eb}
+.paperDigit.isWritten,.paperDigit.isShift{animation:inkIn .25s ease-out both}
+.paperDigit.isShift,.paperDigit.shifted{color:var(--hand)}
+.paperDigit.isShift:before{background:#ffedc4}
+.paperSign{color:#783e8a;font-size:1.35rem}
+.paperTag{font-size:.86rem;color:#704479;white-space:nowrap}
+.paperTag .expr{font-size:.98rem;line-height:1.2;column-gap:.14em}
+.paperHead{background:#f6f0fc;color:#653d7e}
+.paperHead>*{min-height:32px;font-size:.86rem}
+.paperHead .paperTag,.paperHead .paperSign{background:#f6f0fc}
+.carryRow>*{min-height:32px;font-size:.88rem;color:var(--hand)}
+.carryRow b{background:#ffecb8;border:1px solid #e4b25a;display:grid;place-items:center;font-size:1.05rem;width:1.58em;height:1.58em;border-radius:50%}
+.carryRow .lift{z-index:2}
+.carryRow .useCarry b{box-shadow:0 0 0 3px #fff3d4}
+.carryRow .spent b{background:#fff6de;color:#886343;border-color:#ead7b9;position:relative}
+.carryRow .spent b:after{content:"";position:absolute;width:92%;height:2px;border-radius:3px;background:#ab5852;transform:rotate(-39deg)}
+.carryRow.plusCarry>*{min-height:30px}
+.paper .beforeRegroup .paperDigit{font-size:1.12rem;color:#71567b}
+.paper .paperDigit.replaced{color:#886a84;text-decoration:line-through #b24466 2px}
+.paper .regrouped .paperDigit{font-size:1.34rem}
+.paper .beforeRegroup>*{min-height:31px}
+@keyframes inkIn{from{opacity:.08}to{opacity:1}}
+
+/* Each step names the active operation and keeps the buttons together. */
+.stepNote{background:#f8f3fc;border:1px solid #eaddf4;color:#4e2f62;padding:11px 15px 13px;border-radius:16px;text-align:right;margin:13px auto 0;line-height:1.75}
+.phase{display:flex;justify-content:space-between;align-items:center;gap:6px;font-size:1rem}
+.phase strong{color:#643783}
+.phase span{white-space:nowrap;font-size:.86rem;font-weight:bold;line-height:1.6;color:#704396;background:#ebdef9;padding:2px 10px;border-radius:20px}
+.stepNote .labelEq{font-size:1.36rem;color:#8f1d54;margin:4px auto}
+.stepNote .labelEq .expr{line-height:1.38}
+.stepNote p{margin-top:4px;font-size:1rem}
+.stepNote.finished{background:#eefaf5;border-color:#c7e9de;color:#155744}
+.finished .phase strong,.finished .labelEq{color:#135e48}
+.finished .phase span{color:#155e4a;background:#d6f0e7}
+.walk{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.65fr);gap:10px;scroll-margin-bottom:16px}
+.walk .btn{padding:9px 5px;font-size:.97rem;min-height:46px}
+.walk .stepPrev{color:#714b88}
+.workTable .currentRow>*{color:#8e164a;background:#ffe7f0}
+.workTable .currentRow td:last-child{color:#105e49;background:#dff8ed}
+.ruleTable td:nth-child(2){color:#714880}
+.workTable.areaModel{width:100%;max-width:450px;border-radius:15px;direction:rtl}
+.workTable.areaModel th{padding:5px 2px;font-size:1.18rem;line-height:1.5}
+.areaModel tr>:first-child{width:20%}
+.areaModel small{display:block;font-size:.87rem;line-height:1.45;color:inherit}
+.areaModel td{height:78px;padding:5px 2px;color:#765b80;background:#fffdff;font-size:.98rem;line-height:1.4}
+.areaModel td strong{display:block;font-size:1.3rem}
+.areaModel .solved{background:#f2fcf8;color:#17614e}
+.areaModel .firstSpot{box-shadow:inset 0 0 0 2px #c4427b}
+.areaModel .spot,.areaTotals .spot{background:#ffe3ef;color:#81224c}
+.areaModel td.spot{box-shadow:inset 0 0 0 2px #ca588a}
+.areaTotals{display:flex;gap:6px;max-width:450px;margin:8px auto 0}
+.areaTotals span{border-radius:10px;background:#f7f2fb;color:#634578;font-size:.87rem;flex:1;padding:4px;font-weight:bold}
+.areaTotals b{display:block;font-size:1.12rem}
+.areaTotals .totalDone{background:#def8ed;color:#0d674c}
+.beds.group0>.flowerArray>i:not(.firstRow),.beds.group1>.flowerArray>i:not(.firstCol){opacity:.42;filter:saturate(.5)}
+.beds.group0>.flowerArray>.firstRow,.beds.group1>.flowerArray>.firstCol{outline:2px solid #b1396c;outline-offset:1px;border-radius:8px}
+.chartRead.at0 .marksHand tr:nth-child(1) td,.chartRead.at1 .marksHand tr:nth-child(n+2) td,.chartRead.at0 .key span,.chartRead.at1 .key span:first-child,.chartRead.at2 .key span:not(:first-child){background:#ffecf3;color:#85204b}
+.chartRead.at0 .plot p:nth-child(2) i,.chartRead.at1 .plot p:nth-child(4) i,.chartRead.at2 .plot p:nth-child(-n+4) i{background:#19795e}
+.chartRead .key span{padding:3px 6px;border-radius:7px}
+.chartRead .plot i{flex:none}
+.barHints{display:flex;justify-content:center;gap:16px;font-weight:bold;color:#71438f}
+.barHints span{width:23%}
+.notesMoney .ten{color:#6c358b;background:#f3e5ff;outline-color:#9a74b1}
+@media(max-width:630px){
+ .examples{gap:5px}
+ .examples .mini,.otherExamples{border-radius:11px;font-size:.96rem}
+ .otherExamples{font-size:.89rem;gap:5px}
+ .methods .mini{font-size:.92rem}
+ .methods .picks{margin-bottom:11px}
+ .stepNote{padding:9px 11px 11px;line-height:1.7;margin-top:11px}
+ .stepNote .labelEq{font-size:1.24rem;margin-block:4px}
+ .phase strong{font-size:.97rem}
+ .paperRow{grid-template-columns:repeat(var(--places),minmax(0,1fr)) 1.16rem 4.05rem}
+ .paperHead .paperDigit,.paperTag{font-size:.84rem}
+ .paperDigit{font-size:1.42rem}
+ .paperTag .expr{font-size:.91rem}
+ .paperTag .mathPair{column-gap:.11em}
+ .areaModel tr>:first-child{width:22%}
+ .areaModel td{font-size:.93rem;height:68px}
+ .areaModel td strong{font-size:1.21rem}
+ .areaModel:has(tr>:nth-child(4)) td{font-size:.85rem}
+ .labAction .btn{padding-inline:7px}
+ .workTable.products tr>:first-child{overflow-wrap:anywhere}
+ .chartRead .piewrap{gap:11px}
+}
+@media(max-width:380px){
+ .otherExamples.chosen{font-size:.92rem}
+ .otherExamples.chosen:after{display:none}
+ .stepNote .phase strong{font-size:1rem}
+ .stepNote p{font-size:1.06rem}
+ .areaModel small,.paperHead .paperDigit{font-size:.9rem}
+ .paperRow:has(.paperDigit:nth-child(4)){grid-template-columns:1fr 1.18fr 1fr 1fr 1.07rem 3.85rem}
+ .paperTag .expr{font-size:.9rem}
+}

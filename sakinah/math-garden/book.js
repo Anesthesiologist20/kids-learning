@@ -3,9 +3,9 @@
 const Book=(()=>{
 const first=Q.length, groups={}, source={}
 const unit=['القيمة المنزلية','الجمع والطرح','تنظيم البيانات وعرضها وتفسيرها','الأنماط والجبر','الضرب في عدد من رقم واحد','الضرب في عدد من رقمين']
-const labs=['الضرب بالجدول','بناء الجداول','المصفوفات','عرض البيانات','الطرح عبر الأصفار','الاستدلال']
+const labs=['الضرب خطوة بخطوة','بناء الجداول','المصفوفات','عرض البيانات','الطرح عبر الأصفار','الاستدلال']
 const short=['الضرب','الجداول','المصفوفات','البيانات','الطرح','الاستدلال']
-const labsPage=['١٨٦، ١٨٨، ١٩١','٨٢، ١١٦، ١٢٠، ١٢٧','١٣٩','٧٩، ٨٤، ٨٧، ٩٠','٦٧','١١٤، ١٨٣']
+const labsPage=['١٥٧، ١٦٣، ١٨٨، ١٩١','٨٢، ١١٦، ١٢٠، ١٢٧','١٣٩','٧٩، ٨٤، ٨٧، ٩٠','٦٧','١١٤، ١٨٣']
 function add(key,label,back,items){
  const ids=items.map(([page,t,prompt,keyAnswer,explain,opts=[],pic=null,skill])=>{
   const id=Q.length
@@ -28,9 +28,10 @@ const fieldSet=(x,y)=>{
 }
 function areaSet(x,y){
  const a=x-x%10,b=x%10,c=y-y%10,d=y%10
- return cells(6,'أكملي الأجزاء الأربعة لنموذج المساحة، ثم اجمعيها لإيجاد ['+x+' × '+y+'].',[a*c,b*c,a*d,b*d,x*y],
-  'نضرب كل جزء من '+x+' في كل جزء من '+y+'، ثم نجمع ['+[a*c,b*c,a*d,b*d].join(' + ')+' = '+x*y+'].',
-  [['×',a,b],[c,'?','?'],[d,'?','?'],['المجموع','كل الأجزاء','?']],'area')
+ // Answer strings predate the new visual order: tens × tens is still slot 0.
+ return cells(6,'أكملي نموذج المساحة لإيجاد ['+x+' × '+y+']. ابدئي من أعلى اليمين، ثم أكملي صفّ العشرات في الأسفل.',[a*c,b*c,a*d,b*d,x*y],
+  'في الصف الأول ['+b+' × '+d+' = '+b*d+'] و['+a+' × '+d+' = '+a*d+']. في الصف الثاني ['+b+' × '+c+' = '+b*c+'] و['+a+' × '+c+' = '+a*c+']. نجمع ['+[b*d,a*d,b*c,a*c].join(' + ')+' = '+x*y+'].',
+  [['×',b,a],[d,'?','?'],[c,'?','?'],['المجموع','كل الأجزاء','?']],'area')
 }
 function borrow(x,y){
  const a=Math.floor(x/1000)-1,b=x%10+10
@@ -117,11 +118,11 @@ const lessons=[
   numbers(6,'قدّري [687 × 4] بتقريب 687 إلى أقرب مئة.',2800,'نضرب [700 × 4 = 2800].')],
  [151,'ضرب عدد من رقمين في رقم دون إعادة تجميع','اضربي الآحاد ثم العشرات. يمكنك تفكيك العدد إلى عشرات وآحاد وجمع الناتجين.','[23 × 3 = 60 + 9 = 69].',
   cells(6,'احسبي [32 × 2] باستعمال النواتج الجزئية.',[4,60,64],'نضرب 2 في الآحاد ثم في العشرات. [4 + 60 = 64].',[['العملية','الناتج'],['[2 × 2]','?'],['[2 × 30]','?'],['المجموع','?']],'products')],
- [157,'ضرب عدد من رقمين في رقم مع إعادة التجميع','إذا تجاوز ناتج الآحاد 9، اكتبي رقم الآحاد وأضيفي عدد العشرات المنقولة إلى ناتج ضرب العشرات.','[27 × 4] يعطينا 28 آحادًا. نكتب 8، ثم نحسب [4 × 2 + 2 = 10] عشرات، فيكون الناتج 108.',
+ [157,'ضرب عدد من رقمين في رقم مع إعادة التجميع','إذا تجاوز ناتج الآحاد 9، اكتبي رقم الآحاد وأضيفي عدد العشرات المنقولة إلى ناتج ضرب العشرات.','في [27 × 4] نبدأ بـ [4 × 7 = 28]. نكتب 8 في الآحاد ونرفع 2 فوق العشرات. نحسب [4 × 2 + 2 = 10] عشرات. نكتب 0 في العشرات و1 في المئات، فيكون الناتج 108.',
   numbers(6,'احسبي [46 × 7].',322,'من [6 × 7 = 42] نكتب 2 وننقل 4 عشرات. [4 × 7 + 4 = 32] عشرات.')],
  [161,'اختيار خطة لمسائل الضرب','ابحثي عن عدد المجموعات وعدد العناصر في كل مجموعة. بعد الضرب، راجعي إن كان هناك جزء نضيفه أو نطرحه.','في 3 باقات 12 وردة لكل باقة. بعد إهداء 5 وردات يبقى [3 × 12 − 5 = 31].',
   numbers(6,'في 6 صناديق 14 كتابًا لكل صندوق. وزّعت المعلمة 9 كتب. كم كتابًا بقي؟',75,'نحسب المجموع [6 × 14 = 84] ثم نطرح [84 − 9 = 75].')],
- [163,'ضرب عدد من ثلاثة أرقام في رقم','اضربي الآحاد فالعشرات فالمئات، وأضيفي ما نقلتِه في كل منزلة حتى لو كان رقم المنزلة صفرًا.','[304 × 6 = 1800 + 24 = 1824].',
+ [163,'ضرب عدد من ثلاثة أرقام في رقم','اضربي الآحاد فالعشرات فالمئات، وأضيفي ما نقلتِه في كل منزلة حتى لو كان رقم المنزلة صفرًا.','[6 × 4 = 24]، نكتب 4 ونرفع 2. في العشرات [6 × 0 + 2 = 2]. في المئات [6 × 3 = 18]. الناتج 1824.',
   numbers(6,'ما ناتج [208 × 7]؟',1456,'نفكّك 208 إلى 200 و8. [1400 + 56 = 1456].')]
 ],[
  [175,'الضرب في مضاعفات العشرة','اضربي أولًا في عدد العشرات، ثم اضربي الناتج في 10.','[24 × 30 = 24 × 3 × 10 = 720].',
@@ -130,7 +131,7 @@ const lessons=[
   numbers(6,'قدّري [64 × 38] بتقريب كل عامل إلى أقرب عشرة.',2400,'نقرّب 64 إلى 60 و38 إلى 40. [60 × 40 = 2400].')],
  [183,'حلّ المسألة بالتمثيل','مثّلي الأشياء بقطع أو رسومات. جرّبي التبديل من دون تغيير عدد القطع، وراجعي القيمة الكلّية.','3 أوراق نقدية مجموعها 20 ريالًا، من فئتي 5 و10 فقط. تصلح ورقة من فئة 10 وورقتان من فئة 5.',
   numbers(2,'معك 5 أوراق نقدية من فئتي 5 و10 ريالات فقط، مجموعها 35 ريالًا. كم ورقة من فئة 10؟',2,'لو كانت كلها من فئة 5 لكان المجموع 25. كل تبديل يزيد 5، فنبدّل ورقتين حتى نصل إلى 35.')],
- [188,'ضرب عدد من رقمين في عدد من رقمين','فكّكي العامل الثاني إلى آحاد وعشرات. اضربي كل جزء في العامل الأول، ثم اجمعي الناتجين.','لحساب [26 × 35] نجد [5 × 26 = 130] ثم [30 × 26 = 780]. المجموع 910.',
+ [188,'ضرب عدد من رقمين في عدد من رقمين','فكّكي العامل الثاني إلى آحاد وعشرات. اضربي كل جزء في العامل الأول، ثم اجمعي الناتجين.','في [26 × 35] نبدأ بـ [5 × 6 = 30]. نكتب 0 ونرفع 3، ثم [5 × 2 + 3 = 13]. السطر الأول 130. نضع صفرًا في الآحاد للسطر الثاني لأننا نضرب في 30. نجمع [130 + 780 = 910].',
   fieldSet(37,24)],
  [191,'ضرب عدد من ثلاثة أرقام في عدد من رقمين','استعملي الخطوات نفسها مع المئات. عند الضرب في العشرات اكتبي صفرًا في منزلة الآحاد من الناتج الثاني.','[124 × 13 = 372 + 1240 = 1612].',
   fieldSet(123,32)]
@@ -213,11 +214,11 @@ const atPage=id=>(inBook(id)?'الكتاب ص ':'ص ')+ar(Q[id][0])
 const tag=id=>source[id]||topics[Q[id][1]]
 function flowers(rows,cols){
  return '<div class="flowerArray" role="img" aria-label="'+ar(rows)+' صفوف وفي كل صف '+ar(cols)+' زهرات" style="--cols:'+cols+'">'+
- Array.from({length:rows*cols},(_,i)=>'<i style="--t:'+Math.floor(i/cols)%2+'"></i>').join('')+'</div>'
+ Array.from({length:rows*cols},(_,i)=>'<i class="'+(i<cols?'firstRow ':'')+(i%cols===0?'firstCol':'')+'" style="--t:'+Math.floor(i/cols)%2+'"></i>').join('')+'</div>'
 }
-function draw(rows,kind='',field=null){
+function draw(rows,kind='',field=null,activeRow=-1){
  let index=0
- return '<table class="workTable '+kind+'"><thead>'+rows.map((row,i)=>'<tr>'+row.map((x,j)=>{
+ return '<table class="workTable '+kind+'"><thead>'+rows.map((row,i)=>(i===activeRow?'<tr class="currentRow">':'<tr>')+row.map((x,j)=>{
   const head=!i||!j,tag=head?'th':'td'
   const contents=x==='?'&&field?field(index++,row[0],rows[0][j]):fmt(x)
   return '<'+tag+(head?' scope="'+(i?'row':'col')+'"':'')+'>'+contents+'</'+tag+'>'
@@ -227,9 +228,11 @@ function tableInput(id,value,field,showKey=false){
  const q=Q[id], [,rows,kind]=q[6]
  const actual=String(value??'').split(' '),answers=q[3].split(' ')
  return '<div class="visual">'+draw(rows,kind,(j,col,row)=>{
-  const aria=ar(String(col)+'، '+row).replace(/[\[\]]/g,'')
-  if(!showKey)return field(j).replace(/aria-label="[^"]*"/,'aria-label="'+esc(aria)+'"')
-  const a=actual[j],b=answers[j]
+  // Preserve the original answer slots for saved drafts, scores and corrections.
+  const slot=kind==='area'?[3,2,1,0,4][j]:j
+  const aria=ar(kind==='area'&&j<4?row+' ضرب '+col:String(col)+'، '+row).replace(/[\[\]]/g,'')
+  if(!showKey)return field(j,slot).replace(/aria-label="[^"]*"/,'aria-label="'+esc(aria)+'"')
+  const a=actual[slot],b=answers[slot]
   return a===b?'<span class="cellGood">'+numericCell(b)+I('ok')+'</span>':
    '<span class="cellMiss">'+(a?'<del>'+numericCell(a)+'</del>':'<small>فارغة</small>')+'<b>'+numericCell(b)+I('ok')+'</b></span>'
  })+'</div>'
@@ -270,13 +273,13 @@ function openBook(){
 }
 function chapter(i){
  const k='bc'+i,ids=groups[k].ids
- const extra={67:5,79:4,82:2,84:4,87:4,90:4,114:6,116:2,120:2,127:2,139:3,183:6,188:1,191:1}
+ const extra={67:'lab-5',79:'lab-4',82:'lab-2',84:'bars',87:'line',90:'pie',114:'lab-6',116:'rule',120:'increase',127:'division',139:'lab-3',151:'multiply-23-3',157:'multiply-27-4',163:'multiply-304-6',175:'multiply-30-30',183:'money',188:'multiply-26-35',191:'multiply-134-23'}
  render(header('book','الفصول')+title(unit[i],'الفصل '+positions[i]+' · '+ar(ids.length)+' دروس')+
  '<div class="bookControls">'+thisBtn(k,'تدرّبي على الفصل · '+ar(ids.length)+' أسئلة')+B(S.read[k]?I('ok')+'تمّت القراءة':'أنهيت القراءة','Book.read('+i+')','soft','id="readUnit" '+(S.read[k]?'disabled':''))+'</div>'+
  '<div class="chapterList">'+lessons[i].map(([p,t,x,e],j)=>'<article class="note">'+
  '<div class="chapterTag"><span>الدرس '+math((i+1)+'–'+(j+1))+' · ص '+ar(p)+'</span>'+(S.seen[ids[j]]?'<span class="ok">'+I('ok')+'أجبتِ عنه</span>':'')+'</div>'+
  '<h3>'+t+'</h3><p>'+fmt(x)+'</p><div class="demo">'+fmt(e)+'</div>'+
- (extra[p]?B('جرّبي المثال التفاعلي '+I('next'),"nav('lab-"+extra[p]+"')",'ghost'):'')+'</article>').join('')+'</div>'+
+ (extra[p]?B('جرّبي المثال التفاعلي '+I('next'),"nav('"+extra[p]+"')",'ghost'):'')+'</article>').join('')+'</div>'+
  '<div class="bookControls">'+thisBtn(k,'تدرّبي على الفصل')+B('كل الفصول',"nav('book')",'soft')+'</div>')
 }
 function read(i){
@@ -287,64 +290,215 @@ function read(i){
 const mini=(lab,action,selected=false)=>'<button type="button" class="mini" aria-pressed="'+selected+'" onclick="'+action+'">'+lab+'</button>'
 const picks=(labels,field,val)=>'<div class="picks">'+labels.map((x,i)=>mini(x,"Book.change('"+field+"',"+i+")",val===i)).join('')+'</div>'
 let demo={}
-function stages(messages){
- const n=messages.length,step=demo.step
- return '<div class="stepNote" aria-live="polite"><b>'+ar(step+1)+' من '+ar(n)+'</b><p>'+fmt(messages[step])+'</p></div><div class="walk">'+
- B(I('back')+'السابق',"Book.change('step',"+(step-1)+")",'ghost',!step?'disabled':'')+
- B(step===n-1?I('redo')+'من البداية':'الخطوة التالية '+I('next'),"Book.change('step',"+((step+1)%n)+")",'soft')+'</div>'
-}
+const products=[[25,36],[25,6],[27,4],[26,35],[48,27],[134,23],[23,3],[304,6],[30,30]]
+const places=['الآحاد','العشرات','المئات','الألوف','عشرات الألوف']
+const digs=n=>Array.from(String(n),Number).reverse()
+const partsOf=n=>digs(n).map((v,i)=>v*10**i)
 const labelEq=txt=>'<div class="labelEq">'+fmt(txt)+'</div>'
 const line=(txt,mode)=>'<div class="exLine '+(mode||'')+'">'+fmt(txt)+'</div>'
-function multiply(){
- const {ex,mode,step}=demo
- const [x,y]=[[26,35],[48,27],[134,23]][ex],o=y%10,t=y-o,p=o*x,q=t*x,sum=p+q
- const a=x-x%10,b=x%10
- const messages=['فكّكي '+y+' إلى آحاد وعشرات. قيمة الآحاد '+o+' وقيمة العشرات '+t+'.',
-  'ابدئي بالآحاد. ['+o+' × '+x+' = '+p+'].',
-  'نضرب في '+t+' لأنّ '+t/10+' في منزلة العشرات. ['+t+' × '+x+' = '+q+'].',
-  'اجمعي الناتجين الجزئيين. ['+p+' + '+q+' = '+sum+'].']
- const chooser=picks(['بالجدول','نموذج المساحة','عموديًا'],'mode',mode)
- let visual=''
- if(mode===0){
-  visual='<div class="prodTable active'+step+'">'+draw([['الخطوة','العملية','الناتج'],['الآحاد','['+o+' × '+x+']',step>=1?p:'؟'],['العشرات','['+t+' × '+x+']',step>=2?q:'؟'],['الجمع',step>=3?'['+p+' + '+q+']':'الناتجان',step>=3?sum:'؟']],'products')+'</div>'
- }else if(mode===1){
-  const cell=(u,v,s)=>'<div class="part '+(s===step?'highlight':'')+'">'+math(v+' × '+u)+'<b>'+ar(step>=s?v*u:'؟')+'</b></div>'
-  visual='<div class="areaGrid" dir="rtl"><i>×</i><b>'+ar(a)+'</b><b>'+ar(b)+'</b><b>'+ar(t)+'</b>'+cell(a,t,2)+cell(b,t,2)+'<b>'+ar(o)+'</b>'+cell(a,o,1)+cell(b,o,1)+'</div>'+
-    line(step===3?'['+[a*t,b*t,a*o,b*o].join(' + ')+' = '+sum+']':'['+x+' = '+a+' + '+b+']')
-  messages[0]='فكّكي العاملين. لكل مستطيل نضرب العدد فوقه في العدد المجاور له.'
-  messages[1]='الآحاد في الصف السفلي. ['+(a*o)+' + '+(b*o)+' = '+p+'].'
-  messages[2]='العشرات في الصف العلوي. ['+(a*t)+' + '+(b*t)+' = '+q+'].'
- }else{
-  const vrow=(op,n,s,lab)=>'<div class="vRow '+(s===step?'highlight':'')+'"><span>'+op+'</span><b>'+ar(s>step?'؟':n)+'</b><small>'+lab+'</small></div>'
-  visual='<div class="verticalMath" dir="ltr">'+vrow('',x,-1,'')+vrow('×',y,0,'')+vrow('',p,1,math(o+' × '+x))+vrow('+',q,2,math(t+' × '+x))+vrow('',sum,3,'المجموع')+'</div>'
-  messages[2]='نضرب في '+t+'، لذا نكتب صفرًا في الآحاد. ['+t+' × '+x+' = '+q+'].'
+function stages(list){
+ const n=list.length,step=demo.step,last=step===n-1
+ const {title,eq,text}=list[step]
+ return '<div class="stepNote'+(last?' finished':'')+'" role="status" aria-atomic="true">'+
+   '<div class="phase"><strong>'+ar(title)+'</strong><span>'+ar(step+1)+' من '+ar(n)+'</span></div>'+
+   (eq?labelEq('['+eq+']'):'')+'<p>'+fmt(text)+'</p></div>'+
+   '<div class="walk">'+B('السابق',"Book.change('step',"+(step-1)+")",'stepPrev',!step?'disabled':'')+
+   B(last?I('redo')+'من البداية':'الخطوة التالية',"Book.change('step',"+((step+1)%n)+")",'violet stepNext')+'</div>'
+}
+// A single RTL grid keeps the ones under the ones. Each cell holds one whole number.
+function paperRow(cols,values,cls='',sign='',label='',decoration=()=>'',carry=false){
+ let cells=''
+ for(let i=0;i<cols;i++){
+  const value=values[i],filled=value!=null
+  cells+='<span class="paperDigit '+decoration(i)+'">'+(filled?
+    (carry?'<b>'+ar(value)+'</b>':ar(value)):'')+'</span>'
  }
- return picks(['26 × 35','48 × 27','134 × 23'].map(math),'ex',ex)+chooser+
- labelEq('['+y+' = '+o+' + '+t+']')+visual+stages(messages)
+ return '<div class="paperRow '+cls+'">'+cells+'<span class="paperSign">'+sign+'</span><span class="paperTag">'+label+'</span></div>'
+}
+function paper(cols,body,label){
+ return '<div class="paper" dir="rtl" style="--places:'+cols+'" role="group" aria-label="'+esc(ar(label))+'">'+
+  paperRow(cols,cols===4?['آحاد','عشرات','مئات','ألوف']:places,'paperHead')+body+'</div>'
+}
+function verticalSteps(x,y){
+ const a=digs(x),b=digs(y),multi=b.length>1
+ const rows=b.map(()=>[]),result=[],list=[]
+ // A frame is a copy of the written work at one pencil stroke. Undo never recomputes a carry from a later row.
+ function take(title,eq,text,marks={}){
+  list.push({title,eq,text,rows:rows.map(r=>r.slice()),result:result.slice(),...marks})
+ }
+ take('ابدئي بالآحاد',b[0]+' × '+a[0]+' = ؟','رتّبي الآحاد تحت الآحاد، والعشرات تحت العشرات. ابدئي بالرقمين الملوّنين على اليمين.',{row:0,col:0})
+ b.forEach((factor,row)=>{
+  if(!factor){
+   rows[row].push(0)
+   take('الضرب في صفر','0 × '+x+' = 0','رقم الآحاد صفر. حاصل ضرب أي عدد في صفر يساوي صفرًا، فنكتب 0 في الآحاد.',{row,col:0,written:[0]})
+   return
+  }
+  if(row){
+   rows[row].push(0)
+   take('ابدئي سطر العشرات',factor+' × 10 = '+factor*10,'قيمة '+factor+' هي '+factor*10+'. اكتبي 0 في الآحاد وابدئي من العشرات. لا تستخدمي حمل السطر الأول.',{row,col:-1,written:[0],zero:true})
+  }
+  let held=0
+  a.forEach((digit,col)=>{
+   const dest=col+row,base=factor*digit,total=base+held,unit=total%10
+   const last=col===a.length-1,carry=Math.floor(total/10)
+   const op=factor+' × '+digit
+   const title=multi?'ضرب '+factor+' في '+places[col]:'ضرب '+places[col]
+   const written=[dest]
+   if(held){
+    take(title+' مع الحمل',op+' = '+base,'اضربي أولًا. فوق '+digit+' عندنا '+held+' باليد. أضيفي هذا العدد إلى '+base+' قبل أن تكتبي.',{row,col,held})
+   }
+   rows[row][dest]=unit
+   let text=(held?'أضيفي ما باليد وهو '+held+'. ':'')+'اكتبي '+unit+' في '+places[dest]
+   if(carry&&last){
+    rows[row][dest+1]=carry
+    written.push(dest+1)
+    text+=' و'+carry+' في '+places[dest+1]+'.'
+   }else if(carry){
+    text+='، وارفعي '+carry+' فوق '+a[col+1]+' في خانة '+places[col+1]+'.'
+   }else text+='.'
+   if(last&&multi)text+=' ناتج هذا السطر '+factor*x*10**row+'.'
+   take(title,op+(held?' + '+held:'')+' = '+total,text,{row,col,held,carry:last?0:carry,written})
+   held=carry
+  })
+ })
+ if(multi){
+  let held=0
+  const width=Math.max(...rows.map(row=>row.length))
+  for(let col=0;col<width;col++){
+   const u=rows[0][col]??0,v=rows[1][col]??0,total=u+v+held,unit=total%10
+   const carry=Math.floor(total/10),last=col===width-1,written=[col]
+   result[col]=unit
+   let text=(held?'أضيفي ما باليد وهو '+held+'. ':col===0?'اجمعي السطرين من اليمين. ':'')+'اكتبي '+unit+' في '+places[col]
+   if(carry&&last){
+    result[col+1]=carry
+    written.push(col+1)
+    text+=' و'+carry+' في '+places[col+1]+'.'
+   }else if(carry)text+='، وارفعي 1 إلى '+places[col+1]+'.'
+   else text+='.'
+   take('جمع '+places[col],u+' + '+v+(held?' + '+held:'')+' = '+total,text,{adding:true,col,held,carry:last?0:carry,written})
+   held=carry
+  }
+ }
+ take('الناتج النهائي',x+' × '+y+' = '+x*y,multi?
+  'جمعنا ناتج الآحاد وناتج العشرات. ['+b[0]*x+' + '+b[1]*10*x+' = '+x*y+'].':
+  'اقرئي الناتج من أكبر منزلة إلى الآحاد. ['+partsOf(x*y).reverse().filter(Boolean).join(' + ')+' = '+x*y+'].',{done:true})
+ return list
+}
+function vertical(x,y){
+ const list=verticalSteps(x,y),s=list[demo.step],a=digs(x),b=digs(y),multi=b.length>1
+ const cols=Math.max(a.length,digs(x*y).length),sum=s.adding||s.done,mul=!sum
+ const active='isFactor',written=i=>s.written?.includes(i)?(s.zero?'isShift':'isWritten'):''
+ function carries(on,addition){
+  const vals=[]
+  if(on&&s.held)vals[s.col]=s.held
+  if(on&&s.carry)vals[s.col+1]=s.carry
+  return paperRow(cols,vals,'carryRow'+(addition?' plusCarry':''),'',vals.length?'باليد':'',
+   i=>i===s.col+1&&s.carry?'lift':i===s.col&&s.held?(s.written?'spent':'useCarry'):'',true)
+ }
+ let body=carries(mul,false)+
+  paperRow(cols,a,'factorTop','','',i=>mul&&s.col===i?active:'')+
+  paperRow(cols,b,'ruleUnder','×','',i=>mul&&s.row===i?active:'')
+ if(multi)body+=carries(s.adding,true)
+ body+=s.rows.map((values,j)=>{
+  const label=multi?math((b[j]*10**j)+' × '+x):'الناتج'
+  return paperRow(cols,values,(multi&&j===1?'ruleUnder ':'')+(s.done&&!multi?'completeRow':''),j===1&&sum?'+':'',label,
+   i=>s.adding&&s.col===i?active:mul&&s.row===j?written(i):j===1&&i===0&&values.length?'shifted':'')
+ }).join('')
+ if(multi)body+=paperRow(cols,s.result,s.done?'completeRow':'','','المجموع',i=>s.adding?written(i):'')
+ return paper(cols,body,'الضرب العمودي، '+x+' في '+y)+stages(list)
+}
+function productTable(x,y){
+ const single=y<10,part=partsOf(single?x:y),factor=single?y:x,step=demo.step
+ const terms=part.map(n=>n*factor)
+ const list=[{title:'فكّكي العدد إلى منازله',eq:(single?x:y)+' = '+part.join(' + '),text:'ابدئي بالآحاد في الصف الأول. انتقلي بعد ذلك إلى '+(part.length===3?'العشرات ثم المئات.':'العشرات في الصف السفلي.')}]
+ const rows=[['المنزلة','العملية','الناتج']]
+ part.forEach((n,i)=>{
+  const op=single?factor+' × '+n:n+' × '+factor
+  rows.push([places[i],'['+op+']',step>i?terms[i]:'؟'])
+  const note=i?'قيمة الرقم '+n/10**i+' في '+places[i]+' هي '+n+'. '+(n?'اضربي في '+n/10**i+' ثم ضعي '+(i===1?'صفرًا واحدًا':'صفرين')+' على يمين الناتج.':'الضرب في صفر يعطينا صفرًا.'):
+   (single?'ابدئي بآحاد العدد '+x+'.':'اضربي '+n+' في آحاد '+x+' ثم في باقي منازله. تابعي الحمل في «عموديًا».')
+  list.push({title:'ناتج '+places[i],eq:op+' = '+terms[i],text:note})
+ })
+ rows.push(['المجموع','اجمعي النواتج',step>part.length?x*y:'؟'])
+ list.push({title:'اجمعي النواتج الجزئية',eq:terms.join(' + ')+' = '+x*y,text:'ناتج ضرب ['+x+' × '+y+'] هو '+x*y+'.'})
+ return focusTable(rows,step,'products')+stages(list)
+}
+function areaModel(x,y){
+ const a=partsOf(x),b=partsOf(y),step=demo.step
+ const list=[{title:'ابدئي من أعلى اليمين',eq:x+' = '+a.join(' + '),text:'ضعي الآحاد أولًا ثم العشرات'+(a.length===3?' ثم المئات':'')+'. '+(b.length>1?'فكّكي ['+y+' = '+b.join(' + ')+']. صفّ الآحاد فوق وصفّ العشرات تحته.':'لدينا صفّ واحد لأن '+y+' من رقم واحد.')}]
+ const totals=[],reveals=[]
+ b.forEach((v,r)=>{
+  const row=a.map((u,c)=>{
+   const index=list.length
+   list.push({r,c,title:'صفّ '+places[r]+' · عمود '+places[c],eq:u+' × '+v+' = '+u*v,
+    text:['اضربي العدد فوق الخانة في العدد على يمين الصفّ.','تحرّكي خانة إلى اليسار في الصفّ نفسه.','انزلي إلى صفّ العشرات وابدئي من يمينه.'][c?1:r?2:0]+
+    (!u||!v?' أيّ عدد نضربه في صفر يعطينا صفرًا.':c||r?' ['+u/(10**c)+' × '+v/(10**r)+' = '+(u*v)/(10**(c+r))+']. '+(c+r===1?'نضع صفرًا على اليمين.':c+r===2?'نضع صفرين على اليمين.':'نضع ثلاثة أصفار على اليمين.'):'')})
+   return index
+  })
+  reveals.push(row)
+  totals.push(list.length)
+  list.push({r,title:'مجموع صفّ '+places[r],eq:a.map(u=>u*v).join(' + ')+' = '+x*v,text:'اجمعي خانات هذا الصفّ. حصلنا على ناتج ['+x+' × '+v+'].'})
+ })
+ list.push({title:'الناتج النهائي',eq:(b.length>1?b.map(v=>x*v).join(' + '):x+' × '+y)+' = '+x*y,text:b.length>1?'اجمعي ناتج الصفّ الأول وناتج الصفّ الثاني. إذن ['+x+' × '+y+' = '+x*y+'].':'مجموع الصفّ الواحد هو حاصل الضرب.'})
+ const s=list[step],end=step===list.length-1
+ const head=(n,i,active,scope='col')=>'<th scope="'+scope+'" class="'+(active?'spot':'')+'"><small>'+places[i]+'</small>'+ar(n)+'</th>'
+ const grid='<table class="workTable areaModel"><thead><tr><th>×</th>'+a.map((u,c)=>head(u,c,c===s.c)).join('')+'</tr></thead><tbody>'+
+ b.map((v,r)=>'<tr>'+head(v,r,r===s.r,'row')+a.map((u,c)=>{
+  const id=reveals[r][c],active=step===id||totals[r]===step,ready=step>=id
+  return '<td class="'+(active?'spot':ready?'solved':!step&&!c&&!r?'firstSpot':'')+'">'+math(u+' × '+v)+'<strong>'+ar(ready?u*v:'؟')+'</strong></td>'
+ }).join('')+'</tr>').join('')+'</tbody></table>'
+ const sums=b.map((v,r)=>'<span class="'+(step===totals[r]?'spot':'')+'">'+places[r]+'<b>'+ar(step>=totals[r]?x*v:'؟')+'</b></span>').join('')
+ return grid+'<div class="areaTotals">'+sums+(b.length>1?'<span class="'+(end?'totalDone':'')+'">المجموع<b>'+ar(end?x*y:'؟')+'</b></span>':'')+'</div>'+stages(list)
+}
+function multiply(){
+ const {mode,ex}=demo,[x,y]=products[ex]
+ const example=pair=>math(pair.join(' × '))
+ const more='<label class="otherExamples '+(ex>=3?'chosen':'')+'">'+(ex>=3?example(products[ex]):'المزيد')+
+  '<select aria-label="أمثلة ضرب أخرى" onchange="Book.change(\'ex\',Number(this.value))"><option disabled '+(ex<3?'selected':'')+'>أمثلة أخرى</option>'+
+  products.slice(3).map(([u,v],i)=>'<option value="'+(i+3)+'" '+(i+3===ex?'selected':'')+'>'+ar(u+' في '+v)+'</option>').join('')+'</select></label>'
+ const examples='<div class="examples" aria-label="اختاري مسألة">'+products.slice(0,3).map((pair,i)=>mini(example(pair),"Book.change('ex',"+i+")",i===ex)).join('')+more+'</div>'
+ return examples+'<div class="methods">'+picks(['عموديًا','بالجدول','نموذج المساحة'],'mode',mode)+'</div>'+
+ [vertical,productTable,areaModel][mode](x,y)
+}
+function focusTable(rows,step,kind=''){
+ return draw(rows,kind,null,step||-1)
 }
 function tables(){
  const {mode,step}=demo
- const seq=[
- ['تحتاج كل باقة إلى ٤ وردات. كم وردة تكفي ٥ باقات؟','الباقات','الوردات',[[1,4],[2,8],[3,12],[4,16],[5,20]],
- ['نختار عنوانين ونكتب أوّل زوج. باقة واحدة تحتاج إلى 4 وردات.','لكل باقة إضافية نزيد 4 وردات. نملأ الصفوف بالتتابع.','في 5 باقات [5 × 4 = 20] وردة.']],
- ['مع كل طفلة عدد من الخرزات. أعطينا كل واحدة ٣ خرزات أخرى.','قبل الهدية','بعد الهدية',[[2,5],[4,7],[8,11],[12,15]],
- ['أول زوج يوضّح الفرق. [5 − 2 = 3].','نضيف 3 إلى كل مدخلة. [4 + 3 = 7] و[8 + 3 = 11].','من كانت معها 12 خرزة تصبح معها [12 + 3 = 15].']],
- ['نوزّع كل مجموعة من الأقلام بالتساوي على ٣ علب.','الأقلام','في كل علبة',[[6,2],[12,4],[21,7],[27,9]],
- ['نقسّم عدد الأقلام على 3 لنعرف نصيب كل علبة.','نقسّم كل مدخلة على 3. [12 ÷ 3 = 4] و[21 ÷ 3 = 7].','نتحقق بعكس القسمة. [9 × 3 = 27].']]
- ][mode]
- const [prompt,h1,h2,pairs,notes]=seq
- return picks(['إنشاء جدول','الجمع','القسمة'],'mode',mode)+line(prompt)+
-  draw([[h1,h2],...pairs.map(([a,b],i)=>[a,(!i||step===2||step===1&&i<pairs.length-1)?b:'؟'])])+stages(notes)
+ const options=[
+  ['تحتاج كل باقة إلى ٤ وردات. كم وردة تكفي ٥ باقات؟','الباقات','الوردات',[1,2,3,4,5],'×',4,'لكل باقة ٤ وردات. نضرب عدد الباقات في ٤.'],
+  ['أعطينا كل طفلة ٣ خرزات أخرى. كم أصبح معها؟','قبل الهدية','بعد الهدية',[2,4,8,12],'+',3,'نضيف ٣ إلى عدد الخرزات قبل الهدية.'],
+  ['نوزّع الأقلام بالتساوي على ٣ علب. كم قلمًا في كل علبة؟','الأقلام','في كل علبة',[6,12,21,27],'÷',3,'نقسم عدد الأقلام على ٣ في كل صفّ.'],
+  ['ما القاعدة التي تحوّل كل مدخلة إلى مخرجة؟','المدخلة','المخرجة',[3,5,6],'×',4,'قارني كل مدخلة بالمخرجة في الصفّ نفسه. جرّبي قاعدة واحدة في جميع الصفوف.'],
+  ['نطرح ٤ من كل مدخلة. كيف نجد مدخلة ناقصة؟','المدخلة','المخرجة',[12,19,24],'−',4,'نطرح ٤ في الاتجاه الأول، ونعكس الطرح بالجمع لمعرفة المدخلة.']
+ ]
+ const [prompt,h1,h2,inputs,op,k,intro]=options[mode]
+ const rows=[[h1,'العملية',h2]],rule=mode===3,notes=[{title:rule?'ابحثي عن العلاقة':'اقرئي عناوين الجدول',text:intro}]
+ inputs.forEach((a,i)=>{
+  const b=op==='×'?a*k:op==='+'?a+k:op==='÷'?a/k:a-k
+  const reverse=mode===4&&i===1,solved=step>i
+  const expr=reverse?b+' + '+k:a+' '+op+' '+k
+  rows.push([reverse&&!solved?'؟':a,solved?'['+expr+']':'؟',rule||reverse||solved?b:'؟'])
+  const text=reverse?'نعرف المخرجة '+b+'. نضيف إليها '+k+' لنعود إلى المدخلة.':
+   rule?(i===0?'نجرب الضرب في 4. هل تنجح القاعدة في الصفّ التالي؟':i===1?'القاعدة نفسها تنجح هنا أيضًا.':'نجح الضرب في 4 في كل الصفوف. هذه قاعدة الجدول.'):
+   mode===0?(i===4?'تحتاج 5 باقات إلى 20 وردة.':i?'كل باقة إضافية تزيد العدد 4 وردات.':'في الباقة الأولى 4 وردات.'):
+   mode===1?'نبدأ من '+a+' ونزيد 3 خرزات.':mode===2?'نتحقّق بالضرب. ['+b+' × 3 = '+a+'].':'نطرح 4 من المدخلة للحصول على المخرجة.'
+  notes.push({title:'الصفّ '+positions[i],eq:expr+' = '+(reverse?a:b),text})
+ })
+ return picks(['إنشاء جدول','الجمع','القسمة','القاعدة','الطرح'],'mode',mode)+line(prompt)+focusTable(rows,step,'ruleTable')+stages(notes)
 }
 function arrays(){
- const r=demo.rows,n=24,c=Math.floor(n/r),rem=n%r
+ const r=demo.rows,n=24,c=Math.floor(n/r),rem=n%r,step=demo.step
+ const notes=[
+  {title:'عدّي الزهرات في صفّ واحد',text:'الصفّ أفقي. في الصفّ الملوّن '+c+' من الزهرات، إذن عدد الأعمدة '+c+'.'},
+  {title:'عدّي الزهرات في عمود واحد',text:'العمود رأسي. فيه '+r+' من الزهرات، إذن عدد الصفوف '+r+'.'},
+  {title:'اضربي عدد الصفوف في عدد الأعمدة',eq:r+' × '+c+' = '+r*c,text:rem?'بقيت '+rem+' زهرات خارج المصفوفة. ['+r*c+' + '+rem+' = 24]. لا يقسم '+r+' العدد 24 دون باقٍ.':'استعملنا الزهرات كلها. إذن '+r+' و'+c+' من قواسم 24.'}]
  return line('وزّعي 24 زهرة في صفوف متساوية. اختاري عدد الصفوف.')+
  '<div class="picks">'+[2,3,4,5,6,8].map(n=>mini(ar(n),"Book.change('rows',"+n+")",r===n)).join('')+'</div>'+
- '<div class="beds">'+flowers(r,c)+(rem?'<div class="leftover"><small>المتبقّي</small>'+flowers(1,rem)+'</div>':'')+'</div>'+
- labelEq('['+r+' × '+c+(rem?' + '+rem:'')+' = 24]')+
- line(rem?'تبقّت '+rem+' زهرات، إذن '+r+' لا يقسم 24 دون باقٍ. جرّبي عددًا آخر.':'زرعنا كل الزهرات. عدد الصفوف '+r+' وعدد الأعمدة '+c+'، وكلاهما من قواسم 24.',rem?'bad':'ok')+
- '<details><summary>جميع قواسم ٢٤</summary><p>'+fmt('من أزواج الضرب [1 × 24] و[2 × 12] و[3 × 8] و[4 × 6] نجد القواسم ١، ٢، ٣، ٤، ٦، ٨، ١٢، ٢٤.')+'</p></details>'
+ '<div class="beds group'+step+'">'+flowers(r,c)+(rem?'<div class="leftover"><small>المتبقّي</small>'+flowers(1,rem)+'</div>':'')+'</div>'+
+ stages(notes)+'<details><summary>جميع قواسم ٢٤</summary><p>'+fmt('من أزواج الضرب [1 × 24] و[2 × 12] و[3 × 8] و[4 × 6] نجد القواسم ١، ٢، ٣، ٤، ٦، ٨، ١٢، ٢٤.')+'</p></details>'
 }
+
 function chartMaker(){
  const values=demo.bars,names=['ورد','فل','نرجس'],goal=[8,4,4]
  const chart=names.map((name,i)=>{
@@ -357,61 +511,114 @@ function chartMaker(){
  return line('مثّلي الأصوات بالأعمدة. غيّري الارتفاع بزرّي الزيادة والنقصان حتى يطابق كلّ عمود عدد الأصوات.')+
  graphic(['marks',names,goal])+'<div class="chartBuild">'+chart+'</div>'+
  (ok?line('أحسنتِ! ثمانية أصوات للورد وأربعة لكلّ من الفلّ والنرجس.','ok')+B('ابدئي من جديد',"Book.change('reset',0)",'soft'):
-  '<span aria-live="polite">'+ar(values.filter((v,j)=>v===goal[j]).length)+' من ٣ أعمدة صحيحة</span>')
+  '<div class="barHints" role="status">'+names.map((name,i)=>'<span class="'+(values[i]===goal[i]?'ok':'')+'">'+(values[i]===goal[i]?'صحيح':values[i]>goal[i]?'أنقصي':'زيدي')+'</span>').join('')+'</div>')
 }
 function data(){
- const names=['ورد','فل','نرجس'],values=[8,4,4],m=demo.mode
- const examples=[
- ['اختارت كل واحدة من ١٦ طالبة زهرة واحدة.',draw([['الزهرة','الإشارات','التكرار'],...names.map((x,i)=>[x,'?',values[i]])],'marksHand',j=>tally(values[j])),'الخط المائل يكمل خمس إشارات. للورد خمس ثم ثلاث، أي 8. مجموع الأصوات [8 + 4 + 4 = 16].'],
- ['عدد الأصوات لكل زهرة',graphic(['bar',names,values]),'نقارن طول الأعمدة. زادت أصوات الورد على الفلّ بمقدار [8 − 4 = 4] أصوات.'],
- ['طول نبتة بالسنتيمتر خلال أربعة أسابيع',graphic(['line',['الأول','الثاني','الثالث','الرابع'],[3,5,9,10]]),'نقرأ من الأسبوع الأول إلى الرابع. أكبر نمو بين الأسبوعين الثاني والثالث، ومقداره [9 − 5 = 4] سم.'],
- ['كيف تتوزع أصوات الطالبات الـ١٦؟',graphic(['pie',names,values]),'الورد نصف الدائرة، أي [16 ÷ 2 = 8]. لكلٍّ من الفلّ والنرجس ربع الدائرة، أي 4 أصوات.']
- ][m]
- return picks(['الإشارات','الأعمدة','الخطوط','القطاعات','ارسمي الأعمدة'],'mode',m)+(m===4?chartMaker():line(examples[0])+'<div class="visual">'+examples[1]+'</div>'+line(examples[2],'exTint'))
+ const names=['ورد','فل','نرجس'],values=[8,4,4],m=demo.mode,step=demo.step
+ const tabs=picks(['الإشارات','الأعمدة','الخطوط','القطاعات','ارسمي الأعمدة'],'mode',m)
+ if(m===4)return tabs+chartMaker()
+ const sets=[
+  ['صوّتت ١٦ طالبة، ولكلّ طالبة صوت واحد.',[
+   {title:'عدّي إشارات الورد',eq:'5 + 3 = 8',text:'أربع إشارات يقطعها خطّ مائل تساوي خمسًا. أضيفي الإشارات الثلاث الباقية.'},
+   {title:'اقرئي الصفّين الآخرَين',eq:'4 + 4 = 8',text:'للفلّ أربع إشارات وللنرجس أربع. لم نرسم خطًّا مائلًا لأننا لم نصل إلى خمسة في أيّ منهما.'},
+   {title:'تحقّقي من المجموع',eq:'8 + 4 + 4 = 16',text:'عدد الإشارات يساوي عدد الطالبات المشاركات.'}]],
+  ['كم يزيد عدد أصوات الورد على أصوات الفلّ؟',[
+   {title:'حدّدي الفئة الأولى',text:'ابحثي عن الورد. اقرئي العدد عند نهاية عموده. حصل على 8 أصوات.'},
+   {title:'اقرئي عمود الفلّ',text:'حصل الفلّ على 4 أصوات. طول عموده يساوي نصف طول عمود الورد.'},
+   {title:'أوجدي الفرق',eq:'8 − 4 = 4',text:'نطرح العدد الأصغر من الأكبر. حصل الورد على 4 أصوات أكثر من الفلّ.'}]],
+  ['يبيّن الخطّ طول نبتة بالسنتيمتر. بين أيّ أسبوعين كان النموّ أكبر؟',[
+   {title:'الأسبوعان الأول والثاني',eq:'5 − 3 = 2',text:'ابدئي من اليمين. زاد طول النبتة من 3 سم إلى 5 سم، فنمت 2 سم.'},
+   {title:'الأسبوعان الثاني والثالث',eq:'9 − 5 = 4',text:'ارتفع الطول من 5 سم إلى 9 سم. مقدار الزيادة 4 سم.'},
+   {title:'الأسبوعان الثالث والرابع',eq:'10 − 9 = 1',text:'زاد الطول من 9 سم إلى 10 سم. مقدار الزيادة 1 سم.'},
+   {title:'قارني الزيادات الثلاث',text:'كانت الزيادات 2 سم ثم 4 سم ثم 1 سم. أكبر نموّ بين الأسبوعين الثاني والثالث.'}]],
+  ['كيف تتوزّع أصوات الطالبات الست عشرة؟',[
+   {title:'اقرئي مفتاح الألوان',text:'الدائرة تمثّل 16 صوتًا. طابقي لون كل زهرة مع قطاعها. أيّ زهرة لها أكبر قطاع؟'},
+   {title:'نصف الدائرة للورد',eq:'16 ÷ 2 = 8',text:'قطاع الورد يساوي نصف الدائرة، لذلك حصل على 8 أصوات.'},
+   {title:'ربع الدائرة لكلٍّ من الفلّ والنرجس',eq:'16 ÷ 4 = 4',text:'حصلت كل زهرة منهما على 4 أصوات. تحقّقي من الكلّ بجمع [8 + 4 + 4 = 16].'}]]
+ ]
+ let chart
+ if(m===0)chart=draw([['الزهرة','الإشارات','التكرار'],...names.map((x,i)=>[x,'?',i===0||step?values[i]:'؟'])],'marksHand',j=>tally(values[j]))
+ if(m===1)chart=graphic(['bar',names,values])
+ if(m===2)chart=lineGraph(['الأول','الثاني','الثالث','الرابع'],[3,5,9,10],step===3?1:step)
+ if(m===3)chart=graphic(['pie',names,values])
+ const [title,list]=sets[m]
+ return tabs+line(title)+'<div class="visual chartRead at'+step+'">'+chart+'</div>'+stages(list)
 }
 function subtract(){
- const st=demo.step
- const states=[[4,0,0,2],[3,10,0,2],[3,9,10,2],[3,9,9,12],[3,9,9,12]]
- const notes=['نبدأ بالآحاد. لا تكفي آحادنا لطرح 5. العشرات والمئات أصفار، فنصل إلى الألوف.',
- 'نفكّ ألفًا إلى 10 مئات. بقيت 3 آلاف.',
- 'نفكّ مئة من العشر إلى 10 عشرات، فتبقى 9 مئات.',
- 'نفكّ عشرة إلى 10 آحاد ونضمّها إلى 2. أصبح في الآحاد 12 وفي العشرات 9.',
- 'نبدأ من اليمين. [12 − 5 = 7]، ثم [9 − 6 = 3]، ثم [9 − 7 = 2]، ثم [3 − 1 = 2]. الفرق 2237.']
- return labelEq('[4002 − 1765]')+'<div class="numerals step'+st+'">'+draw([['الألوف','المئات','العشرات','الآحاد'],states[st],[1,7,6,5],st===4?[2,2,3,7]:['؟','؟','؟','؟']],'subDigits')+'</div>'+stages(notes)
+ const step=demo.step,top=digs(4002),bottom=digs(1765),diff=digs(2237)
+ const regroup=[[2,0,0,4],[2,0,10,3],[2,10,9,3],[12,9,9,3]],now=regroup[Math.min(step,3)]
+ const list=[
+  {title:'ابدئي من اليمين',text:'لدينا آحاد أقلّ من 5. العشرات والمئات أصفار، فنبدأ إعادة التجميع من الألوف.'},
+  {title:'من الألوف إلى المئات',text:'نفكّ ألفًا واحدًا إلى 10 مئات. بقيت 3 آلاف وأصبحت لدينا 10 مئات.'},
+  {title:'من المئات إلى العشرات',text:'نفكّ مئة واحدة إلى 10 عشرات. بقيت 9 مئات وأصبحت لدينا 10 عشرات.'},
+  {title:'من العشرات إلى الآحاد',eq:'2 + 10 = 12',text:'نفكّ عشرة واحدة إلى 10 آحاد ونضمّها إلى 2. تبقى 9 عشرات ويصبح في الآحاد 12.'},
+  ...diff.map((d,i)=>({title:'طرح '+places[i],eq:regroup[3][i]+' − '+bottom[i]+' = '+d,text:'اكتبي '+d+' في '+places[i]+(i<3?' وانتقلي إلى '+places[i+1]+'.':'، فيكون الفرق 2237.')})),
+  {title:'تحقّقي بالجمع',eq:'2237 + 1765 = 4002',text:'عندما جمعنا الفرق مع العدد المطروح رجعنا إلى العدد الأول. إذن الطرح صحيح.'}
+ ]
+ const col=step===0?0:step-4
+ const body=paperRow(4,top,'beforeRegroup','','الأصل',i=>now[i]!==top[i]?'replaced':'')+
+  paperRow(4,now,'regrouped','','بعد الفكّ',i=>step>0&&step<4&&(i===4-step||i===3-step)?'isShift':i===col?'isFactor':'')+
+  paperRow(4,bottom,'ruleUnder','−','',i=>i===col?'isFactor':'')+
+  paperRow(4,diff.slice(0,Math.max(0,step-3)),step===8?'completeRow':'','','الفرق',i=>step>=4&&i===col?'isWritten':'')
+ return labelEq('[4002 − 1765]')+paper(4,body,'طرح 1765 من 4002')+stages(list)
 }
 function logic(){
  const {mode,step}=demo
- const items=[
- ['في السباق وصلت ليان بعد ريم وقبل نور. وصلت سمر قبل ريم. من وصلت ثالثة؟',
- ['نربط أول معلومتين. ريم قبل ليان، وليان قبل نور.','بقيت سمر، وهي قبل ريم، فنضعها في البداية.','المركز الثالث لليان. نتحقّق بأنها بعد ريم وقبل نور.'],
- ['سمر','ريم','ليان','نور']],
- ['معي أربع أوراق نقدية من فئتي ٥ و١٠ ريالات مجموعها ٣٠ ريالًا. كم ورقة من فئة ١٠؟',
- ['نبدأ بأربع أوراق من فئة 5. المجموع 20 ريالًا.','نستبدل ورقة من فئة 5 بأخرى من فئة 10، فيزيد المجموع إلى 25.','نكرّر التبديل. المجموع 30 ريالًا وعدد أوراق فئة 10 هو اثنتان.'],
- []]
- ][mode]
- const cards=mode?[5,5,step>0?10:5,step>1?10:5]:items[2].slice(step?0:1)
- return picks(['ترتيب منطقي','تمثيل بالنقود'],'mode',mode)+line(items[0])+
- (mode?'<div class="notesMoney">'+cards.map(n=>'<b>'+ar(n)+'<small>ريالات</small></b>').join('')+'</div>'+labelEq('['+cards.join(' + ')+' = '+(20+step*5)+']'):
- '<ol class="finishLine">'+cards.map((name,i)=>'<li class="'+(i===2&&step===2?'markIt':'')+'"><span>'+(step?positions[i]:'')+'</span>'+name+'</li>').join('')+'</ol>')+
- stages(items[1])
+ const tabs=picks(['ترتيب منطقي','تمثيل بالنقود'],'mode',mode)
+ if(mode===0){
+  const people=['سمر','ريم','ليان','نور'],cards=step===0?people.slice(1,3):step===1?people.slice(1):people
+  const notes=[
+   {title:'رتّبي أول اسمين',text:'وصلت ليان بعد ريم. نضع ريم أولًا ثم ليان، ونترك الترقيم حتى نضيف الباقيات.'},
+   {title:'أضيفي نور',text:'وصلت ليان قبل نور، فتأتي نور بعد ليان.'},
+   {title:'أضيفي سمر',text:'وصلت سمر قبل ريم، فنضعها في البداية. الآن عدّي المراكز من الأعلى.'},
+   {title:'تحقّقي من المركز الثالث',text:'ليان هي الثالثة. سبقتها سمر وريم، ووصلت نور بعدها.'}]
+  return tabs+line('في السباق وصلت ليان بعد ريم وقبل نور. وصلت سمر قبل ريم. من وصلت ثالثة؟')+
+   '<ol class="finishLine">'+cards.map((name,i)=>'<li class="'+(i===[1,2,0,2][step]?'markIt':'')+'"><span>'+(step>=2?positions[i]:'')+'</span>'+name+'</li>').join('')+'</ol>'+stages(notes)
+ }
+ const cards=[5,5,step>0?10:5,step>1?10:5]
+ const notes=[
+  {title:'ابدئي بأربع ورقات من فئة ٥',text:'المجموع أقل من 30 ريالًا. نحتاج إلى 10 ريالات إضافية مع بقاء عدد الأوراق أربعًا.'},
+  {title:'بدّلي ورقة واحدة',text:'بدّلنا 5 ريالات بعشرة. زاد المجموع 5 ريالات، وبقيت 5 ريالات لنصل إلى 30.'},
+  {title:'بدّلي ورقة ثانية',text:'أصبح معنا 30 ريالًا في أربع ورقات. ورقتان من فئة 10 وورقتان من فئة 5.'}]
+ return tabs+line('معي أربع أوراق نقدية من فئتي 5 و10 ريالات مجموعها 30 ريالًا. كم ورقة من فئة 10؟')+
+ '<div class="notesMoney">'+cards.map(n=>'<b class="'+(n===10?'ten':'')+'">'+ar(n)+'<small>ريالات</small></b>').join('')+'</div>'+
+ stages(notes.map((note,i)=>({...note,eq:cards.join(' + ')+' = '+(20+i*5)})))
 }
+
 function display(){
  return [multiply,tables,arrays,data,subtract,logic][demo.lab]()
 }
+// Lift the saved digit from the current result to its next column after the written digit appears.
+function liftCarry(pane){
+ const chip=pane.querySelector('.lift b'),digit=pane.querySelector('.isWritten')
+ if(!chip?.animate||!digit||window.matchMedia('(prefers-reduced-motion: reduce)').matches)return
+ const from=digit.getBoundingClientRect(),to=chip.getBoundingClientRect()
+ const dx=from.left+from.width/2-to.left-to.width/2,dy=from.top-to.top-to.height/2
+ chip.animate([{transform:'translate('+dx+'px,'+dy+'px) scale(.78)',opacity:0},
+  {opacity:1,offset:.24},{transform:'translate(0,0) scale(1)',opacity:1}],
+  {delay:200,duration:600,easing:'cubic-bezier(.2,.6,.28,1)',fill:'backwards'})
+}
 function change(k,n){
  const focus=document.activeElement?.getAttribute('onclick'),aria=document.activeElement?.getAttribute('aria-label')
+ const wasPrev=document.activeElement?.classList.contains('stepPrev')
  if(k.startsWith('bar'))demo.bars[+k.at(-1)]=n
  else if(k==='reset')demo.bars=[0,0,0]
  else demo[k]=n
- if(k==='ex'||k==='mode')demo.step=0
+ if(k==='ex'||k==='mode'||k==='rows')demo.step=0
  const pane=$('demoPane')
  pane.innerHTML=display()
- const btn=Array.from(pane.querySelectorAll('button')).find(b=>aria?b.getAttribute('aria-label')===aria:b.getAttribute('onclick')===focus)||(k==='step'&&pane.querySelector('.walk button:last-child'))
+ if(k==='step'&&!wasPrev)liftCarry(pane)
+ const selected=Array.from(pane.querySelectorAll('button')).find(b=>aria?b.getAttribute('aria-label')===aria:b.getAttribute('onclick')===focus)
+ const btn=k==='step'?pane.querySelector(wasPrev&&n?'.stepPrev':'.stepNext'):selected||(k==='ex'?pane.querySelector('select'):null)
  if(btn)btn.focus({preventScroll:true})
+ if(k==='step'||k==='mode'||k==='ex'||k==='rows'){
+  const walk=pane.querySelector('.walk')
+  if(walk&&walk.getBoundingClientRect().bottom>window.innerHeight-8)walk.scrollIntoView({block:'end'})
+ }
 }
-function hub(i,mode=0){
+function hub(i,mode=0,ex=0){
  const k='bl'+i
- demo={lab:i,mode,step:0,ex:0,rows:4,bars:[0,0,0]}
+ demo={lab:i,mode,step:0,ex,rows:4,bars:[0,0,0]}
  const iconsFor=['edit','grid','leaf','chart','note','flag']
  const quick='<div class="quickLinks">'+B(I('book')+'دروس الكتاب · ٣٩',"nav('book')",'soft')+goBtn(I('edit')+(done('btest')?'نتيجة الاختبار':live('btest')?'كمّلي الاختبار':'اختبار · ٢٠ سؤالًا'),'btest','violet')+'</div>'
  render(header()+banner('مهم قبل الاختبار النهائي','مراجعة رياضيات الفصل الأول')+quick+
@@ -423,7 +630,14 @@ function hub(i,mode=0){
 }
 function view(dest){
  if(dest==='before-final'){hub(0);return true}
- if(dest==='money'){hub(5,1);return true}
+ const lessonLinks={money:[5,1],bars:[3,1],line:[3,2],pie:[3,3],rule:[1,3],increase:[1,1],division:[1,2]}
+ if(Object.hasOwn(lessonLinks,dest)){hub(...lessonLinks[dest]);return true}
+ const [method,...factors]=dest.split('-')
+ const mode=['multiply','products','area'].indexOf(method)
+ if(mode>=0){
+  const index=products.findIndex(pair=>factors.join('-')===pair.join('-'))
+  if(index!==-1){hub(0,mode,index);return true}
+ }
  if(dest==='book'){openBook();return true}
  if(/^book-[1-6]$/.test(dest)){chapter(+dest.at(-1)-1);return true}
  if(/^lab-[1-6]$/.test(dest)){hub(+dest.at(-1)-1);return true}
